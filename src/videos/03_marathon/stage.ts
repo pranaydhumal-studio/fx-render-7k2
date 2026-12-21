@@ -32,17 +32,17 @@ export function stage(f: number): Stage {
     }
     case 'count': { // the field sets off; on "sirf 14" half of them fold
       RUNNERS.forEach((who, i) => {
-        const x = -4.6 + i * 1.45 + Math.min(1.6, (t - 4.989) * 0.55);
+        const x = -4.6 + i * 1.45 + Math.min(1.6, (t - 3.547) * 0.55);
         runner(who, x, 10.2 + (i % 3) * 0.45,
-          [[F(4.989), 'walk', 'happy'], [w('count', 'sirf'), i % 2 ? 'slump' : 'walk', i % 2 ? 'tired' : 'proud']], {dir: 1, view: 'side'});
+          [[F(3.547), 'walk', 'happy'], [w('count', 'sirf'), i % 2 ? 'slump' : 'walk', i % 2 ? 'tired' : 'proud']], {dir: 1, view: 'side'});
       });
-      P.push({who: 'youngman', p: [3.7, 0, 12.3], pace: 1.9, ...seq(f, [[F(4.989), 'walk', 'grin'], [w('count', 'finish'), 'cheer', 'grin']]), dir: 1, view: 'side'});
+      P.push({who: 'youngman', p: [3.7, 0, 12.3], pace: 1.9, ...seq(f, [[F(3.547), 'walk', 'grin'], [w('count', 'finish'), 'cheer', 'grin']]), dir: 1, view: 'side'});
       break;
     }
     case 'heat': { // brutal heat: tired walk, sweat, dust
-      RUNNERS.slice(0, 5).forEach((who, i) => runner(who, -4.2 + i * 1.4 + (t - 8.369) * 0.35, 10.5 + (i % 2) * 0.7,
-        [[F(8.369), 'tiredWalk', 'tired']], {dir: 1, view: 'side', sweat: true}));
-      P.push({who: 'youngman', p: [2.9, 0, 11.5], pace: 1.4, sweat: true, ...seq(f, [[F(8.369), 'tiredWalk', 'tired'], [w('heat', 'dhool'), 'slump', 'worried']]), dir: 1, view: 'side'});
+      RUNNERS.slice(0, 5).forEach((who, i) => runner(who, -4.2 + i * 1.4 + (t - 6.404) * 0.35, 10.5 + (i % 2) * 0.7,
+        [[F(6.404), 'tiredWalk', 'tired']], {dir: 1, view: 'side', sweat: true}));
+      P.push({who: 'youngman', p: [2.9, 0, 11.5], pace: 1.4, sweat: true, ...seq(f, [[F(6.404), 'tiredWalk', 'tired'], [w('heat', 'dhool'), 'slump', 'worried']]), dir: 1, view: 'side'});
       break;
     }
     case 'cramp': { // Lorz cramps, the car pulls up, he climbs in and waves
@@ -53,44 +53,44 @@ export function stage(f: number): Stage {
       if (seated) P.push({who: 'youngman', p: [cx + 0.25, 0.52, 9.50], sit: true, inCar: true, ...seq(f, [[w('cramp', 'baith'), 'wave', 'grin']]), gaze: 'cam'});
       else { const wk = ease(k01(f, w('cramp', 'seedha'), w('cramp', 'baith')));
         P.push({who: 'youngman', p: [0.6 - 1.55 * wk, 0, 11.6 - 2.15 * wk], pace: 1.6, sweat: true, inCar: true,
-        ...seq(f, [[F(11.733), 'tiredWalk', 'tired'], [w('cramp', 'cramp'), 'slump', 'shock'], [w('cramp', 'seedha'), 'walk', 'grin']]),
+        ...seq(f, [[F(9.0), 'tiredWalk', 'tired'], [w('cramp', 'cramp'), 'slump', 'shock'], [w('cramp', 'seedha'), 'walk', 'grin']]),
         gaze: f >= w('cramp', 'aur') ? [cx, 1.2, 9.45] : undefined}); }
       RUNNERS.slice(0, 3).forEach((who, i) => runner(who, [-6.5, 4.2, 6.8][i], 11.9,
-        [[F(11.733), 'tiredWalk', 'tired'], [w('cramp', 'car'), 'idle', 'shock']], {dir: 1, view: 'side', sweat: true}));
+        [[F(9.0), 'tiredWalk', 'tired'], [w('cramp', 'car'), 'idle', 'shock']], {dir: 1, view: 'side', sweat: true}));
       break;
     }
     case 'apple': { // Carvajal eats spoiled apples, stomach turns, he naps by the crates
       P.push({who: 'goldman', p: [0.4, 0, 11.4], pace: 1.5, sweat: true,
-        ...seq(f, [[F(15.376), 'walk', 'grin'], [w('apple', 'kharab'), 'slump', 'worried'], [w('apple', 'nap'), 'tired', 'tired']]),
+        ...seq(f, [[F(11.905), 'walk', 'grin'], [w('apple', 'kharab'), 'slump', 'worried'], [w('apple', 'nap'), 'tired', 'tired']]),
         dir: 1, view: 'side'});
       RUNNERS.slice(0, 3).forEach((who, i) => runner(who, [-5.5, 3.8, 5.6][i], 12.4,
-        [[F(15.376), 'tiredWalk', 'tired']], {dir: 1, view: 'side', sweat: true}));
+        [[F(11.905), 'tiredWalk', 'tired']], {dir: 1, view: 'side', sweat: true}));
       break;
     }
     case 'hicks': { // trainers give Hicks brandy + poison-like medicine; he staggers on, dazed (chaos, not glory)
       P.push({who: 'man', p: [0.2, 0, 11.5], pace: 1.3, sweat: true,
-        ...seq(f, [[F(19.101), 'tiredWalk', 'tired'], [w('hicks', 'zeher'), 'slump', 'shock']]), dir: 1, view: 'side'});
-      P.push({who: 'preacher', p: [-1.25, 0, 11.2], ...seq(f, [[F(19.101), 'present', 'proud'], [w('hicks', 'dawa'), 'point', 'grin']]), gaze: [0.2, 1.2, 11.5]});
-      P.push({who: 'rancher', p: [1.55, 0, 11.2], ...seq(f, [[F(19.101), 'idle', 'neutral'], [w('hicks', 'brandy'), 'present', 'grin']]), gaze: [0.2, 1.2, 11.5]});
+        ...seq(f, [[F(15.038), 'tiredWalk', 'tired'], [w('hicks', 'zeher'), 'slump', 'shock']]), dir: 1, view: 'side'});
+      P.push({who: 'preacher', p: [-1.25, 0, 11.2], ...seq(f, [[F(15.038), 'present', 'proud'], [w('hicks', 'dawa'), 'point', 'grin']]), gaze: [0.2, 1.2, 11.5]});
+      P.push({who: 'rancher', p: [1.55, 0, 11.2], ...seq(f, [[F(15.038), 'idle', 'neutral'], [w('hicks', 'pila'), 'present', 'grin']]), gaze: [0.2, 1.2, 11.5]});
       break;
     }
     case 'finish': { // Lorz crosses first and celebrates beside the car
       K.push({p: [-1.9, 0, 9.45], ry: -0.18, col: '#a8443a', spin: 0});
       P.push({who: 'youngman', p: [0.6, 0, 11.5], pace: 1.8,
-        ...seq(f, [[F(22.542), 'walk', 'grin'], [w('finish', 'jashn'), 'cheer', 'grin']]), dir: 1, view: 'side', gaze: 'cam'});
+        ...seq(f, [[F(17.17), 'walk', 'grin'], [w('finish', 'jashn'), 'cheer', 'grin']]), dir: 1, view: 'side', gaze: 'cam'});
       RUNNERS.slice(0, 3).forEach((who, i) => runner(who, [3.4, 5.2, -5.4][i], 12.2,
-        [[F(22.542), 'tiredWalk', 'tired'], [w('finish', 'finish'), 'idle', 'shock']], {dir: 1, view: 'side', sweat: true}));
+        [[F(17.17), 'tiredWalk', 'tired'], [w('finish', 'finish'), 'idle', 'shock']], {dir: 1, view: 'side', sweat: true}));
       break;
     }
     case 'twist': { // truth out: official points, Lorz deflates — disqualified
       K.push({p: [-1.9, 0, 9.45], ry: -0.18, col: '#a8443a', spin: 0});
       P.push({who: 'youngman', p: [0.6, 0, 11.5],
-        ...seq(f, [[F(25.533), 'cheer', 'grin'], [w('twist', 'sach'), 'idle', 'shock'], [w('twist', 'disqualify'), 'slump', 'worried']]),
+        ...seq(f, [[F(19.614), 'cheer', 'grin'], [w('twist', 'sach'), 'idle', 'shock'], [w('twist', 'disqualify'), 'slump', 'worried']]),
         gaze: 'cam'});
-      P.push({who: 'cop', p: [1.95, 0, 11.3], ...seq(f, [[F(25.533), 'walk', 'angry'], [w('twist', 'sach'), 'point', 'angry']]),
+      P.push({who: 'cop', p: [1.95, 0, 11.3], ...seq(f, [[F(19.614), 'walk', 'angry'], [w('twist', 'sach'), 'point', 'angry']]),
         dir: -1, view: 'side', gaze: [0.6, 1.2, 11.5]});
       RUNNERS.slice(0, 2).forEach((who, i) => runner(who, [4.6, -4.8][i], 12.2,
-        [[F(25.533), 'idle', 'shock']], {dir: 1, view: 'side'}));
+        [[F(19.614), 'idle', 'shock']], {dir: 1, view: 'side'}));
       break;
     }
   }
