@@ -160,9 +160,10 @@ const Caption: React.FC<{f: number; width: number; height: number}> = ({f, width
   if (ci < 0) return null;
   const [a, b] = CAPS[ci], end = WORDS[b][2] + 0.6, next = CAPS[ci + 1] ? WORDS[CAPS[ci + 1][0]][1] : 1e9;
   if (t > Math.min(end, next)) return null;
-  const words = WORDS.slice(a, b + 1).map((w) => w[0].replace(/["\u201d\u201c]/g, '').toLowerCase());
+  const upper = (STORY_LOOK as any).CAPS_UPPER === true;
+  const words = WORDS.slice(a, b + 1).map((w) => { const x = w[0].replace(/["\u201d\u201c]/g, ''); return upper ? x.toUpperCase() : x.toLowerCase(); });
   const KEY = ['1904', 'olympic', 'marathon', 'runner', 'car', 'jeet', 'gaya!', '32', '14', 'garmi', 'dhool', 'cramp', 'disqualify!', 'eiffel', 'tower', 'bech', 'francs', 'jhootha', 'scrap', 'police', 'sharm', 'thag', 'dobara'];
-  let ki = words.findIndex((w) => KEY.includes(w) || /\d/.test(w)); if (ki < 0) ki = words.length - 1;
+  let ki = words.findIndex((w) => KEY.includes(w.toLowerCase()) || /\d/.test(w)); if (ki < 0) ki = words.length - 1;
   const k = width / 1080;
   return (
     <div style={{position: 'absolute', left: 0, right: 0, top: height * 0.66, transform: 'translateY(-50%)', textAlign: 'center',
@@ -171,6 +172,21 @@ const Caption: React.FC<{f: number; width: number; height: number}> = ({f, width
       {words.map((w, i) => <span key={i} style={i === ki ? {color: '#ffd21f'} : undefined}>{w}{i < words.length - 1 ? ' ' : ''}</span>)}
     </div>
   );
+};
+
+
+// ---------- optional story overlay (badge / HUD / A-B-C cards / vote line) via look.ts OVERLAY ----------
+const Overlay: React.FC<{f: number; width: number; height: number}> = ({f, width, height}) => {
+  const O = (STORY_LOOK as any).OVERLAY; if (!O) return null;
+  const t = f / 30, k = width / 1080;
+  const pill: React.CSSProperties = {position: 'absolute', left: '50%', transform: 'translateX(-50%)', fontFamily: '"Archivo Black", Arial, sans-serif', whiteSpace: 'nowrap'};
+  return (<>
+    {O.badge && <div style={{...pill, top: 54 * k, background: '#ffd21f', color: '#111', fontSize: 56 * k, padding: `${14 * k}px ${42 * k}px`, borderRadius: 999, border: `${6 * k}px solid #111`}}>{O.badge}</div>}
+    {O.hud && <div style={{...pill, top: 158 * k, background: 'rgba(0,0,0,.72)', color: '#fff', fontSize: 44 * k, padding: `${10 * k}px ${30 * k}px`, borderRadius: 18 * k}}>{O.hud}</div>}
+    {O.cards && t >= O.cardsAt && O.cards.map((c: string, i: number) => (
+      <div key={i} style={{...pill, top: (880 + i * 138) * k, background: i === 0 ? '#c0392b' : i === 1 ? '#1a3a6b' : '#6c3483', color: '#fff', fontSize: 52 * k, padding: `${16 * k}px ${36 * k}px`, borderRadius: 22 * k, border: `${5 * k}px solid #fff`, opacity: Math.min(1, (t - O.cardsAt - i * 0.35) * 4)}}>{c}</div>))}
+    {O.vote && t >= O.voteAt && <div style={{...pill, top: 1410 * k, background: '#ffd21f', color: '#111', fontSize: 50 * k, padding: `${14 * k}px ${32 * k}px`, borderRadius: 20 * k, border: `${5 * k}px solid #111`}}>{O.vote}</div>}
+  </>);
 };
 
 // ---------- main ----------
@@ -211,6 +227,7 @@ const Inner: React.FC<{f: number; rt: number; width: number; height: number}> = 
       </div>
       {fl > 0 && <AbsoluteFill style={{backgroundColor: '#fff', opacity: fl}} />}
       <Caption f={f} width={width} height={height} />
+      <Overlay f={f} width={width} height={height} />
     </AbsoluteFill>
   );
 };
