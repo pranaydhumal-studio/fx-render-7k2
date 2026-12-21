@@ -1,0 +1,50 @@
+name: cloud-render
+on:
+  workflow_dispatch:
+    inputs:
+      video:
+        description: "Story folder under src/videos"
+        default: "03_marathon"
+        required: true
+      total_frames:
+        description: "Total frames at 30fps (60s = 1800)"
+        default: "447"
+        required: true
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        chunk: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Bundle and render chunk
+        env:
+          VIDEO: ${{ inputs.video }}
+          TOTAL: ${{ inputs.total_frames }}
+          CHUNK: ${{ matrix.chunk }}
+        run: |
+          npx remotion bundle src/index.ts --out-dir bundle
+          python3 - <<'PY'
+          import os, subprocess, sys
+          total = int(os.environ['TOTAL']); chunk = int(os.environ['CHUNK']); n = 8
+          size = (total + n - 1) // n
+          a = chunk * size; b = min(total - 1, a + size - 1)
+          print('chunk', chunk, 'frames', a, '-', b, flush=True)
+          if a > b: sys.exit(0)
+          r = subprocess.run(['python3', 'src/engine/tools/render_frames.py',
+                              'bundle', 'out/frames', str(a), str(b), '60'])
+          sys.exit(r.returncode)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frames-${{ matrix.chunk }}
+          path: out/frames
+          retention-days: 3
