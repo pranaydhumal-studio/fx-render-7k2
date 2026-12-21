@@ -23,7 +23,7 @@ const winSlot = (i: number) => px2uv((i % 16) * 128, 1792, 128, 256);
 const SIGNS: string[] = [];   // index = slot
 const signIndex = (t: string) => { let i = SIGNS.indexOf(t); if (i < 0) { SIGNS.push(t); i = SIGNS.length - 1; } return i; };
 const SIGN_STYLE = new Map<string, [string, string]>();
-function paintAtlas() {
+function paintAtlas(era?: string) { const old = era === '1904';
   const c = cv(AW, AW), g = c.getContext('2d')!; g.lineJoin = 'round';
   // signs
   SIGNS.forEach((t, i) => { const x = (i % 4) * 512, y = Math.floor(i / 4) * 128, [bg, fg] = SIGN_STYLE.get(t) ?? ['#241726', '#f2e3c0'];
@@ -51,14 +51,14 @@ function paintAtlas() {
   // door slot = display slot 8 region is out of the atlas: doors use upper-window slot 15 (dark glass with a lettered panel) -> painted below
   // upper windows: sky reflection + curtains / blinds / plants
   for (let i = 0; i < 16; i++) { const x = i * 128, y = 1792, rnd = R(97 + i * 7);
-    const gr = g.createLinearGradient(0, y, 0, y + 256); gr.addColorStop(0, i === 15 ? '#2a2430' : '#6f9cc8'); gr.addColorStop(1, i === 15 ? '#4a3a40' : '#2c3a58'); g.fillStyle = gr; g.fillRect(x, y, 128, 256);
+    const gr = g.createLinearGradient(0, y, 0, y + 256); gr.addColorStop(0, i === 15 ? '#2a2430' : old ? '#7a5c3e' : '#6f9cc8'); gr.addColorStop(1, i === 15 ? '#4a3a40' : old ? '#33261c' : '#2c3a58'); g.fillStyle = gr; g.fillRect(x, y, 128, 256);
     if (i === 15) { g.fillStyle = 'rgba(255,220,160,.25)'; g.fillRect(x + 14, y + 20, 100, 150); g.fillStyle = '#e9b64a'; g.fillRect(x + 30, y + 120, 68, 6); continue; }
-    const k = i % 5, cc = ['#c8432a', '#f2e3c0', '#2f6f73', '#e9b64a', '#8a3a5a'][Math.floor(rnd() * 5)];
+    const k = i % 5, cc = (old ? ['#8a4a3a', '#e8dcc0', '#4a5a4a', '#c8a86a', '#6a4a3a'] : ['#c8432a', '#f2e3c0', '#2f6f73', '#e9b64a', '#8a3a5a'])[Math.floor(rnd() * 5)];
     if (k === 0 || k === 3) { g.fillStyle = cc; g.fillRect(x, y, 34, 256); g.fillRect(x + 94, y, 34, 256); g.fillRect(x, y, 128, 26); }
     if (k === 1) { g.fillStyle = '#efe2c0'; g.fillRect(x, y, 128, 60 + rnd() * 100); g.fillStyle = 'rgba(0,0,0,.15)'; for (let l = 0; l < 12; l++) g.fillRect(x, y + l * 12, 128, 2); }
     if (k === 2) { g.fillStyle = '#3a6a3a'; g.beginPath(); g.ellipse(x + 64, y + 200, 34, 26, 0, 0, 7); g.fill(); g.fillStyle = '#b8742a'; g.fillRect(x + 46, y + 214, 36, 40); }
     if (k === 4) { g.fillStyle = 'rgba(255,220,150,.5)'; g.fillRect(x, y, 128, 256); g.fillStyle = cc; g.fillRect(x, y, 128, 30); }
-    g.fillStyle = 'rgba(255,255,255,.25)'; g.beginPath(); g.moveTo(x + 70, y); g.lineTo(x + 100, y); g.lineTo(x + 40, y + 256); g.lineTo(x + 10, y + 256); g.closePath(); g.fill(); }
+    g.fillStyle = old ? 'rgba(255,235,200,.10)' : 'rgba(255,255,255,.25)'; g.beginPath(); g.moveTo(x + 70, y); g.lineTo(x + 100, y); g.lineTo(x + 40, y + 256); g.lineTo(x + 10, y + 256); g.closePath(); g.fill(); }
   return tex(c);
 }
 // awnings: 8 slots 1024x128 (stripes 0-100, scallops 100-128)
@@ -71,10 +71,10 @@ function paintAwnings(pairs: [string, string][]) {
   return tex(c);
 }
 const awnUV = (i: number, valance: boolean): UVR => valance ? [0, 1 - (i * 128 + 128) / 1024, 1, 1 - (i * 128 + 100) / 1024] : [0, 1 - (i * 128 + 100) / 1024, 1, 1 - i * 128 / 1024];
-function paintTower() {   // one window bay (3 m x 3.4 m) on a light wall; tinted per tower by vertex colour
+function paintTower(era?: string) { const old = era === '1904';   // one window bay (3 m x 3.4 m) on a light wall; tinted per tower by vertex colour
   const c = cv(256, 256), g = c.getContext('2d')!; g.fillStyle = '#ece6dc'; g.fillRect(0, 0, 256, 256);
   g.fillStyle = 'rgba(0,0,0,.06)'; for (let y = 0; y < 256; y += 16) g.fillRect(0, y, 256, 2);
-  g.fillStyle = '#d8d0c4'; g.fillRect(0, 236, 256, 20); const gr = g.createLinearGradient(0, 50, 0, 200); gr.addColorStop(0, '#8fb0d8'); gr.addColorStop(1, '#3a4a68'); g.fillStyle = gr; g.fillRect(70, 50, 116, 150);
+  g.fillStyle = '#d8d0c4'; g.fillRect(0, 236, 256, 20); const gr = g.createLinearGradient(0, 50, 0, 200); gr.addColorStop(0, old ? '#8a6f4e' : '#8fb0d8'); gr.addColorStop(1, old ? '#3d2f22' : '#3a4a68'); g.fillStyle = gr; g.fillRect(70, 50, 116, 150);
   g.fillStyle = '#f4efe6'; g.fillRect(64, 200, 128, 10); g.fillRect(124, 50, 8, 150); g.fillStyle = 'rgba(255,255,255,.25)'; g.fillRect(140, 50, 18, 150); return tex(c, true);
 }
 function paintSky(SK: (typeof LOOK_SKY)['day']) {
@@ -165,16 +165,20 @@ const Lamp = (b: Build, x: number, z: number) => { b.base = new THREE.Matrix4();
   b.geo('col', TAPER, '#2e2a33', [x, 1.7, z], [0.065, 3.4, 0.065]); b.geo('col', FLARE, '#2e2a33', [x, 0.25, z], [0.16, 0.5, 0.16]);
   b.geo('col', CONE, '#2f6f73', [x, 3.5, z], [0.5, 0.25, 0.5]); b.geo('lamp', SPH, '#ffffff', [x, 3.38, z], [0.1, 0.1, 0.1]); };
 
-export const Town: React.FC<{tod?: Tod}> = ({tod = 'day'}) => {
+export const Town: React.FC<{tod?: Tod; era?: string}> = ({tod = 'day', era}) => { const old = era === '1904';
   const meshes = useMemo(() => {
     const b = new Build(), awnPairs: [string, string][] = [];
-    UNITS.forEach((u) => { let ai = 0; if (u.awn) { ai = awnPairs.findIndex((p) => p[0] === u.awn![0] && p[1] === u.awn![1]); if (ai < 0) { awnPairs.push(u.awn); ai = awnPairs.length - 1; } }
-      SIGN_STYLE.set(u.sign, [lookPal(u.signBg), u.signFg]); if (u.blade) SIGN_STYLE.set(u.blade, [lookPal(u.signBg), u.signFg]); storefront(b, u, ai % 8); });
+    const ERA_SIGN = ['#27493f', '#5e2a24', '#33302a', '#4a3421', '#3a3a2e'], ERA_AWN: [string, string][] = [['#4a5a4a', '#e8dcc0'], ['#7a3b2e', '#e8dcc0'], ['#5a4a34', '#e8dcc0'], ['#3e4a3a', '#d8c8a8']];
+    UNITS.forEach((u, ui) => { let ai = 0; const awn = old && u.awn ? ERA_AWN[ui % ERA_AWN.length] : u.awn;
+      if (awn) { ai = awnPairs.findIndex((p) => p[0] === awn[0] && p[1] === awn[1]); if (ai < 0) { awnPairs.push(awn); ai = awnPairs.length - 1; } }
+      const sbg = old ? ERA_SIGN[ui % ERA_SIGN.length] : lookPal(u.signBg), sfg = old ? '#f2e3c0' : u.signFg;
+      SIGN_STYLE.set(u.sign, [sbg, sfg]); if (u.blade) SIGN_STYLE.set(u.blade, [sbg, sfg]);
+      storefront(b, old ? {...u, signBg: sbg, awn, wall: u.wall.startsWith('brick') ? u.wall : ['#d8c0a0', '#c8a888', '#e0cdb0', '#b89878'][ui % 4]} : u, ai % 8); });
     b.base = new THREE.Matrix4();
     // grocery: upper storey + side returns so it sits in the row
     // towers
     // COLOUR v2: towers become a lower distant skyline (x0.5 height, min 11 m) so sky opens above the rows (v5: they filled the top of almost every frame)
-    TOWERS.forEach((t, i) => { const h = V5 ? t[4] : Math.max(11, t[4] * 0.5); b.box('tower', ['#e8c8a8', '#d8dce4', '#c8a890', '#e4d8c0', '#b8c4cc'][i % 5], [(t[0] + t[1]) / 2, h / 2, (t[2] + t[3]) / 2], [t[1] - t[0], h, t[3] - t[2]], undefined, [3, 3.4]); });
+    TOWERS.forEach((t, i) => { const h = V5 ? t[4] : Math.max(11, t[4] * 0.5); b.box('tower', (old ? ['#d8b890', '#c8a878', '#b89878', '#d0b498', '#a88868'] : ['#e8c8a8', '#d8dce4', '#c8a890', '#e4d8c0', '#b8c4cc'])[i % 5], [(t[0] + t[1]) / 2, h / 2, (t[2] + t[3]) / 2], [t[1] - t[0], h, t[3] - t[2]], undefined, [3, 3.4]); });
     // ground: sidewalks, curbs, asphalt, cross streets
     const g = (k: string, col: string, x0: number, x1: number, z0: number, z1: number, y: number, h: number, uvs?: [number, number]) => b.box(k, col, [(x0 + x1) / 2, y - h / 2, (z0 + z1) / 2], [x1 - x0, h, z1 - z0], undefined, uvs);
     g('walk', '#ffffff', -46, 46, 4.2, CURB_N, 0, 0.06, [1.4, 1.4]); g('walk', '#ffffff', -46, 46, CURB_F, 22.2, 0, 0.06, [1.4, 1.4]);
@@ -182,24 +186,24 @@ export const Town: React.FC<{tod?: Tod}> = ({tod = 'day'}) => {
     g('street', '#ffffff', -80, 80, CURB_N, CURB_F, -0.03, 0.06, [3, 3]);
     for (const s of [-1, 1]) { g('street', '#ffffff', s > 0 ? 46 : -52, s > 0 ? 52 : -46, -60, 80, -0.03, 0.06, [3, 3]); g('walk', '#ffffff', s > 0 ? 52 : -66, s > 0 ? 66 : -52, -60, 80, -0.01, 0.06, [1.4, 1.4]); }
     g('col', '#c9b48e', -300, 300, -300, 300, -0.12, 0.05);
-    for (let x = -44; x < 44; x += 4) g('col', '#e9d79a', x, x + 2.2, 13.0, 13.1, 0.003, 0.01);   // centre dashes
-    for (let x = -36; x <= 36; x += 4.5) { g('col', '#ece6d6', x - 0.04, x + 0.04, CURB_N + 0.15, 10.5, 0.003, 0.01); }
+    if (!old) for (let x = -44; x < 44; x += 4) g('col', '#e9d79a', x, x + 2.2, 13.0, 13.1, 0.003, 0.01);   // centre dashes
+    if (!old) for (let x = -36; x <= 36; x += 4.5) { g('col', '#ece6d6', x - 0.04, x + 0.04, CURB_N + 0.15, 10.5, 0.003, 0.01); }
     // furniture
     LAMPS_N.forEach((x) => Lamp(b, x, 7.9)); LAMPS_F.forEach((x) => Lamp(b, x, 18.5));
     b.base = new THREE.Matrix4();
     HYDRANTS.forEach((h) => { b.geo('col', TAPER, '#c8432a', [h[0], 0.3, h[2]], [0.14, 0.56, 0.14]); b.geo('col', SPH, '#c8432a', [h[0], 0.58, h[2]], [0.1, 0.11, 0.1]); b.box('col', '#c8432a', [h[0], 0.36, h[2]], [0.32, 0.07, 0.07]); b.geo('col', CYL, '#2e2a33', [h[0], 0.04, h[2]], [0.15, 0.08, 0.15]); });
-    { const [x, , z] = MAILBOX; b.box('col', '#2a5f9a', [x, 0.75, z], [0.5, 0.7, 0.44]); b.geo('col', CYL, '#2a5f9a', [x, 1.1, z], [0.25, 0.5, 0.22], [0, 0, Math.PI / 2]); for (const a of [-0.2, 0.2]) b.box('col', INK, [x + a, 0.2, z], [0.06, 0.4, 0.3]); b.box('col', '#f2e3c0', [x, 0.85, z + 0.225], [0.3, 0.08, 0.01]); }
+    { const [x, , z] = MAILBOX; b.box('col', old ? '#2e4a3a' : '#2a5f9a', [x, 0.75, z], [0.5, 0.7, 0.44]); b.geo('col', CYL, old ? '#2e4a3a' : '#2a5f9a', [x, 1.1, z], [0.25, 0.5, 0.22], [0, 0, Math.PI / 2]); for (const a of [-0.2, 0.2]) b.box('col', INK, [x + a, 0.2, z], [0.06, 0.4, 0.3]); b.box('col', '#f2e3c0', [x, 0.85, z + 0.225], [0.3, 0.08, 0.01]); }
     BINS.forEach((p) => { b.geo('col', BUCKET, '#3f6a4a', [p[0], 0.4, p[2]], [0.25, 0.8, 0.25]); b.geo('col', CYL, '#2e5a4a', [p[0], 0.82, p[2]], [0.26, 0.05, 0.26]); });
     { const [x, , z] = CLOCK; b.geo('col', TAPER, '#27493f', [x, 1.5, z], [0.1, 3.0, 0.1]); b.geo('col', FLARE, '#27493f', [x, 0.25, z], [0.2, 0.5, 0.2]); b.geo('col', CYL, '#b8864e', [x, 3.0, z], [0.12, 0.1, 0.12]);
       b.geo('col', CYL, '#27493f', [x, 3.42, z], [0.42, 0.28, 0.42], [Math.PI / 2, 0, 0]); b.geo('col', SPH, '#b8864e', [x, 3.9, z], [0.08, 0.08, 0.08]); }
     // materials
-    const atlas = paintAtlas(), awn = paintAwnings(awnPairs.map(([p, q]) => [lookPal(p), lookPal(q)] as [string, string]).concat(Array(Math.max(0, 8 - awnPairs.length)).fill(['#c8432a', '#f2e3c0'])));   // COLOUR v2 palette
+    const atlas = paintAtlas(era), awn = paintAwnings(awnPairs.map(([p, q]) => [lookPal(p), lookPal(q)] as [string, string]).concat(Array(Math.max(0, 8 - awnPairs.length)).fill(['#c8432a', '#f2e3c0'])));   // COLOUR v2 palette
     const br = (a: string, m: string) => toon({map: drawBrick(lookHex(a), lookHex(m)), vertexColors: true});   // LOOK
     const asph = drawAsphalt(LOOK_PREM.asphalt), walk = drawSidewalk(LOOK_PREM.sidewalk);   // PREMIUM: neutral-warm asphalt (v4 slate turned shaded street blue) asph.wrapS = asph.wrapT = walk.wrapS = walk.wrapT = THREE.RepeatWrapping;
     const MATS: Record<string, THREE.Material> = {
       brickR: br('#a84a2a', '#cdbb98'), brickY: br('#c99a5a', '#e8dcc0'), brickD: br('#6e3b2a', '#b8a888'), col: toon({vertexColors: true}),
       sign: toon({map: atlas, vertexColors: true}), glassA: new THREE.MeshBasicMaterial({map: atlas, color: new THREE.Color(0.95, 0.9, 0.86)}),
-      awn: toon({map: awn, side: THREE.DoubleSide, transparent: true, alphaTest: 0.5}), tower: toon({map: paintTower(), vertexColors: true}),
+      awn: toon({map: awn, side: THREE.DoubleSide, transparent: true, alphaTest: 0.5}), tower: toon({map: paintTower(era), vertexColors: true}),
       walk: toon({map: walk, vertexColors: true}), street: toon({map: asph, vertexColors: true}), lamp: new THREE.MeshBasicMaterial({color: new THREE.Color(1.9, 1.5, 0.9)}),
     };
     const out: THREE.Mesh[] = [];

@@ -167,8 +167,8 @@ const Caption: React.FC<{f: number; width: number; height: number}> = ({f, width
   const k = width / 1080;
   return (
     <div style={{position: 'absolute', left: 0, right: 0, top: height * 0.66, transform: 'translateY(-50%)', textAlign: 'center',
-      fontFamily: '"Archivo Black", Impact, sans-serif', fontSize: 98 * k, lineHeight: 1.08, color: '#fff', letterSpacing: 0.5 * k,
-      WebkitTextStroke: `${14 * k}px #000`, paintOrder: 'stroke fill', textShadow: `0 ${5 * k}px 0 rgba(0,0,0,.55)`, padding: `0 ${36 * k}px`}}>
+      fontFamily: '"Archivo Black", Impact, sans-serif', fontSize: ((STORY_LOOK as any).CAPS_SIZE ?? 98) * k, lineHeight: 1.05, color: '#fff', letterSpacing: 0.5 * k,
+      WebkitTextStroke: `${(((STORY_LOOK as any).CAPS_SIZE ?? 98) * 0.14 * k).toFixed(1)}px #000`, paintOrder: 'stroke fill', textShadow: `0 ${5 * k}px 0 rgba(0,0,0,.55)`, padding: `0 ${36 * k}px`}}>
       {words.map((w, i) => <span key={i} style={i === ki ? {color: '#ffd21f'} : undefined}>{w}{i < words.length - 1 ? ' ' : ''}</span>)}
     </div>
   );

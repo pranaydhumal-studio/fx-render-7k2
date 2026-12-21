@@ -16,8 +16,8 @@ const box = new THREE.BoxGeometry(1, 1, 1), cyl = new THREE.CylinderGeometry(1, 
   circ = new THREE.CircleGeometry(1, 24), torus = new THREE.TorusGeometry(1, 0.09, 10, 28),
   arc = new THREE.TorusGeometry(1, 0.13, 8, 20, Math.PI);
 const M = {
-  red: toon({color: '#9c352b'}, 1), redDark: toon({color: '#73241d'}, 1), cream: toon({color: '#efe3c2'}),
-  brass: toon({color: '#c9973f', emissive: '#4a3208'}, 1.5), chrome: toon({color: '#d8dde4', emissive: '#30343c'}, 1.5),
+  red: toon({color: '#6e1f18'}, 1), redDark: toon({color: '#4c130e'}, 1), cream: toon({color: '#efe3c2'}),
+  brass: toon({color: '#a87c2e', emissive: '#332206'}, 1.5), chrome: toon({color: '#d8dde4', emissive: '#30343c'}, 1.5),
   tire: toon({color: '#2a252c'}), wood: toon({color: '#8a5c33'}), woodDark: toon({color: '#5f3d22'}),
   leather: toon({color: '#59301f'}), leatherDk: toon({color: '#4e2818'}), black: toon({color: '#241f26'}),
   iron: toon({color: '#33383e'}), canvas: toon({color: '#3d3630'}),
@@ -25,7 +25,8 @@ const M = {
   lamp: new THREE.MeshBasicMaterial({color: new THREE.Color(1.7, 1.5, 1.05)}),
   blob: new THREE.MeshBasicMaterial({color: '#000', transparent: true, opacity: 0.3, depthWrite: false}),
   smoke: new THREE.MeshBasicMaterial({color: '#e8e2d4', transparent: true, opacity: 0.45, depthWrite: false}),
-  dirt: toon({color: '#8a6a44'}), dirtDk: toon({color: '#6f5434'}), dirtLt: toon({color: '#9c7c50'}),
+  dirt: toon({color: '#5a4c3e'}), dirtDk: toon({color: '#463a30'}), dirtLt: toon({color: '#6b5a48'}),
+  board: toon({color: '#5f4e3c'}),
   dust: new THREE.MeshBasicMaterial({color: '#d9bd8f', transparent: true, opacity: 0.16, depthWrite: false}),
 };
 const B: React.FC<{m: THREE.Material; p: [number, number, number]; s: [number, number, number]; r?: [number, number, number]}> =
@@ -183,7 +184,7 @@ const DirtStreet: React.FC<{f: number; st: Stage}> = ({f, st}) => (
         position={[x, 0.016, z]} scale={[0.9 + (i % 4) * 0.45, 0.4 + (i % 3) * 0.22, 1]} />; })}
     {[9.0, 10.1, 11.6, 12.7].map((z) => <B key={'rut' + z} m={M.dirtDk} p={[0, 0.014, z]} s={[56, 0.008, 0.22]} />)}
     {/* wooden boardwalk over the sidewalk */}
-    <mesh geometry={plane} material={M.wood} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 6.25]} scale={[56, 4.1, 1]} receiveShadow />
+    <mesh geometry={plane} material={M.board} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 6.25]} scale={[56, 4.1, 1]} receiveShadow />
     {Array.from({length: 40}, (_, i) => <B key={'pl' + i} m={M.woodDark} p={[-27.3 + i * 1.4, 0.024, 6.25]} s={[0.07, 0.008, 4.1]} />)}
     {/* porch posts + beam in front of storefronts */}
     {Array.from({length: 13}, (_, i) => -18 + i * 3).map((x) => <group key={'post' + x}>
@@ -202,7 +203,7 @@ const DirtStreet: React.FC<{f: number; st: Stage}> = ({f, st}) => (
 );
 
 export const SetBefore: React.FC<P> = ({st, tod, f}) => (<>
-  <Town tod={tod} /><StreetClock hours={st.clock} /><DirtStreet f={f} st={st} /><Props />
+  <Town tod={tod} era="1904" /><StreetClock hours={st.clock} /><DirtStreet f={f} st={st} /><Props />
   {st.cars.map((c, i) => <VintageCar key={i} c={c} f={f} />)}
 </>);
 export const SetAfter: React.FC<P> = () => null;

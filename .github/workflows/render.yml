@@ -30,7 +30,7 @@ jobs:
           VIDEO: ${{ inputs.video }}
           TOTAL: ${{ inputs.total_frames }}
           CHUNK: ${{ matrix.chunk }}
-          RENDER_PROPS: '{"exp":"noink+nobloom+nolens+nonoise+ao=0+shm=1024+msaa=0"}'
+          RENDER_PROPS: '{"exp":"noink+nobloom+nolens+nonoise+ao=0+shm=2048+msaa=0"}'
         run: |
           npx remotion bundle src/index.ts --out-dir bundle
           python3 - <<'PY'
