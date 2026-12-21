@@ -13,6 +13,7 @@
 //   CAMJUMP POP SNAP          animation stability: camera pops, people teleporting / snapping pose without a cut
 //   CAPWORDS CAPLEN CAPLANG CAPTIME   captions = exactly the spoken words, 1-3 words, Latin letters (Roman Hindi), in sync
 //   SFXVOL SFXFILE SFXTIME SFXSTACK   sound effects at 0.20-0.30, files present, inside the voice, not stacked
+//   COLLIDE   hands / held props through set solids, other bodies, cars (check_collision, every frame)
 //   warnings: CAMSHAKE APPEAR CAPWIDE CAPFLASH SFXGAP SFXDENSE SFXWHY
 import * as THREE from 'three';
 import {TOTAL} from '../core/clock';
@@ -23,9 +24,11 @@ import {logic} from './check_logic';
 import {GATE_WAIVERS} from '@story/solids';
 import {stability} from './check_stability';
 import {captions, sfx} from './check_av';
+import {collisions} from './check_collision';
+import {cameraCheck} from './check_camera';
 
 const HARD = ['LOGIC', 'FLOOR', 'CAMIN', 'CAMFACE', 'CROP', 'OCCL', 'FGBLOCK',
-  'CAMJUMP', 'POP', 'SNAP', 'CAPWORDS', 'CAPLEN', 'CAPLANG', 'CAPTIME', 'SFXVOL', 'SFXFILE', 'SFXTIME', 'SFXSTACK'];
+  'CAMJUMP', 'POP', 'SNAP', 'COLLIDE', 'CAPWORDS', 'CAPLEN', 'CAPLANG', 'CAPTIME', 'SFXVOL', 'SFXFILE', 'SFXTIME', 'SFXSTACK'];
 type G = {kind: string; key: string; f: number; msg: string};
 const out: G[] = [];
 
@@ -50,6 +53,12 @@ for (let fr = 0; fr < TOTAL; fr++) {
 
 // ---- framing (every 2nd real frame) ----
 for (const i of check(2, 0, TOTAL)) out.push({kind: i.kind, key: i.key, f: i.f, msg: i.msg});
+
+// ---- collision: hands/held props through solids, bodies, cars (every frame) ----
+for (const i of collisions()) out.push({kind: 'COLLIDE', key: i.shot, f: i.f, msg: `${i.kind} ${i.msg}`});
+
+// ---- smooth camera (warnings): dead rest / stop-go bell / shake ----
+for (const i of cameraCheck().issues) out.push({kind: i.kind, key: i.key, f: i.f, msg: i.msg});
 
 // ---- stability + captions + sfx (Ricks-clips) ----
 for (const i of [...stability(), ...captions(), ...sfx()]) out.push({kind: i.kind, key: i.key, f: i.f, msg: i.msg});

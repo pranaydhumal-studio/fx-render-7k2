@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import type {Tod} from '../../engine/look/look';
 import {lookToon as toon} from '../../engine/look/look';
 import {Town, StreetClock} from '../../engine/kits/downtown/town';
+import {Counter, Table, Chair, Plant, Crate} from '../../engine/kits/props/props';
 import type {CarP} from '../../engine/kits/downtown/street';
 import type {Stage} from './stage';
 export const AUDIO: {voice: string | null; bed: string | null} = {voice: 'marathon/voice.wav', bed: null};
@@ -204,6 +205,11 @@ const DirtStreet: React.FC<{f: number; st: Stage}> = ({f, st}) => (
 
 export const SetBefore: React.FC<P> = ({st, tod, f}) => (<>
   <Town tod={tod} era="1904" /><StreetClock hours={st.clock} /><DirtStreet f={f} st={st} /><Props />
+  {/* props-kit dressing on the boardwalk (engine/kits/props) */}
+  <Counter p={[-5.6, 0, 6.6]} ry={0.06} w={2.4} />
+  <Table p={[5.9, 0, 6.7]} ry={-0.15} /><Chair p={[5.4, 0, 7.45]} ry={2.9} /><Chair p={[6.45, 0, 6.0]} ry={0.2} />
+  <Plant p={[-4.1, 0, 6.5]} s={1.15} /><Plant p={[7.3, 0, 6.6]} />
+  <Crate p={[-7.4, 0, 6.7]} ry={0.3} /><Crate p={[-7.35, 0.55, 6.7]} ry={-0.15} s={0.46} />
   {st.cars.map((c, i) => <VintageCar key={i} c={c} f={f} />)}
 </>);
 export const SetAfter: React.FC<P> = () => null;
