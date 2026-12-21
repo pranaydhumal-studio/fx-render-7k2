@@ -202,9 +202,27 @@ const DirtStreet: React.FC<{f: number; st: Stage}> = ({f, st}) => (
 );
 
 
+
+let towerTex: THREE.CanvasTexture | null = null;
+function getTowerTex() {
+  if (towerTex) return towerTex;
+  const cv = document.createElement('canvas'); cv.width = 256; cv.height = 384;
+  const g = cv.getContext('2d')!; g.strokeStyle = '#33261f'; g.fillStyle = '#33261f'; g.lineWidth = 13; g.lineCap = 'round';
+  const leg = (sx: number) => { g.beginPath(); g.moveTo(128 + sx * 16, 70); g.quadraticCurveTo(128 + sx * 34, 220, 128 + sx * 92, 378); g.stroke(); };
+  leg(1); leg(-1);
+  g.lineWidth = 7;
+  for (const [y, w] of [[150, 52], [205, 68], [262, 84], [320, 100]] as const) { g.beginPath(); g.moveTo(128 - w, y); g.lineTo(128 + w, y); g.stroke();
+    g.beginPath(); g.moveTo(128 - w, y); g.lineTo(128 + w * 0.82, y + 52); g.moveTo(128 + w, y); g.lineTo(128 - w * 0.82, y + 52); g.stroke(); }
+  g.fillRect(88, 196, 80, 13); g.fillRect(104, 118, 48, 11);
+  g.beginPath(); g.moveTo(128, 118); g.lineTo(128, 26); g.stroke();
+  g.beginPath(); g.arc(128, 20, 8, 0, 7); g.fill();
+  g.beginPath(); g.arc(128, 378, 74, Math.PI, 0); g.lineWidth = 11; g.stroke();
+  towerTex = new THREE.CanvasTexture(cv); return towerTex;
+}
+
 /** Eiffel tower silhouette from tapered lattice legs + decks + spire, Paris cafe props, cash on table. */
-const ironDk = toon({color: '#4a3b34'});
-const Paris: React.FC = () => {
+const ironDk = toon({color: '#33261f'});
+const Paris: React.FC<{f: number}> = ({f}) => {
   const leg = (sx: number, sz: number) => (
     <group>
       <B m={ironDk} p={[1.5 + sx * 1.55, 1.6, 3.2 + sz * 1.55]} s={[0.22, 3.6, 0.22]} r={[sz * 0.32, 0, -sx * 0.32]} />
@@ -213,20 +231,15 @@ const Paris: React.FC = () => {
     </group>);
   return (
   <group>
-    {leg(1,1)}{leg(1,-1)}{leg(-1,1)}{leg(-1,-1)}
-    <B m={ironDk} p={[1.5, 3.15, 3.2]} s={[2.5, 0.28, 2.5]} />
-    <B m={ironDk} p={[1.5, 6.0, 3.2]} s={[1.45, 0.24, 1.45]} />
-    <B m={ironDk} p={[1.5, 8.35, 3.2]} s={[0.75, 0.2, 0.75]} />
-    {[1.1, 1.9, 2.7, 3.9, 4.7, 5.4, 6.7, 7.5].map((y, i) => { const wdt = 3.3 - i * 0.34;
-      return <B key={y} m={ironDk} p={[1.5, y, 3.2 + wdt / 2]} s={[wdt, 0.09, 0.09]} />; })}
-    <C m={ironDk} p={[1.5, 9.3, 3.2]} s={[0.05, 1.8, 0.05]} />
-    <mesh geometry={sph} material={M.brass} position={[1.5, 10.25, 3.2]} scale={0.14} />
+    <mesh geometry={plane} position={[1.85, 1.62, 4.7]} scale={[2.15, 3.24, 1]}>
+      <meshBasicMaterial map={getTowerTex()} transparent alphaTest={0.4} side={THREE.DoubleSide} />
+    </mesh>
     {/* cafe tables with umbrellas along the sidewalk */}
     {[[-3.6, 7.6], [2.8, 7.6], [6.4, 7.6]].map(([x, z], i) => <group key={'cf' + i} position={[x, 0, z]}>
       <C m={M.cream} p={[0, 0.72, 0]} s={[0.55, 0.05, 0.55]} />
       <C m={M.iron} p={[0, 0.36, 0]} s={[0.04, 0.72, 0.04]} />
       <C m={M.iron} p={[0, 1.35, 0]} s={[0.03, 1.9, 0.03]} />
-      <mesh geometry={sph} material={toon({color: i % 2 ? '#2f6f73' : '#c8432a'})} position={[0, 2.05, 0]} scale={[1.05, 0.32, 1.05]} castShadow />
+      <mesh geometry={sph} material={toon({color: i % 2 ? '#2f6f73' : '#c8432a'})} position={[0.02 * Math.sin(f * 0.42 + i * 2), 2.05, 0]} rotation={[0, 0, 0.05 + 0.035 * Math.sin(f * 0.42 + i * 2 - 0.6)]} scale={[1.05, 0.32, 1.05]} castShadow />
       {[-0.85, 0.85].map((cx) => <group key={cx} position={[cx, 0, 0.25]}>
         <B m={M.wood} p={[0, 0.45, 0]} s={[0.42, 0.05, 0.42]} />
         <B m={M.wood} p={[0, 0.75, cx > 0 ? -0.2 : 0.2]} s={[0.42, 0.55, 0.05]} />
@@ -234,7 +247,7 @@ const Paris: React.FC = () => {
       </group>)}
     </group>)}
     {/* deal table between the two men: cash stacks + fake order paper */}
-    <group position={[0.15, 0, 11.05]}>
+    <group position={[-0.2, 0, 10.35]}>
       <C m={M.cream} p={[0, 0.74, 0]} s={[0.62, 0.05, 0.62]} />
       <C m={M.iron} p={[0, 0.37, 0]} s={[0.045, 0.74, 0.045]} />
       {[[-0.28, 0.1], [0.05, -0.18], [0.3, 0.16]].map(([x, z], i) => <group key={'cash' + i} position={[x, 0.8, z]} rotation={[0, i * 0.5, 0]}>
@@ -244,11 +257,16 @@ const Paris: React.FC = () => {
       <B m={M.cream} p={[-0.05, 0.78, 0.32]} s={[0.4, 0.012, 0.28]} r={[0, 0.4, 0]} />
       <mesh geometry={sph} material={M.red} position={[0.08, 0.8, 0.38]} scale={[0.06, 0.02, 0.06]} />
     </group>
+    {/* wind dust: every particle drifts the same +x direction as hat/coat flutter */}
+    {Array.from({length: 16}, (_, i) => { const k = ((f * 0.008 + i / 16) % 1);
+      return <mesh key={'wd' + i} geometry={sph} material={M.dust}
+        position={[-7 + k * 15, 0.18 + (i % 5) * 0.22 + 0.06 * Math.sin(f * 0.2 + i), 8.2 + (i % 4) * 0.55]}
+        scale={[0.3 + (i % 3) * 0.12, 0.1, 0.22]} />; })}
   </group>);
 };
 
 export const SetBefore: React.FC<P> = ({st, tod, f}) => (<>
-  <Town tod={tod} /><StreetClock hours={st.clock} /><Paris /><Props />
+  <Town tod={tod} /><StreetClock hours={st.clock} /><Paris f={f} /><Props />
   {st.cars.map((c, i) => <VintageCar key={i} c={c} f={f} />)}
 </>);
 export const SetAfter: React.FC<P> = () => null;

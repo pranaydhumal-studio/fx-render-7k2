@@ -250,7 +250,9 @@ function solvedAt(rt: number): Solved & {u: number; moving: boolean; move?: Move
   const {tk, j, moving, u} = takeState(rt);
   const B = heldAt(tk, j, rt);
   if (!moving) return {...B, u: 1, moving, j};
-  const A = heldAt(tk, j - 1, rt), s = tk.ks[j].s, mv = s.move ?? 'arc', e = easeF('ref', u);
+  const A = heldAt(tk, j - 1, rt), s = tk.ks[j].s, mv = s.move ?? 'arc';
+  const eb = 1 + 2.2 * Math.pow(u - 1, 3) + 1.2 * Math.pow(u - 1, 2);   // PHYSICS: ease-out-back, camera overshoots ~2% then settles
+  const e = easeF('ref', u) * 0.45 + eb * 0.55;
   const lerpV = (a: THREE.Vector3, b: THREE.Vector3, t: number) => a.clone().lerp(b, t);
   const dA = A.p.distanceTo(A.anchor), dB = B.p.distanceTo(B.anchor);
   if (mv === 'arc' || mv === 'pullpush') {   // orbit about a travelling aim point

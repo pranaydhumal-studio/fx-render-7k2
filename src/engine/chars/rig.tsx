@@ -54,12 +54,12 @@ type Arm = [number, number, number];          // shoulder, elbow, wrist. front/b
 type Leg = [number, number, number, number];  // hip, knee, ankle, lift (front-view foreshortening 0..1)
 export type Pose = {
   x: number; y: number; sq: number; lean: number; tilt: number; tsy: number; sh: number;
-  hd: number; hy: number; turn: number; look: number; lookY: number; brow: number; hat: number;
+  hd: number; hy: number; turn: number; look: number; lookY: number; brow: number; hat: number; hr: number;
   aL: Arm; aR: Arm; lL: Leg; lR: Leg; stL: number; stR: number; hL: HandK; hR: HandK;
   expr: Expr; vis: Vis; blink: boolean; sweat: number; swing: number;
 };
-const NUM: (keyof Pose)[] = ['x', 'y', 'sq', 'lean', 'tilt', 'tsy', 'sh', 'hd', 'hy', 'turn', 'look', 'lookY', 'brow', 'hat', 'stL', 'stR', 'sweat', 'swing'];
-const base = (): Pose => ({x: 0, y: 0, sq: 1, lean: 0, tilt: 0, tsy: 1, sh: 0, hd: 0, hy: 0, turn: 0, look: 0, lookY: 0, brow: 0, hat: 0,
+const NUM: (keyof Pose)[] = ['x', 'y', 'sq', 'lean', 'tilt', 'tsy', 'sh', 'hd', 'hy', 'turn', 'look', 'lookY', 'brow', 'hat', 'hr', 'stL', 'stR', 'sweat', 'swing'];
+const base = (): Pose => ({x: 0, y: 0, sq: 1, lean: 0, tilt: 0, tsy: 1, sh: 0, hd: 0, hy: 0, turn: 0, look: 0, lookY: 0, brow: 0, hat: 0, hr: 0,
   aL: [0.08, 0.06, 0], aR: [0.08, 0.06, 0], lL: [0.03, 0, 0, 0], lR: [0.03, 0, 0, 0], stL: 1, stR: 1, hL: 'fist', hR: 'fist', expr: 'neutral', vis: 'M', blink: false, sweat: 0, swing: 0});
 function blend(a: Pose, b: Pose, k: number): Pose {
   const o = {...(k < 0.5 ? a : b)} as Pose;
@@ -90,10 +90,10 @@ function idle(c: Ctx): Pose {
   const p = base(), t = c.t, s = c.s;
   const br = Math.sin((TAU * t) / 3.3 + s), ws = Math.sin((TAU * t) / 6.4 + s * 2.3);
   p.tsy = 1 + 0.014 * br; p.sh = 0.005 * br; p.hy = 0.004 * br;
-  p.x = 0.01 * ws; p.tilt = -0.02 * ws; p.hd = 0.03 * Math.sin((TAU * t) / 4.7 + s * 1.7) + 0.02 * ws;
+  p.x = 0.018 * ws; p.tilt = -0.03 * ws; p.y = 0.005 * pos(br); p.hd = 0.03 * Math.sin((TAU * t) / 4.7 + s * 1.7) + 0.02 * ws;
   const la = Math.sin((TAU * t) / 3.3 + s - 0.7);           // arms follow the breath with a lag
   p.aL = [0.09 + 0.02 * la, 0.08 + 0.02 * la, 0]; p.aR = [0.09 + 0.02 * la, 0.08 + 0.02 * la, 0];
-  p.lL = [0.035, 0, 0, 0.035 * pos(ws)]; p.lR = [0.035, 0, 0, 0.035 * pos(-ws)];
+  p.lL = [0.035 + 0.02 * pos(ws), 0, 0, 0]; p.lR = [0.035 + 0.02 * pos(-ws), 0, 0, 0];   // feet planted, weight shifts side to side
   if (c.view === 'side') { p.lL = [0.06, -0.06, 0, 0]; p.lR = [-0.05 + 0.02 * ws, -0.04, 0, 0]; p.aL = [-0.08, 0.15, 0]; p.aR = [0.06 + 0.02 * la, 0.18, 0]; }
   const g = Math.floor((c.f + s * 40) / 70); p.look = (hash(g + s) - 0.5) * 0.8 * (hash(g * 3 + s) > 0.5 ? 1 : 0);   // occasional glances
   p.blink = blinkAt(c.f, s);
@@ -113,8 +113,9 @@ function walk(c: Ctx, amp = 1, pace = c.pace): Pose {
     p.aR = [0.12 + 0.07 * Math.sin(ph - 0.3), 0.22 + 0.18 * Math.sin(ph + 0.2), 0]; p.aL = [0.12 - 0.07 * Math.sin(ph - 0.3), 0.22 - 0.18 * Math.sin(ph + 0.2), 0];
     p.hd = 0.045 * Math.sin(ph - 0.6);
   }
-  p.y = 0.014 * amp * pos(Math.cos(2 * ph));           // spring at the passing position
-  p.hat = 0.012 * Math.sin(2 * ph - 1.5);             // hat lags the head bob (follow-through)
+  p.y = 0.022 * amp * pos(Math.cos(2 * ph));           // spring at the passing position
+  p.sq = 1 - 0.035 * amp * Math.pow(pos(-Math.cos(2 * ph)), 2);   // landing squash at each footfall
+  p.hat = 0.02 * Math.sin(2 * ph - 1.5); p.hr = 0.045 * Math.sin(2 * ph - 1.9);   // hat lags + tips (follow-through)
   p.hy = -0.006 * Math.cos(2 * ph - 0.8);
   p.tsy = 1 + 0.018 * Math.cos(2 * ph + 0.4);
   return p;
@@ -301,6 +302,21 @@ export function computePose(c: PersonP, f: number, view: View, dir: number, cam?
     const q = ACTS[c.from.act]({...ctx, lf: 999}); q.expr = c.from.expr ?? p.expr;
     p = blend(q, p, sm(c.k ?? 1));
   }
+  { // PHYSICS PACK: anticipation dip -> release stretch, damped follow-through spring, wind flutter (snap poses kept)
+    const lf = c.lf ?? 999, act = c.act ?? 'idle';
+    const big = ['present', 'point', 'cheer', 'wave', 'eureka', 'wink', 'flex', 'shrug'].includes(act);
+    if (big && lf < 14) {
+      const dip = Math.sin(Math.PI * Math.min(lf, 5) / 5), rel = lf >= 5 ? Math.sin(Math.PI * Math.min(lf - 5, 6) / 6) : 0;
+      p.sq *= 1 - 0.055 * dip + 0.045 * rel; p.y -= 0.018 * dip; p.y += 0.012 * rel;
+      p.aL = [p.aL[0] * (1 - 0.18 * dip), p.aL[1] + 0.15 * dip, p.aL[2]]; p.aR = [p.aR[0] * (1 - 0.18 * dip), p.aR[1] + 0.15 * dip, p.aR[2]];
+    }
+    if (act === 'slump' && lf < 12) p.sq *= 1 - 0.06 * Math.sin(Math.PI * Math.min(lf, 8) / 8);   // body weight drops
+    if (lf < 40) { const osc = Math.exp(-lf / 10) * Math.sin(lf * 0.85);   // settle spring after any action change
+      p.hr += 0.05 * osc; p.hat += 0.012 * osc; p.hd += 0.022 * osc; p.tilt += 0.016 * osc;
+      p.aL = [p.aL[0], p.aL[1] + 0.09 * osc, p.aL[2]]; p.aR = [p.aR[0], p.aR[1] + 0.09 * osc, p.aR[2]]; }
+    p.hr += 0.02 * Math.sin(f * 0.42 + s * 3) + 0.012 * Math.sin(f * 0.13 + s);   // wind flutter, one direction (+x drift in sets)
+    p.tilt += 0.008 * Math.sin(f * 0.42 + s * 3 - 0.6);                          // coat/body sway lagging the wind
+  }
   if (c.talk) { p.vis = viseme(f, s); p.hd += 0.03 * Math.sin(f * 0.37 + s); p.hy += 0.005 * Math.abs(Math.sin(f * 0.5 + s)); p.brow += 0.012 * Math.pow(pos(Math.sin(f * 0.21 + s)), 3); }
   if (c.hold && cam) applyGrip(p, c, view, dir, cam, L.scale ?? 1);
   if (c.basket && !c.hold) applyCarry(p, c, view, L.scale ?? 1);
@@ -367,6 +383,7 @@ export const Character: React.FC<{c: PersonP; f: number; cam: THREE.Vector3; vel
   }
   if (view !== 'side' && c.dir === undefined) dir = 1;
   const p = computePose(c, f, view, dir, cam);
+  const blob = React.useMemo(() => blobMat.clone(), []); const air = Math.max(0, p.y); blob.opacity = 0.27 / (1 + air * 5);
   const side = view === 'side', back = view === 'back', sg = side ? 1 : -1, Z = ZT[view];
   // ---- textures (cached)
   const thigh = limbTex('leg', SK.T), shin = limbTex('shin', SK.S),   /* SHAPE: tapered lower segments */ foot = footTex(side ? 'side' : 'front', L.shoe ?? '#2a1d1a', L.outfit === 'dress');
@@ -404,7 +421,7 @@ export const Character: React.FC<{c: PersonP; f: number; cam: THREE.Vector3; vel
   const drip = (f * 0.004) % 0.09;
   return (
     <group position={c.p} rotation={[0, yaw, 0]}>
-      <mesh geometry={blobGeo} material={blobMat} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.006, 0]} scale={[0.27 * S, 0.15 * S, 1]} />
+      <mesh geometry={blobGeo} material={blob} rotation={[-Math.PI / 2, 0, 0]} position={[0.035 + air * 0.25, 0.006, 0]} scale={[0.24 * S * (1 + air * 1.1), 0.13 * S * (1 + air * 1.1), 1]} />
       <group scale={[dir * S / Math.sqrt(p.sq), S * p.sq, S]}>
         <group position={[0, hipY, 0]}>
           {leg(p.lL, sg, hipx[0], Z.lL, side)}
@@ -423,7 +440,7 @@ export const Character: React.FC<{c: PersonP; f: number; cam: THREE.Vector3; vel
                   <Part p={mouthTex(ex.m, p.vis)} x={p.look * 0.016 + (side ? 0.012 : 0)} y={-0.112} z={0.001} />
                   <Part p={accTex(c.who)} z={0.002} />
                 </group>}
-                {hat && <Part p={hat} y={p.hat} x={side ? 0.01 : 0} z={0.006} />}
+                {hat && <group rotation={[0, 0, p.hr]} position={[0.008 * Math.sin(f * 0.42 + c.p[0] * 3), p.hat, 0]}><Part p={hat} x={side ? 0.01 : 0} z={0.006} /></group>}
                 {p.sweat > 0.5 && !back && <Part p={sweatTex()} x={rx * 0.92} y={ry * 0.45 - drip} z={0.008} />}
               </group>
             </group>

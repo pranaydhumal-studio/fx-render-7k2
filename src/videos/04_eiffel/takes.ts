@@ -23,6 +23,6 @@ export const TAKES: Take[] = [
     K(R.tease, 'preacher', 'MS', 16, 4, 42, {push: 1.04, track: 6}),
     K(t('tease', 'dobara'), 'preacher', 'MCU', -14, 3, 40, {move: 'arc', lead: 0.15, dur: 0.8, track: 6})]},
 ];
-export const KICKS: Kick[] = [];
+export const KICKS: Kick[] = [{t: t('hook', 'bech'), a: 0.7, z: 0.012}, {t: t('deal', 'diye'), a: 0.55, z: 0.01}, {t: t('shame', 'police'), a: 0.8, z: 0.014}];   // impact shake on story beats
 export const WHIPS: Whip[] = [];
 export const FLASHES: Flash[] = [];
