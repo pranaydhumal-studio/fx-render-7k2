@@ -25,8 +25,8 @@ const M = {
   lamp: new THREE.MeshBasicMaterial({color: new THREE.Color(1.7, 1.5, 1.05)}),
   blob: new THREE.MeshBasicMaterial({color: '#000', transparent: true, opacity: 0.3, depthWrite: false}),
   smoke: new THREE.MeshBasicMaterial({color: '#e8e2d4', transparent: true, opacity: 0.45, depthWrite: false}),
-  dirt: toon({color: '#b98f57'}), dirtDk: toon({color: '#9a7443'}), dirtLt: toon({color: '#cda96e'}),
-  dust: new THREE.MeshBasicMaterial({color: '#e3c491', transparent: true, opacity: 0.4, depthWrite: false}),
+  dirt: toon({color: '#8a6a44'}), dirtDk: toon({color: '#6f5434'}), dirtLt: toon({color: '#9c7c50'}),
+  dust: new THREE.MeshBasicMaterial({color: '#d9bd8f', transparent: true, opacity: 0.16, depthWrite: false}),
 };
 const B: React.FC<{m: THREE.Material; p: [number, number, number]; s: [number, number, number]; r?: [number, number, number]}> =
   ({m, p, s, r}) => <mesh geometry={box} material={m} position={p} scale={s} rotation={r} castShadow receiveShadow />;
@@ -190,15 +190,14 @@ const DirtStreet: React.FC<{f: number; st: Stage}> = ({f, st}) => (
       <B m={M.woodDark} p={[x, 1.6, 5.55]} s={[0.16, 3.2, 0.16]} />
       <B m={M.woodDark} p={[x, 3.05, 5.55]} s={[0.3, 0.14, 0.3]} />
     </group>)}
-    <B m={M.woodDark} p={[0, 3.28, 5.55]} s={[40, 0.18, 0.2]} />
-    <B m={M.wood} p={[0, 3.48, 5.35]} s={[40, 0.07, 1.5]} r={[0.18, 0, 0]} />
+    <B m={M.woodDark} p={[0, 3.62, 5.55]} s={[40, 0.16, 0.18]} />
     {/* dust puffs drifting along the road + thicker cloud behind any moving car */}
     {Array.from({length: 14}, (_, i) => { const k = ((f * 0.006 + i / 14) % 1);
       return <mesh key={'d' + i} geometry={sph} material={M.dust}
-        position={[-13 + k * 26, 0.35 + (i % 4) * 0.22, 9.6 + (i % 5) * 0.75]} scale={[0.85 + (i % 3) * 0.4, 0.42, 0.6]} />; })}
+        position={[-13 + k * 26, 0.3 + (i % 4) * 0.18, 9.6 + (i % 5) * 0.75]} scale={[0.55 + (i % 3) * 0.25, 0.3, 0.45]} />; })}
     {st.cars.map((c, ci) => (c.spin ?? 0) !== 0 && [0, 1, 2, 3].map((i) => { const k = ((f * 0.05 + i / 4) % 1);
       return <mesh key={'cd' + ci + i} geometry={sph} material={M.dust}
-        position={[c.p[0] - 1.9 - k * 2.2, 0.3 + k * 0.55, c.p[2] + (i % 2 ? 0.4 : -0.4)]} scale={0.4 + k * 0.75} />; }))}
+        position={[c.p[0] - 1.9 - k * 2.2, 0.3 + k * 0.55, c.p[2] + (i % 2 ? 0.4 : -0.4)]} scale={0.3 + k * 0.5} />; }))}
   </group>
 );
 
