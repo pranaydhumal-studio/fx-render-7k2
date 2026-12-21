@@ -21,6 +21,20 @@ export const TAKES: Take[] = [
     K(t('cramp', 'cramp'), 'youngman', 'MCU', 6, 3, 35, {move: 'dolly', lead: 0.12, dur: 0.5, track: 8}),
     K(t('cramp', 'seedha'), 'youngman', 'FS', -20, 6, 40, {move: 'arc', lead: 0.2, dur: 0.9, track: 6}),
     K(t('cramp', 'gaya'), 'youngman', 'WS', -10, 5, 42, {move: 'dolly', lead: 0.15, dur: 0.6, push: 1.02, track: 6, sy: 0.08, sx: 0.18})]},
+  {name: 'apple', why: 'MS Carvajal, dolly in as stomach turns on "kharab", arc on "nap"', keys: [
+    K(R.apple, 'goldman', 'MS', 16, 5, 42, {push: 1.04, track: 6}),
+    K(t('apple', 'kharab'), 'goldman', 'MCU', -8, 4, 36, {move: 'dolly', lead: 0.15, dur: 0.6, track: 6}),
+    K(t('apple', 'nap'), 'goldman', 'MS', -18, 6, 42, {move: 'arc', lead: 0.15, dur: 0.8, track: 6})]},
+  {name: 'hicks', why: 'MS Hicks with trainers, push on "zeher" for the chaos beat', keys: [
+    K(R.hicks, 'man', 'MS', 18, 5, 44, {push: 1.04, track: 6}),
+    K(t('hicks', 'zeher'), 'man', 'MCU', -10, 4, 36, {move: 'dolly', lead: 0.15, dur: 0.6, track: 6})]},
+  {name: 'finish', why: 'FS Lorz crosses first, arc celebration on "jashn"', keys: [
+    K(R.finish, 'youngman', 'FS', 16, 5, 42, {push: 1.04, track: 6}),
+    K(t('finish', 'jashn'), 'youngman', 'MS', -16, 6, 42, {move: 'arc', lead: 0.15, dur: 0.8, track: 6})]},
+  {name: 'twist', why: 'MS Lorz celebrating, whip-feel dolly on "sach", settle slump on "disqualify"', keys: [
+    K(R.twist, 'youngman', 'MS', 14, 5, 42, {push: 1.03, track: 6}),
+    K(t('twist', 'sach'), 'youngman', 'MCU', -8, 4, 36, {move: 'dolly', lead: 0.12, dur: 0.5, track: 6}),
+    K(t('twist', 'disqualify'), 'youngman', 'MS', -18, 6, 42, {move: 'arc', lead: 0.15, dur: 0.8, track: 6})]},
 ];
 export const KICKS: Kick[] = [];
 export const WHIPS: Whip[] = [];

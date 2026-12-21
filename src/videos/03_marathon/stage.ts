@@ -59,6 +59,40 @@ export function stage(f: number): Stage {
         [[F(11.076), 'tiredWalk', 'tired'], [w('cramp', 'car'), 'idle', 'shock']], {dir: 1, view: 'side', sweat: true}));
       break;
     }
+    case 'apple': { // Carvajal eats spoiled apples, stomach turns, he naps by the crates
+      P.push({who: 'goldman', p: [0.4, 0, 11.4], pace: 1.5, sweat: true,
+        ...seq(f, [[F(14.746), 'walk', 'grin'], [w('apple', 'kharab'), 'slump', 'worried'], [w('apple', 'nap'), 'tired', 'tired']]),
+        dir: 1, view: 'side'});
+      RUNNERS.slice(0, 3).forEach((who, i) => runner(who, [-5.5, 3.8, 5.6][i], 12.4,
+        [[F(14.746), 'tiredWalk', 'tired']], {dir: 1, view: 'side', sweat: true}));
+      break;
+    }
+    case 'hicks': { // trainers give Hicks brandy + poison-like medicine; he staggers on, dazed (chaos, not glory)
+      P.push({who: 'man', p: [0.2, 0, 11.5], pace: 1.3, sweat: true,
+        ...seq(f, [[F(18.969), 'tiredWalk', 'tired'], [w('hicks', 'zeher'), 'slump', 'shock']]), dir: 1, view: 'side'});
+      P.push({who: 'preacher', p: [-1.25, 0, 11.2], ...seq(f, [[F(18.969), 'present', 'proud'], [w('hicks', 'dawa'), 'point', 'grin']]), gaze: [0.2, 1.2, 11.5]});
+      P.push({who: 'rancher', p: [1.55, 0, 11.2], ...seq(f, [[F(18.969), 'idle', 'neutral'], [w('hicks', 'brandy'), 'present', 'grin']]), gaze: [0.2, 1.2, 11.5]});
+      break;
+    }
+    case 'finish': { // Lorz crosses first and celebrates beside the car
+      K.push({p: [-1.9, 0, 9.45], ry: -0.5, col: '#a8443a', spin: 0});
+      P.push({who: 'youngman', p: [0.6, 0, 11.5], pace: 1.8,
+        ...seq(f, [[F(22.462), 'walk', 'grin'], [w('finish', 'jashn'), 'cheer', 'grin']]), dir: 1, view: 'side', gaze: 'cam'});
+      RUNNERS.slice(0, 3).forEach((who, i) => runner(who, [3.4, 5.2, -5.4][i], 12.2,
+        [[F(22.462), 'tiredWalk', 'tired'], [w('finish', 'finish'), 'idle', 'shock']], {dir: 1, view: 'side', sweat: true}));
+      break;
+    }
+    case 'twist': { // truth out: official points, Lorz deflates — disqualified
+      K.push({p: [-1.9, 0, 9.45], ry: -0.5, col: '#a8443a', spin: 0});
+      P.push({who: 'youngman', p: [0.6, 0, 11.5],
+        ...seq(f, [[F(25.408), 'cheer', 'grin'], [w('twist', 'sach'), 'idle', 'shock'], [w('twist', 'disqualify'), 'slump', 'worried']]),
+        gaze: 'cam'});
+      P.push({who: 'cop', p: [1.95, 0, 11.3], ...seq(f, [[F(25.408), 'walk', 'angry'], [w('twist', 'sach'), 'point', 'angry']]),
+        dir: -1, view: 'side', gaze: [0.6, 1.2, 11.5]});
+      RUNNERS.slice(0, 2).forEach((who, i) => runner(who, [4.6, -4.8][i], 12.2,
+        [[F(25.408), 'idle', 'shock']], {dir: 1, view: 'side'}));
+      break;
+    }
   }
   autoGaze(P, []);
   return {people: P, carts: [], extra: [], cars: K, meters: [], things: {}, clock: 14.5, nStoryCars: K.length};

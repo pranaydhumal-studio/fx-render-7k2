@@ -21,7 +21,10 @@ while True:
     s = miss[0]; e = s
     while e + 1 <= b and e + 1 - s < ch and (e + 1) not in H: e += 1
     t = time.time()
-    r = subprocess.run(['npx', 'remotion', 'render', bundle, 'Video', D, '--sequence', '--image-format=jpeg', '--jpeg-quality=94', '--concurrency=1', '--gl=swangle',
-                        '--browser-executable=/usr/bin/google-chrome', f'--frames={s}-{e}', '--timeout=600000', '--log=error'], capture_output=True, text=True)
+    props = os.environ.get('RENDER_PROPS', '')
+    cmd = ['npx', 'remotion', 'render', bundle, 'Video', D, '--sequence', '--image-format=jpeg', '--jpeg-quality=94', '--concurrency=1', '--gl=swangle',
+           '--browser-executable=/usr/bin/google-chrome', f'--frames={s}-{e}', '--timeout=600000', '--log=error']
+    if props: cmd.append(f'--props={props}')
+    r = subprocess.run(cmd, capture_output=True, text=True)
     print(f'{time.strftime("%T")} frames {s}-{e} rc={r.returncode} {time.time() - t:.0f}s', (r.stderr or '')[-300:].strip(), flush=True)
     if r.returncode != 0: time.sleep(5)
