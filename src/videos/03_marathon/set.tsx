@@ -25,6 +25,8 @@ const M = {
   lamp: new THREE.MeshBasicMaterial({color: new THREE.Color(1.7, 1.5, 1.05)}),
   blob: new THREE.MeshBasicMaterial({color: '#000', transparent: true, opacity: 0.3, depthWrite: false}),
   smoke: new THREE.MeshBasicMaterial({color: '#e8e2d4', transparent: true, opacity: 0.45, depthWrite: false}),
+  dirt: toon({color: '#b98f57'}), dirtDk: toon({color: '#9a7443'}), dirtLt: toon({color: '#cda96e'}),
+  dust: new THREE.MeshBasicMaterial({color: '#e3c491', transparent: true, opacity: 0.4, depthWrite: false}),
 };
 const B: React.FC<{m: THREE.Material; p: [number, number, number]; s: [number, number, number]; r?: [number, number, number]}> =
   ({m, p, s, r}) => <mesh geometry={box} material={m} position={p} scale={s} rotation={r} castShadow receiveShadow />;
@@ -170,8 +172,38 @@ const Props: React.FC = () => (
   </group>
 );
 
+
+/** 1904 street dressing: dirt road over the asphalt (no lane paint), wheel ruts, wooden boardwalk + porch
+ *  posts in front of the storefronts, and drifting dust puffs kicked up along the road. */
+const DirtStreet: React.FC<{f: number; st: Stage}> = ({f, st}) => (
+  <group>
+    <mesh geometry={plane} material={M.dirt} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.012, 13.2]} scale={[56, 10.2, 1]} receiveShadow />
+    {Array.from({length: 26}, (_, i) => { const x = -24 + (i * 37 % 48), z = 8.8 + (i * 53 % 88) / 10;
+      return <mesh key={'p' + i} geometry={circ} material={i % 2 ? M.dirtDk : M.dirtLt} rotation={[-Math.PI / 2, 0, 0]}
+        position={[x, 0.016, z]} scale={[0.9 + (i % 4) * 0.45, 0.4 + (i % 3) * 0.22, 1]} />; })}
+    {[9.0, 10.1, 11.6, 12.7].map((z) => <B key={'rut' + z} m={M.dirtDk} p={[0, 0.014, z]} s={[56, 0.008, 0.22]} />)}
+    {/* wooden boardwalk over the sidewalk */}
+    <mesh geometry={plane} material={M.wood} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 6.25]} scale={[56, 4.1, 1]} receiveShadow />
+    {Array.from({length: 40}, (_, i) => <B key={'pl' + i} m={M.woodDark} p={[-27.3 + i * 1.4, 0.024, 6.25]} s={[0.07, 0.008, 4.1]} />)}
+    {/* porch posts + beam in front of storefronts */}
+    {Array.from({length: 13}, (_, i) => -18 + i * 3).map((x) => <group key={'post' + x}>
+      <B m={M.woodDark} p={[x, 1.6, 5.55]} s={[0.16, 3.2, 0.16]} />
+      <B m={M.woodDark} p={[x, 3.05, 5.55]} s={[0.3, 0.14, 0.3]} />
+    </group>)}
+    <B m={M.woodDark} p={[0, 3.28, 5.55]} s={[40, 0.18, 0.2]} />
+    <B m={M.wood} p={[0, 3.48, 5.35]} s={[40, 0.07, 1.5]} r={[0.18, 0, 0]} />
+    {/* dust puffs drifting along the road + thicker cloud behind any moving car */}
+    {Array.from({length: 14}, (_, i) => { const k = ((f * 0.006 + i / 14) % 1);
+      return <mesh key={'d' + i} geometry={sph} material={M.dust}
+        position={[-13 + k * 26, 0.35 + (i % 4) * 0.22, 9.6 + (i % 5) * 0.75]} scale={[0.85 + (i % 3) * 0.4, 0.42, 0.6]} />; })}
+    {st.cars.map((c, ci) => (c.spin ?? 0) !== 0 && [0, 1, 2, 3].map((i) => { const k = ((f * 0.05 + i / 4) % 1);
+      return <mesh key={'cd' + ci + i} geometry={sph} material={M.dust}
+        position={[c.p[0] - 1.9 - k * 2.2, 0.3 + k * 0.55, c.p[2] + (i % 2 ? 0.4 : -0.4)]} scale={0.4 + k * 0.75} />; }))}
+  </group>
+);
+
 export const SetBefore: React.FC<P> = ({st, tod, f}) => (<>
-  <Town tod={tod} /><StreetClock hours={st.clock} /><Props />
+  <Town tod={tod} /><StreetClock hours={st.clock} /><DirtStreet f={f} st={st} /><Props />
   {st.cars.map((c, i) => <VintageCar key={i} c={c} f={f} />)}
 </>);
 export const SetAfter: React.FC<P> = () => null;

@@ -6,21 +6,21 @@ export const PROPS: Props = {};
 const t = T;
 export const TAKES: Take[] = [
   {name: 'hook', why: 'MS tracking Lorz waving in the car, dolly in on "car", arc on "jeet"', keys: [
-    K(R.hook, 'youngman', 'EWS', 26, 6, 42, {push: 1.05, track: 6}),
-    K(t('hook', 'car'), 'youngman', 'WS', 14, 5, 42, {move: 'dolly', lead: 0.2, dur: 0.7, push: 1.05, track: 6}),
-    K(t('hook', 'jeet'), 'youngman', 'WS', -18, 6, 42, {move: 'arc', lead: 0.2, dur: 0.8, track: 6})]},
+    K(R.hook, 'youngman', 'CU', 20, 3, 40, {push: 1.06, track: 6, sy: -0.06}),
+    K(t('hook', 'car'), 'youngman', 'MCU', 14, 3, 40, {move: 'dolly', lead: 0.2, dur: 0.7, push: 1.05, track: 6}),
+    K(t('hook', 'jeet'), 'youngman', 'MS', -18, 4, 40, {move: 'arc', lead: 0.2, dur: 0.8, track: 6})]},
   {name: 'count', why: 'FS on the field, pull-push reveal on "sirf 14"', keys: [
-    K(R.count, 'youngman', 'MS', 18, 6, 46, {push: 1.04, track: 8}),
-    K(t('count', 'sirf'), 'youngman', 'MS', -14, 5, 46, {move: 'pullpush', bump: 0.18, lead: 0.15, dur: 0.9, track: 8}),
-    K(t('count', 'finish'), 'youngman', 'MCU', 8, 4, 36, {move: 'dolly', lead: 0.2, dur: 0.7, track: 8})]},
+    K(R.count, 'youngman', 'MCU', 18, 3, 42, {push: 1.04, track: 8}),
+    K(t('count', 'sirf'), 'youngman', 'MCU', -14, 3, 42, {move: 'pullpush', bump: 0.18, lead: 0.15, dur: 0.9, track: 8}),
+    K(t('count', 'finish'), 'youngman', 'CU', 8, 3, 38, {move: 'dolly', lead: 0.2, dur: 0.7, track: 8})]},
   {name: 'heat', why: 'MS tired runners, arc across faces on "dhool"', keys: [
-    K(R.heat, 'youngman', 'MS', 20, 7, 46, {push: 1.05, track: 8}),
-    K(t('heat', 'dhool'), 'youngman', 'MCU', -12, 4, 36, {move: 'arc', lead: 0.2, dur: 0.9, track: 8})]},
+    K(R.heat, 'youngman', 'MCU', 20, 3, 42, {push: 1.05, track: 8}),
+    K(t('heat', 'dhool'), 'youngman', 'CU', -12, 3, 38, {move: 'arc', lead: 0.2, dur: 0.9, track: 8})]},
   {name: 'cramp', why: 'MS Lorz cramps, whip to car arrival, settle on wave', keys: [
-    K(R.cramp, 'youngman', 'MS', 16, 5, 38, {push: 1.04, track: 8}),
-    K(t('cramp', 'cramp'), 'youngman', 'MCU', 6, 3, 35, {move: 'dolly', lead: 0.12, dur: 0.5, track: 8}),
-    K(t('cramp', 'seedha'), 'youngman', 'FS', -20, 6, 40, {move: 'arc', lead: 0.2, dur: 0.9, track: 6}),
-    K(t('cramp', 'gaya'), 'youngman', 'WS', -10, 5, 42, {move: 'dolly', lead: 0.15, dur: 0.6, push: 1.02, track: 6, sy: 0.08, sx: 0.18})]},
+    K(R.cramp, 'youngman', 'MCU', 16, 3, 40, {push: 1.04, track: 8}),
+    K(t('cramp', 'cramp'), 'youngman', 'CU', 6, 3, 38, {move: 'dolly', lead: 0.12, dur: 0.5, track: 8}),
+    K(t('cramp', 'seedha'), 'youngman', 'MS', -20, 4, 40, {move: 'arc', lead: 0.2, dur: 0.9, track: 6}),
+    K(t('cramp', 'gaya'), 'youngman', 'MS', -10, 4, 40, {move: 'dolly', lead: 0.15, dur: 0.6, push: 1.02, track: 6, sy: 0.08, sx: 0.18})]},
   {name: 'apple', why: 'MS Carvajal, dolly in as stomach turns on "kharab", arc on "nap"', keys: [
     K(R.apple, 'goldman', 'MS', 16, 5, 42, {push: 1.04, track: 6}),
     K(t('apple', 'kharab'), 'goldman', 'MCU', -8, 4, 36, {move: 'dolly', lead: 0.15, dur: 0.6, track: 6}),

@@ -25,7 +25,7 @@ export function stage(f: number): Stage {
     case 'hook': { // Lorz waves from the moving car while runners chase on foot
       const cx = -5.5 + 8.5 * ease(k01(f, 0, F(4.4)));
       K.push({p: [cx, 0, 9.45], ry: -0.5, col: '#a8443a', spin: f * 0.55});
-      P.push({who: 'youngman', p: [cx + 0.22, 0.52, 9.57], sit: true, inCar: true, ...seq(f, [[0, 'wave', 'grin'], [w('hook', 'jeet'), 'cheer', 'grin']]), gaze: 'cam'});
+      P.push({who: 'youngman', p: [cx + 0.22, 0.52, 9.57], sit: true, inCar: true, ...seq(f, [[0, 'wave', 'shock'], [w('hook', 'car'), 'wave', 'grin'], [w('hook', 'jeet'), 'cheer', 'grin']]), gaze: 'cam'});
       RUNNERS.slice(0, 4).forEach((who, i) => runner(who, cx - 3.2 - i * 1.5, 10.9 + (i % 2) * 0.7,
         [[0, 'walk', i % 2 ? 'shock' : 'angry']], {dir: 1, view: 'side'}));
       break;

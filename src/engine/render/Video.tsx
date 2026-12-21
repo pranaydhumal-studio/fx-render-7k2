@@ -160,12 +160,16 @@ const Caption: React.FC<{f: number; width: number; height: number}> = ({f, width
   if (ci < 0) return null;
   const [a, b] = CAPS[ci], end = WORDS[b][2] + 0.6, next = CAPS[ci + 1] ? WORDS[CAPS[ci + 1][0]][1] : 1e9;
   if (t > Math.min(end, next)) return null;
-  const txt = WORDS.slice(a, b + 1).map((w) => w[0]).join(' ').replace(/["\u201d\u201c]/g, '').toLowerCase();
+  const words = WORDS.slice(a, b + 1).map((w) => w[0].replace(/["\u201d\u201c]/g, '').toLowerCase());
+  const KEY = ['1904', 'olympic', 'marathon', 'runner', 'car', 'jeet', 'gaya!', '32', '14', 'garmi', 'dhool', 'cramp', 'disqualify!'];
+  let ki = words.findIndex((w) => KEY.includes(w) || /\d/.test(w)); if (ki < 0) ki = words.length - 1;
   const k = width / 1080;
   return (
-    <div style={{position: 'absolute', left: 0, right: 0, top: height * 0.703, transform: 'translateY(-50%)', textAlign: 'center',
-      fontFamily: '"Archivo Black", Impact, sans-serif', fontSize: 74 * k, lineHeight: 1.1, color: '#fff', letterSpacing: 0.5 * k,
-      WebkitTextStroke: `${11 * k}px #000`, paintOrder: 'stroke fill', textShadow: `0 ${4 * k}px 0 rgba(0,0,0,.5)`, padding: `0 ${50 * k}px`}}>{txt}</div>
+    <div style={{position: 'absolute', left: 0, right: 0, top: height * 0.66, transform: 'translateY(-50%)', textAlign: 'center',
+      fontFamily: '"Archivo Black", Impact, sans-serif', fontSize: 98 * k, lineHeight: 1.08, color: '#fff', letterSpacing: 0.5 * k,
+      WebkitTextStroke: `${14 * k}px #000`, paintOrder: 'stroke fill', textShadow: `0 ${5 * k}px 0 rgba(0,0,0,.55)`, padding: `0 ${36 * k}px`}}>
+      {words.map((w, i) => <span key={i} style={i === ki ? {color: '#ffd21f'} : undefined}>{w}{i < words.length - 1 ? ' ' : ''}</span>)}
+    </div>
   );
 };
 
