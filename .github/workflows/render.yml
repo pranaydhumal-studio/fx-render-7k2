@@ -17,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        chunk: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+        chunk: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -35,7 +35,7 @@ jobs:
           npx remotion bundle src/index.ts --out-dir bundle
           python3 - <<'PY'
           import os, subprocess, sys
-          total = int(os.environ['TOTAL']); chunk = int(os.environ['CHUNK']); n = 16
+          total = int(os.environ['TOTAL']); chunk = int(os.environ['CHUNK']); n = 20
           size = (total + n - 1) // n
           a = chunk * size; b = min(total - 1, a + size - 1)
           print('chunk', chunk, 'frames', a, '-', b, flush=True)
