@@ -1,0 +1,47 @@
+name: cloud-render-one
+on:
+  workflow_dispatch:
+    inputs:
+      video:
+        required: true
+        default: "05_atm"
+      total_frames:
+        required: true
+        default: "2562"
+      chunk:
+        required: true
+        default: "19"
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Bundle and render chunk
+        env:
+          VIDEO: ${{ inputs.video }}
+          TOTAL: ${{ inputs.total_frames }}
+          CHUNK: ${{ inputs.chunk }}
+          RENDER_PROPS: '{"exp":"noink+nobloom+nolens+nonoise+ao=0+shm=2048+msaa=0"}'
+        run: |
+          npx remotion bundle src/index.ts --out-dir bundle
+          python3 - <<'PY'
+          import os, subprocess, sys
+          total = int(os.environ['TOTAL']); chunk = int(os.environ['CHUNK']); n = 20
+          size = (total + n - 1) // n
+          a = chunk * size; b = min(total - 1, a + size - 1)
+          print('chunk', chunk, 'frames', a, '-', b, flush=True)
+          r = subprocess.run(['python3', 'src/engine/tools/render_frames.py',
+                              'bundle', 'out/frames', str(a), str(b), '60'])
+          sys.exit(r.returncode)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frames-${{ inputs.chunk }}
+          path: out/frames
+          retention-days: 3
