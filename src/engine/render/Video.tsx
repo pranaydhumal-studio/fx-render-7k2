@@ -161,7 +161,7 @@ const Caption: React.FC<{f: number; width: number; height: number}> = ({f, width
   const [a, b] = CAPS[ci], end = WORDS[b][2] + 0.6, next = CAPS[ci + 1] ? WORDS[CAPS[ci + 1][0]][1] : 1e9;
   if (t > Math.min(end, next)) return null;
   const words = WORDS.slice(a, b + 1).map((w) => w[0].replace(/["\u201d\u201c]/g, '').toLowerCase());
-  const KEY = ['1904', 'olympic', 'marathon', 'runner', 'car', 'jeet', 'gaya!', '32', '14', 'garmi', 'dhool', 'cramp', 'disqualify!'];
+  const KEY = ['1904', 'olympic', 'marathon', 'runner', 'car', 'jeet', 'gaya!', '32', '14', 'garmi', 'dhool', 'cramp', 'disqualify!', 'eiffel', 'tower', 'bech', 'francs', 'jhootha', 'scrap', 'police', 'sharm', 'thag', 'dobara'];
   let ki = words.findIndex((w) => KEY.includes(w) || /\d/.test(w)); if (ki < 0) ki = words.length - 1;
   const k = width / 1080;
   return (
