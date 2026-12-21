@@ -10,14 +10,14 @@ const F = (s: number) => Math.round(s * 30);
 const w = (shot: string, word: string, n = 1) => F(T(shot, word, n));
 const k01 = (f: number, a: number, b: number) => Math.min(1, Math.max(0, (f - a) / Math.max(1, b - a)));
 const ease = (t: number) => t * t * (3 - 2 * t);
-const MILO: V3 = [-0.45, 0, 11.5];
+const MILO: V3 = [-0.2, 0, 11.5];
 
 export function stage(f: number): Stage {
   const P: PersonP[] = [], K: CarP[] = [], sc = shotAt(f).name;
   const crowd = ['woman', 'shopper', 'grandma', 'kid', 'youngwoman'] as const;
   crowd.forEach((who, i) => P.push({who, p: [-5 + i * 2.4, 0, 6.8], act: i % 2 ? 'wave' : 'idle', expr: 'happy', bg: true, seed: i + 5}));
   const milo = (list: [number, any, any?][], extra: Partial<PersonP> = {}) =>
-    P.push({who: 'youngman', p: MILO, ...seq(f, list), gaze: [1.3, 1.4, 11.2], ...extra});
+    P.push({who: 'youngman', p: MILO, ...seq(f, list), gaze: [1.15, 1.4, 11.2], ...extra});
   switch (sc) {
     case 'hook':
       milo([[0, 'present', 'shock'], [w('hook', '$100'), 'point', 'shock'], [w('hook', 'Cancel'), 'push', 'shock'], [w('hook', 'came'), 'bounce', 'grin']]);
@@ -29,7 +29,7 @@ export function stage(f: number): Stage {
       milo([[0, 'slump', 'worried'], [w('rent', 'delivers'), 'tired', 'tired'], [w('rent', '$210'), 'shrug', 'worried']], {gaze: 'cam', sweat: true});
       break;
     case 'camera':
-      milo([[0, 'idle', 'shock'], [w('camera', 'froze'), 'cross', 'shock'], [w('camera', 'stealing'), 'think', 'worried']], {gaze: [1.3, 2.6, 11.2]});
+      milo([[0, 'idle', 'shock'], [w('camera', 'froze'), 'cross', 'shock'], [w('camera', 'stealing'), 'think', 'worried']], {gaze: [1.15, 2.6, 11.2]});
       break;
     case 'choice':
       milo([[0, 'think', 'worried'], [w('choice', 'shook'), 'present', 'shock'], [w('choice', 'flashed'), 'point', 'shock']], {sweat: true});

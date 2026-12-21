@@ -54,7 +54,7 @@ export const VintageCar: React.FC<{c: CarP; f: number}> = ({c, f}) => {
       <mesh geometry={circ} material={M.blob} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.012, 0]} scale={[1.95, 0.85, 1]} />
       {/* chassis + axles */}
       <B m={M.black} p={[0, 0.34, 0]} s={[3.1, 0.09, 0.9]} />
-      {[-1.18, 1.18].map((x) => <C key={x} m={M.iron} p={[x, 0.42, 0]} s={[0.035, 1.35, 0.035]} r={[Math.PI / 2, 0, 0]} />)}
+      {[-1.18, 1.18].map((x) => <C key={x} m={M.iron} p={[x, 0.42, 0]} s={[0.035, 1.15, 0.035]} r={[Math.PI / 2, 0, 0]} />)}
       {/* wheels + fenders */}
       {[-1.18, 1.18].map((x) => [-0.66, 0.66].map((z) => (
         <group key={x + '_' + z}>
@@ -83,7 +83,7 @@ export const VintageCar: React.FC<{c: CarP; f: number}> = ({c, f}) => {
       <B m={M.red} p={[-1.62, 0.82, 0]} s={[0.06, 0.62, 1.24]} />
       <B m={M.cream} p={[-1.62, 1.15, 0]} s={[0.08, 0.05, 1.28]} />
       {/* bench seats: front (Lorz) + rear, tufted backrests */}
-      {[0.25, -0.95].map((x) => <group key={x}>
+      {[0.25, -1.15].map((x) => <group key={x}>
         <B m={M.leather} p={[x, 0.78, 0]} s={[0.55, 0.13, 1.1]} />
         <B m={M.leather} p={[x - 0.34, 1.02, 0]} s={[0.13, 0.62, 1.1]} r={[0, 0, 0.1]} />
         <C m={M.leather} p={[x - 0.38, 1.34, 0]} s={[0.075, 1.12, 0.075]} r={[Math.PI / 2, 0, 0]} />
@@ -91,11 +91,11 @@ export const VintageCar: React.FC<{c: CarP; f: number}> = ({c, f}) => {
       </group>)}
       {/* folded canvas top behind rear seat */}
       <B m={M.canvas} p={[-1.48, 1.08, 0]} s={[0.22, 0.2, 1.05]} r={[0, 0, -0.25]} />
-      {[-0.45, 0.45].map((z) => <C key={z} m={M.iron} p={[-1.35, 0.95, z]} s={[0.02, 0.55, 0.02]} r={[0, 0, 0.7]} />)}
+      {[-0.45, 0.45].map((z) => <C key={z} m={M.iron} p={[-1.15, 1.15, z]} s={[0.02, 0.55, 0.02]} r={[0, 0, 0.7]} />)}
       {/* dashboard + steering column/wheel + horn */}
       <B m={M.woodDark} p={[0.78, 0.98, 0]} s={[0.07, 0.34, 1.2]} />
       {[-0.3, 0, 0.3].map((z) => <C key={z} m={M.brass} p={[0.73, 1.04, z]} s={[0.045, 0.03, 0.045]} r={[0, 0, Math.PI / 2]} />)}
-      <C m={M.iron} p={[0.62, 0.95, 0.3]} s={[0.025, 0.55, 0.025]} r={[0, 0, 1.05]} />
+      <C m={M.iron} p={[0.62, 1.15, 0.3]} s={[0.025, 0.55, 0.025]} r={[0, 0, 1.05]} />
       <group position={[0.42, 1.12, 0.3]} rotation={[0, 0, 0.5]}>
         <mesh geometry={torus} material={M.woodDark} scale={0.21} castShadow />
         {[0, 2.1, 4.2].map((a) => <B key={a} m={M.iron} p={[0, 0, 0]} s={[0.025, 0.4, 0.025]} r={[0, 0, a]} />)}
@@ -123,7 +123,7 @@ export const VintageCar: React.FC<{c: CarP; f: number}> = ({c, f}) => {
       <mesh geometry={sph} material={M.brass} position={[1.7, 1.2, 0]} scale={0.045} />
       {/* brass headlamps on stalks + side lamps */}
       {[-0.58, 0.58].map((z) => <group key={z}>
-        <C m={M.iron} p={[1.52, 0.95, z]} s={[0.022, 0.42, 0.022]} r={[0, 0, -0.35]} />
+        <C m={M.iron} p={[1.52, 1.15, z]} s={[0.022, 0.42, 0.022]} r={[0, 0, -0.35]} />
         <C m={M.brass} p={[1.66, 1.18, z]} s={[0.13, 0.2, 0.13]} r={[0, 0, Math.PI / 2]} />
         <mesh geometry={circ} material={M.lamp} position={[1.77, 1.18, z]} rotation={[0, Math.PI / 2, 0]} scale={0.105} />
         <mesh geometry={torus} material={M.brass} position={[1.77, 1.18, z]} rotation={[0, Math.PI / 2, 0]} scale={0.115} />
@@ -143,19 +143,19 @@ export const VintageCar: React.FC<{c: CarP; f: number}> = ({c, f}) => {
 };
 
 
-/** Detailed ATM + security camera + delivery bike + cash. ATM at x=1.35 facing camera (+z). */
+/** Detailed ATM + security camera + delivery bike + cash. ATM at x=1.15 facing camera (+z). */
 const AtmScene: React.FC<{f: number}> = ({f}) => {
   const blink = Math.floor(f / 12) % 2 === 0;
   const billOut = 0.16 + 0.05 * Math.sin(f * 0.15);
   return (<group>
     {/* bank wall behind ATM */}
-    <B m={toon({color: '#2e3a5c'})} p={[1.35, 1.9, 10.55]} s={[2.6, 3.8, 0.25]} />
-    <B m={toon({color: '#f2c14e', emissive: '#5a3d05'}, 1.4)} p={[1.35, 3.35, 10.72]} s={[2.2, 0.42, 0.06]} />
-    {[-0.7, 0, 0.7].map((dx) => <B key={dx} m={toon({color: '#2e3a5c'})} p={[1.35 + dx, 3.35, 10.76]} s={[0.34, 0.26, 0.03]} />)}
+    <B m={toon({color: '#2e3a5c'})} p={[1.15, 1.9, 10.55]} s={[2.6, 3.8, 0.25]} />
+    <B m={toon({color: '#f2c14e', emissive: '#5a3d05'}, 1.4)} p={[1.15, 3.35, 10.72]} s={[2.2, 0.42, 0.06]} />
+    {[-0.7, 0, 0.7].map((dx) => <B key={dx} m={toon({color: '#2e3a5c'})} p={[1.15 + dx, 3.35, 10.76]} s={[0.34, 0.26, 0.03]} />)}
     {/* ATM body */}
-    <group position={[1.35, 0, 11.05]}>
+    <group position={[1.15, 0, 11.05]}>
       <mesh geometry={circ} material={M.blob} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.012, 0.2]} scale={[0.75, 0.55, 1]} />
-      <B m={toon({color: '#3f6fb5'})} p={[0, 0.95, 0]} s={[0.95, 1.9, 0.55]} />
+      <B m={toon({color: '#3f6fb5'})} p={[0, 1.15, 0]} s={[1.15, 1.9, 0.55]} />
       <B m={toon({color: '#2c4f85'})} p={[0, 1.86, 0.05]} s={[1.0, 0.12, 0.62]} />
       <B m={M.black} p={[0, 0.08, 0.1]} s={[0.9, 0.16, 0.6]} />
       {/* screen glowing */}
@@ -177,7 +177,7 @@ const AtmScene: React.FC<{f: number}> = ({f}) => {
       <B m={M.cream} p={[0.34, 0.84, 0.31]} s={[0.12, 0.14, 0.01]} r={[0.3, 0, 0]} />
     </group>
     {/* security camera above ATM, red light blinking */}
-    <group position={[1.35, 2.75, 10.85]}>
+    <group position={[1.15, 2.75, 10.85]}>
       <B m={M.iron} p={[0, 0.12, -0.1]} s={[0.06, 0.3, 0.06]} />
       <group rotation={[0.45, 0, 0]}>
         <C m={toon({color: '#e8e8ec'})} p={[0, 0, 0.1]} s={[0.11, 0.42, 0.11]} r={[Math.PI / 2, 0, 0]} />
@@ -187,14 +187,14 @@ const AtmScene: React.FC<{f: number}> = ({f}) => {
       <mesh geometry={sph} material={new THREE.MeshBasicMaterial({color: blink ? new THREE.Color(2.2, 0.15, 0.15) : new THREE.Color(0.5, 0.05, 0.05)})} position={[0.13, 0.05, 0.22]} scale={0.04} />
     </group>
     {/* delivery bike with big box, left */}
-    <group position={[-2.3, 0, 11.7]} rotation={[0, 0.5, 0]}>
+    <group position={[-1.75, 0, 11.7]} rotation={[0, 0.5, 0]}>
       <mesh geometry={circ} material={M.blob} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.012, 0]} scale={[1.0, 0.5, 1]} />
       {[-0.55, 0.55].map((x) => <group key={x}>
         <mesh geometry={torus} material={M.tire} position={[x, 0.34, 0]} scale={0.34} castShadow />
         <mesh geometry={torus} material={M.chrome} position={[x, 0.34, 0]} scale={0.27} />
         {[0, 1, 2].map((i) => <B key={i} m={M.chrome} p={[x, 0.34, 0]} s={[0.025, 0.6, 0.025]} r={[0, 0, i * Math.PI / 3]} />)}
       </group>)}
-      <B m={toon({color: '#e63946'})} p={[0.05, 0.62, 0]} s={[0.95, 0.16, 0.22]} r={[0, 0, 0.12]} />
+      <B m={toon({color: '#e63946'})} p={[0.05, 0.62, 0]} s={[1.15, 0.16, 0.22]} r={[0, 0, 0.12]} />
       <B m={M.black} p={[-0.15, 0.82, 0]} s={[0.5, 0.09, 0.3]} />
       <C m={M.iron} p={[0.55, 0.75, 0]} s={[0.03, 0.6, 0.03]} r={[0, 0, -0.3]} />
       <C m={M.black} p={[0.68, 1.02, 0]} s={[0.025, 0.55, 0.025]} r={[Math.PI / 2, 0, 0]} />
