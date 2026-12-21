@@ -5,4 +5,7 @@ export const SFX: Sfx[] = [
   cue(10.1, 'buzz_wrong', 'guard asks', 0.3),
   cue(19.8, 'coins', 'guard bill', 0.3),
   cue(26.3, 'pop', 'delete footage', 0.3),
+  cue(28.7, 'paper', 'guard pockets bill', 0.3),
+  cue(33.4, 'riser', 'siren wails', 0.3),
+  cue(39.5, 'ding', 'vote card', 0.3),
 ];

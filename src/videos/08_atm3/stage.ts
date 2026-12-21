@@ -68,6 +68,26 @@ export function stage(f: number): Stage {
       milo([[0, 'shrug', 'grin'], [w('delete', 'footage'), 'point', 'grin']], {gaze: GUARD});
       guard([[0, 'think', 'neutral']]);
       break;
+    case 'pocket':
+      milo([[0, 'idle', 'shock']], {gaze: GUARD});
+      guard([[0, 'present', 'grin'], [w('pocket', 'pocketed'), 'cross', 'grin']], {gaze: 'cam'});
+      break;
+    case 'whisper':
+      milo([[0, 'idle', 'shock'], [w('whisper', 'talk'), 'shrug', 'worried']], {gaze: GUARD, sweat: true});
+      guard([[0, 'point', 'grin'], [w('whisper', 'talk'), 'present', 'grin']], {gaze: MILO});
+      break;
+    case 'siren':
+      milo([[0, 'cross', 'shock'], [w('siren', 'siren'), 'idle', 'shock']], {sweat: true});
+      guard([[0, 'idle', 'shock'], [w('siren', 'wailed'), 'point', 'shock']]);
+      break;
+    case 'saw':
+      milo([[0, 'present', 'worried'], [w('saw', 'everything'), 'cross', 'shock']], {gaze: [1.15, 2.6, 11.2], sweat: true});
+      guard([[0, 'cross', 'worried']]);
+      break;
+    case 'vote':
+      milo([[0, 'shrug', 'shock']], {gaze: 'cam', sweat: true});
+      guard([[0, 'point', 'shock']], {gaze: 'cam'});
+      break;
   }
   autoGaze(P, []);
   return {people: P, carts: [], extra: [], cars: K, meters: [], things: {}, clock: 11.0, nStoryCars: 0};

@@ -41,6 +41,20 @@ export const TAKES: Take[] = [
   {name: 'delete', why: 'CU Milo asks, slow push cliffhanger', keys: [
     K(R.delete, 'youngman', 'MCU', 10, 3, 40, {push: 1.07, track: 6}),
     K(t('delete', 'footage'), 'youngman', 'CU', -8, 3, 38, {move: 'dolly', lead: 0.15, dur: 0.8, track: 6})]},
+  {name: 'pocket', why: 'CU guard pockets bill, dolly on pocketed', keys: [
+    K(R.pocket, 'cop', 'MCU', -12, 3, 40, {push: 1.05, track: 6}),
+    K(t('pocket', 'pocketed'), 'cop', 'CU', 10, 3, 38, {move: 'dolly', lead: 0.15, dur: 0.6, track: 6})]},
+  {name: 'whisper', why: 'MCU two-shot whisper, arc on talk', keys: [
+    K(R.whisper, 'cop', 'MCU', 12, 3, 40, {push: 1.05, track: 7}),
+    K(t('whisper', 'talk'), 'youngman', 'MCU', -12, 3, 40, {move: 'arc', lead: 0.15, dur: 0.7, track: 7})]},
+  {name: 'siren', why: 'MS both freeze, pullpush on siren', keys: [
+    K(R.siren, 'youngman', 'MS', -14, 4, 42, {push: 1.04, track: 6}),
+    K(t('siren', 'siren'), 'cop', 'MCU', 12, 3, 40, {move: 'pullpush', bump: 0.16, lead: 0.15, dur: 0.8, track: 6})]},
+  {name: 'saw', why: 'MCU Milo tally, dolly on everything', keys: [
+    K(R.saw, 'youngman', 'MCU', 12, 3, 40, {push: 1.05, track: 8}),
+    K(t('saw', 'everything'), 'youngman', 'CU', -10, 3, 38, {move: 'dolly', lead: 0.15, dur: 0.8, track: 8})]},
+  {name: 'vote', why: 'MS two-shot end card hold, slow push', keys: [
+    K(R.vote, 'youngman', 'MS', -10, 4, 44, {push: 1.06, track: 8})]},
 ];
 export const KICKS: Kick[] = [];
 export const WHIPS: Whip[] = [];
