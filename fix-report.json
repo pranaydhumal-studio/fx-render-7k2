@@ -1,19 +1,18 @@
 {
  "input": "sample-day1-10s.mp4",
- "output": "sample-day1-10s-fixed.mp4",
+ "output": null,
  "before": {
-  "score": 85,
+  "score": 87,
   "verdict": "FAIL"
  },
  "after": {
-  "score": 85,
+  "score": 87,
   "verdict": "FAIL"
  },
- "fixes_applied": [
-  "round1: pix_fmt yuvj420p -> yuv420p (iPhone-safe)",
-  "round2: pix_fmt yuvj420p -> yuv420p (iPhone-safe)"
+ "fixes_applied": [],
+ "unfixable": [
+  "score 87 < gate with no measurable defect; weakest seconds [0, 2, 1] (story/hook fix needed, no blind re-render)"
  ],
- "unfixable": [],
  "weakest_seconds": [
   0,
   2,

@@ -11,7 +11,7 @@ const box = new THREE.BoxGeometry(1, 1, 1), cyl = new THREE.CylinderGeometry(1, 
   sph = new THREE.SphereGeometry(1, 18, 12), plane = new THREE.PlaneGeometry(1, 1),
   torus = new THREE.TorusGeometry(1, 0.09, 10, 28);
 const M = {
-  wall: toon({color: '#2e4a5a'}), wallDk: toon({color: '#223947'}), floor: toon({color: '#3a3f4a'}),
+  wall: toon({color: '#1d3542'}), wallDk: toon({color: '#14262f'}), floor: toon({color: '#2b2f38'}),
   mat: toon({color: '#c0392b'}), matDk: toon({color: '#96281b'}), yellow: toon({color: '#ffd21f'}),
   black: toon({color: '#1c1c22'}), iron: toon({color: '#33383e'}), steel: toon({color: '#b8c0c8', emissive: '#22262c'}, 1.4),
   white: toon({color: '#f6f1e4'}), teal: toon({color: '#2f9e8f'}), orange: toon({color: '#e67e22'}),
