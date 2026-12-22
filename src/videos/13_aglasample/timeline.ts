@@ -1,0 +1,11 @@
+export const FPS = 30;
+export const OLD_TOTAL = 466;
+export const WORDS: [string, number, number][] = [["RUKO!", 0.0, 0.462], ["AB", 0.462, 0.693], ["KOOD", 0.693, 1.078], ["NAHI", 1.078, 1.463], ["RAHA...", 1.463, 2.078], ["CHAL", 2.078, 2.463], ["KAR", 2.463, 2.771], ["AAYA", 2.771, 3.156], ["HU!", 3.156, 3.464], ["BARTAN", 3.6, 4.003], ["DHONE", 4.003, 4.348], ["HAIN?", 4.348, 4.694], ["HAATH", 4.694, 5.039], ["CHALENGE,", 5.039, 5.615], ["PAIR", 5.615, 5.902], ["ZAMEEN", 5.902, 6.305], ["PAR!", 6.305, 6.593], ["SHARMA", 6.729, 7.212], ["JI:", 7.212, 7.488], ["EK", 7.488, 7.695], ["BHI", 7.695, 7.971], ["DAAG", 7.971, 8.317], ["NAHI,", 8.317, 8.731], ["SAMJHE?", 8.731, 9.283], ["KANDHE", 9.419, 9.83], ["UCHKAYE...", 9.83, 10.477], ["SAR", 10.477, 10.712], ["HILAYA...", 10.712, 11.3], ["KAAM", 11.3, 11.594], ["JAARI!", 11.594, 12.005], ["ARE!", 12.14, 12.433], ["PLATE", 12.433, 12.784], ["GIRNE", 12.784, 13.135], ["WALI", 13.135, 13.428], ["THI...", 13.428, 13.837], ["BAS", 13.837, 14.072], ["YAHI", 14.072, 14.364], ["EK", 14.364, 14.54], ["JHATKA!", 14.54, 15.008]];
+export const CAPS: [number, number][] = [];
+export const SHOT_START: Record<string, number> = {"hook": 0, "wash": 108, "sharma": 202, "shrug": 283, "shock": 364};
+export const SHOT_REAL: Record<string, number> = {"hook": 0.0, "wash": 3.6, "sharma": 6.729, "shrug": 9.419, "shock": 12.14};
+export const WORDS_REAL = WORDS;
+export const END_REAL = 15.508;
+export const VOICE_END = 15.508;
+export const WARP: [number, number][] = [[0, 0], [15.508, 15.508]];
+export const warp = (t: number) => t;
