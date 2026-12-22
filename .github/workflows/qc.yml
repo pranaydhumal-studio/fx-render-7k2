@@ -1,0 +1,80 @@
+name: qc
+on:
+  workflow_dispatch:
+    inputs:
+      video_url:
+        description: "Public URL of video to QC (leave empty to use repo_path or a generated test video)"
+        required: false
+        default: ""
+      repo_path:
+        description: "Path of a video file already in this repo"
+        required: false
+        default: ""
+      min_score:
+        description: "Minimum virality score to pass"
+        required: false
+        default: "90"
+  workflow_call:
+    inputs:
+      video_url:
+        type: string
+        required: false
+        default: ""
+      repo_path:
+        type: string
+        required: false
+        default: ""
+      min_score:
+        type: string
+        required: false
+        default: "90"
+    outputs:
+      score:
+        description: "Virality score /100"
+        value: ${{ jobs.qc.outputs.score }}
+      verdict:
+        description: "PASS or FAIL"
+        value: ${{ jobs.qc.outputs.verdict }}
+jobs:
+  qc:
+    runs-on: ubuntu-latest
+    outputs:
+      score: ${{ steps.qc.outputs.score }}
+      verdict: ${{ steps.qc.outputs.verdict }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Get video
+        env:
+          VIDEO_URL: ${{ inputs.video_url }}
+          REPO_PATH: ${{ inputs.repo_path }}
+        run: |
+          if [ -n "$VIDEO_URL" ]; then
+            curl -L --fail -o video.mp4 "$VIDEO_URL"
+          elif [ -n "$REPO_PATH" ]; then
+            cp "$REPO_PATH" video.mp4
+          else
+            # No input: generate a moving test video with audio + cuts
+            ffmpeg -v error -f lavfi -i "testsrc2=size=1080x1920:rate=30:duration=30" \
+              -f lavfi -i "sine=frequency=440:duration=30" \
+              -vf "hue=h='t*40',drawbox=x='mod(t*300,900)':y=800:w=180:h=180:color=yellow:t=fill" \
+              -c:v libx264 -pix_fmt yuv420p -c:a aac -shortest video.mp4
+          fi
+          ls -lh video.mp4
+      - name: Run QC
+        id: qc
+        continue-on-error: true
+        run: python3 tools/qc/qc.py video.mp4 --min-score "${{ inputs.min_score }}" --out qc-report.json
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qc-report
+          path: qc-report.json
+          retention-days: 14
+      - name: Enforce gate
+        if: steps.qc.outcome == 'failure'
+        run: |
+          echo "QC gate FAILED (score ${{ steps.qc.outputs.score }}/100, verdict ${{ steps.qc.outputs.verdict }})"
+          exit 1
