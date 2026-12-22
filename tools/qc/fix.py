@@ -138,14 +138,19 @@ def plan(path, report):
                if h <= s < secs - t]
         if mid and key != 'frozen_seconds':
             unfixable.append(f'mid-video {key}: {mid} (report only)')
-    sh2, st2 = edge_run(report.get('silent_seconds', []), secs)
-    if sh2 >= 2:
-        trim_head = max(trim_head, float(sh2))
-    if st2 >= 2:
-        trim_tail = max(trim_tail, float(st2))
-    if p['has_audio']:
+    # If overall audio is just quiet, "silent" edges may be quiet voice:
+    # fix loudness this round, judge silence again next round. Dead/black/
+    # frozen edge trims above still apply (visual evidence).
+    loud_early = loudness(path) if p['has_audio'] else None
+    too_quiet = bool(loud_early and loud_early['input_i'] < -17)
+    if not too_quiet:
+        sh2, st2 = edge_run(report.get('silent_seconds', []), secs)
+        if sh2 >= 2:
+            trim_head = max(trim_head, float(sh2))
+        if st2 >= 2:
+            trim_tail = max(trim_tail, float(st2))
+    if p['has_audio'] and not too_quiet:
         sh, st = silence_edges(path, dur)
-        # only trim silence edges that are also visually dead-ish or long
         if sh >= 0.8:
             trim_head = max(trim_head, sh)
         if st >= 0.8:
@@ -163,7 +168,7 @@ def plan(path, report):
         fixes.append(f'trim dead/silent tail {trim_tail:.1f}s')
     else:
         trim_tail = 0.0
-    loud = loudness(path) if p['has_audio'] else None
+    loud = loud_early
     loud_fix = None
     if loud and (loud['input_i'] < -17 or loud['input_i'] > -11):
         loud_fix = loud
