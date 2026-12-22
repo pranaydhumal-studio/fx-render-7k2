@@ -58,7 +58,7 @@ jobs:
             # No input: generate a moving test video with audio + cuts
             ffmpeg -v error -f lavfi -i "testsrc2=size=1080x1920:rate=30:duration=30" \
               -f lavfi -i "sine=frequency=440:duration=30" \
-              -vf "hue=h='t*40',drawbox=x='mod(t*300,900)':y=800:w=180:h=180:color=yellow:t=fill" \
+              -vf "hue=h='t*90',negate=enable='lt(mod(t\,4)\,2)',drawbox=x='mod(t*500,800)':y='700+300*sin(t*3)':w=280:h=280:color=yellow:t=fill" \
               -c:v libx264 -pix_fmt yuv420p -c:a aac -shortest video.mp4
           fi
           ls -lh video.mp4
