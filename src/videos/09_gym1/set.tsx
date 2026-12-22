@@ -58,7 +58,8 @@ export const SetBefore: React.FC<P> = ({f}) => {
   return (<>
     {/* floor + hero mat */}
     <B m={M.floor} p={[0, -0.05, 10]} s={[26, 0.1, 16]} />
-    {[-6, -3, 0, 3, 6].map((x) => <B key={x} m={M.wallDk} p={[x, 0.005, 10]} s={[0.06, 0.01, 16]} />)}
+    {[-6, -4.5, -3, -1.5, 0, 1.5, 3, 4.5, 6].map((x) => <B key={x} m={M.wallDk} p={[x, 0.005, 10]} s={[0.06, 0.01, 16]} />)}
+    {[7.5, 9, 10.5, 12, 13.5].map((z) => <B key={z} m={M.wallDk} p={[0, 0.006, z]} s={[16, 0.01, 0.06]} />)}
     <B m={M.mat} p={[0, 0.02, 11]} s={[3.4, 0.04, 1.5]} />
     <B m={M.matDk} p={[0, 0.045, 11]} s={[3.4, 0.01, 0.12]} />
     <B m={M.yellow} p={[-1.62, 0.045, 11]} s={[0.12, 0.01, 1.5]} />
@@ -78,7 +79,7 @@ export const SetBefore: React.FC<P> = ({f}) => {
     <Poster text="DAY 1" bg="#ffd21f" fg="#111" p={[-5.6, 4.1, 6.42]} s={[2.2, 0.9]} />
     <Poster text="100 PUSH-UPS" bg="#1a3a6b" p={[5.6, 4.1, 6.42]} s={[2.8, 0.9]} />
     {/* dumbbell rack left */}
-    <group position={[-3.4, 0, 9.2]}>
+    <group position={[-2.7, 0, 9.8]}>
       <B m={M.iron} p={[0, 0.35, 0]} s={[2.2, 0.08, 0.5]} />
       <B m={M.iron} p={[0, 0.85, -0.1]} s={[2.2, 0.08, 0.5]} />
       {[-1.0, 1.0].map((x) => <B key={x} m={M.iron} p={[x, 0.45, 0]} s={[0.09, 0.9, 0.5]} />)}
@@ -86,7 +87,7 @@ export const SetBefore: React.FC<P> = ({f}) => {
       {[-0.6, 0, 0.6].map((x, i) => <Dumbbell key={x} p={[x, 1.0, -0.1]} s={0.7 + i * 0.1} col={M.teal} />)}
     </group>
     {/* bench + barbell right */}
-    <group position={[3.5, 0, 9.4]}>
+    <group position={[2.8, 0, 9.9]}>
       <B m={M.black} p={[0, 0.48, 0]} s={[1.7, 0.12, 0.45]} />
       {[-0.7, 0.7].map((x) => <B key={x} m={M.iron} p={[x, 0.22, 0]} s={[0.09, 0.45, 0.4]} />)}
       {[-0.85, 0.85].map((x) => <B key={x} m={M.iron} p={[x, 0.75, 0]} s={[0.08, 1.5, 0.08]} />)}

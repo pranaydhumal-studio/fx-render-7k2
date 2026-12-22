@@ -2,21 +2,21 @@
  "input": "sample-day1-10s.mp4",
  "output": null,
  "before": {
-  "score": 87,
+  "score": 88,
   "verdict": "FAIL"
  },
  "after": {
-  "score": 87,
+  "score": 88,
   "verdict": "FAIL"
  },
  "fixes_applied": [],
  "unfixable": [
-  "score 87 < gate with no measurable defect; weakest seconds [0, 2, 1] (story/hook fix needed, no blind re-render)"
+  "score 88 < gate with no measurable defect; weakest seconds [2, 0, 5] (story/hook fix needed, no blind re-render)"
  ],
  "weakest_seconds": [
-  0,
   2,
-  1
+  0,
+  5
  ],
  "frames_dir_check": null,
  "note": "Auto-fix covers measurable defects only. Script, voice acting, caption spelling/sync, mid-video and story-level issues still need agent/human."
