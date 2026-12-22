@@ -14,6 +14,10 @@ on:
         description: "Minimum virality score to pass"
         required: false
         default: "90"
+      fix:
+        description: "Auto-fix measurable defects (loudness/trim/pix_fmt/faststart), then re-QC"
+        required: false
+        default: "false"
   workflow_call:
     inputs:
       video_url:
@@ -28,6 +32,10 @@ on:
         type: string
         required: false
         default: "90"
+      fix:
+        type: string
+        required: false
+        default: "false"
     outputs:
       score:
         description: "Virality score /100"
@@ -49,6 +57,7 @@ jobs:
         env:
           VIDEO_URL: ${{ inputs.video_url }}
           REPO_PATH: ${{ inputs.repo_path }}
+          FIX: ${{ inputs.fix }}
         run: |
           if [ -n "$VIDEO_URL" ]; then
             curl -L --fail -o video.mp4 "$VIDEO_URL"
@@ -59,19 +68,43 @@ jobs:
             ffmpeg -v error -f lavfi -i "testsrc2=size=1080x1920:rate=30:duration=30" \
               -f lavfi -i "sine=frequency=440:duration=30" \
               -vf "hue=h='t*90',negate=enable='lt(mod(t\,4)\,2)',drawbox=x='mod(t*500,800)':y='700+300*sin(t*3)':w=280:h=280:color=yellow:t=fill" \
-              -c:v libx264 -pix_fmt yuv420p -c:a aac -shortest video.mp4
+              -c:v libx264 -pix_fmt yuv420p -c:a aac -shortest good.mp4
+            if [ "$FIX" = "true" ]; then
+              # Deliberately broken: 3s black+silent head, quiet audio
+              ffmpeg -v error -f lavfi -i "color=black:size=1080x1920:rate=30:duration=3" \
+                -f lavfi -i "anullsrc=r=48000:cl=stereo" -t 3 \
+                -c:v libx264 -pix_fmt yuv420p -c:a aac head.mp4
+              ffmpeg -v error -i good.mp4 -af "volume=0.12" -c:v copy -c:a aac quiet.mp4
+              printf "file 'head.mp4'\nfile 'quiet.mp4'\n" > list.txt
+              ffmpeg -v error -f concat -safe 0 -i list.txt -c copy video.mp4
+            else
+              mv good.mp4 video.mp4
+            fi
           fi
           ls -lh video.mp4
       - name: Run QC
         id: qc
         continue-on-error: true
-        run: python3 tools/qc/qc.py video.mp4 --min-score "${{ inputs.min_score }}" --out qc-report.json
+        env:
+          FIX: ${{ inputs.fix }}
+        run: |
+          if [ "$FIX" = "true" ]; then
+            python3 tools/qc/fix.py video.mp4 --min-score "${{ inputs.min_score }}" --out video-fixed.mp4 --report fix-report.json
+          else
+            python3 tools/qc/qc.py video.mp4 --min-score "${{ inputs.min_score }}" --out qc-report.json
+          fi
       - name: Upload report
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: qc-report
-          path: qc-report.json
+          path: |
+            qc-report.json
+            fix-report.json
+            qc-before.json
+            qc-after.json
+            video-fixed.mp4
+          if-no-files-found: ignore
           retention-days: 14
       - name: Enforce gate
         if: steps.qc.outcome == 'failure'
