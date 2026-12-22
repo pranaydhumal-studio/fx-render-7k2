@@ -26,7 +26,7 @@ const LIMB = '#3a2a2c';                 // stick limbs (reference: dark sticks +
 const LIMB_INK = 0.0105;                // limb/hand/foot outline (was 9 mm)
 
 export type Who = 'goldman' | 'woman' | 'man' | 'grandma' | 'youngman' | 'youngwoman' | 'shopper' | 'shopper2' | 'kid' | 'magee' | 'preacher' | 'rancher' | 'cop'
-  | 'lalbihari' | 'chacha' | 'babu' | 'patni' | 'gramin1' | 'gramin2' | 'gramin3' | 'gramin4' | 'gramin5' | 'gramin6' | 'arjun';
+  | 'gymbro' | 'lalbihari' | 'chacha' | 'babu' | 'patni' | 'gramin1' | 'gramin2' | 'gramin3' | 'gramin4' | 'gramin5' | 'gramin6' | 'arjun';
 export type View = 'front' | 'side' | 'back';
 type HairStyle = 'part' | 'bob' | 'bun' | 'slick' | 'kid' | 'wave';
 type HatKind = 'fedora' | 'cloche' | 'cap' | 'boater';
@@ -61,6 +61,7 @@ export const LOOKS: Record<Who, Look> = {
   gramin3: {skin: '#b07a52', hair: '#1e1612', hairStyle: 'bun', outfit: 'saree', main: '#3f9a8c', second: '#f2e3c0', accent: '#f2e3c0', scale: 0.94, shoe: '#5a3a22'},
   gramin4: {skin: '#a06a46', hair: '#1e1612', hairStyle: 'slick', outfit: 'kurta', main: '#c8dca0', second: '#c8dca0', accent: '#3f6a4a', pants: '#efe8da', shoe: '#3a2620'},
   gramin5: {skin: '#b88660', hair: '#1e1612', hairStyle: 'bun', outfit: 'saree', main: '#f2992a', second: '#b2391f', accent: '#b2391f', scale: 0.93, shoe: '#5a3a22'},
+  gymbro: {skin: '#c98a5e', hair: '#16100c', hairStyle: 'slick', outfit: 'vest', main: '#ffd21f', second: '#f6f1e4', accent: '#ffd21f', pants: '#1c1c22', bigArms: true, wide: 1.12, shoe: '#f6f1e4'},
   arjun: {skin: '#b9825a', hair: '#16100c', hairStyle: 'kid', outfit: 'kid', main: '#f6f1e4', second: '#26324e', accent: '#c0392b', pants: '#26324e', scale: 0.82, headK: 1.08, shoe: '#241f26'},
   gramin6: {skin: '#9a6644', hair: '#3a3030', hairStyle: 'part', outfit: 'kurta', main: '#e8b0a0', second: '#e8b0a0', accent: '#8a3a5a', pants: '#efe8da', jacket: '#7a3b22', mustache: true, wide: 1.08, shoe: '#2a1d1a'},
 };
@@ -94,6 +95,7 @@ export const SHAPES: Record<Who, Shape> = {   // FACES: all heads are balls now 
   gramin4:    {w: 0.99, h: 1.0, jaw: -0.02, sq: 2.2, sk: 0.02, lean: -0.015, tilt: 0.0},
   gramin5:    {w: 1.02, h: 0.98, jaw: 0.02, sq: 2.05, sk: -0.02, lean: 0.012, tilt: 0.0},
   gramin6:    {w: 1.05, h: 0.97, jaw: 0.12, sq: 2.4, sk: 0.03, lean: 0.0, tilt: 0.0},
+  gymbro:     {w: 1.03, h: 0.98, jaw: 0.08, sq: 2.3, sk: 0.02, lean: 0.01, tilt: -0.06},
   arjun:      {w: 1.02, h: 0.98, jaw: -0.02, sq: 2.05, sk: 0.03, lean: -0.01, tilt: 0.0},
 };
 type Pt = [number, number];

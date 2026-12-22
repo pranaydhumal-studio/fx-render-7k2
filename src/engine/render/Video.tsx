@@ -179,12 +179,14 @@ const Caption: React.FC<{f: number; width: number; height: number}> = ({f, width
 const Overlay: React.FC<{f: number; width: number; height: number}> = ({f, width, height}) => {
   const O = (STORY_LOOK as any).OVERLAY; if (!O) return null;
   const t = f / 30, k = width / 1080;
+  const hud = O.hudFn ? O.hudFn(t) : O.hud, big = O.bigFn ? O.bigFn(t) : null;
   const pill: React.CSSProperties = {position: 'absolute', left: '50%', transform: 'translateX(-50%)', fontFamily: '"Archivo Black", Arial, sans-serif', whiteSpace: 'nowrap'};
   return (<>
     {O.badge && <div style={{...pill, top: 54 * k, background: '#ffd21f', color: '#111', fontSize: 56 * k, padding: `${14 * k}px ${42 * k}px`, borderRadius: 999, border: `${6 * k}px solid #111`}}>{O.badge}</div>}
-    {O.hud && <div style={{...pill, top: 158 * k, background: 'rgba(0,0,0,.72)', color: '#fff', fontSize: 44 * k, padding: `${10 * k}px ${30 * k}px`, borderRadius: 18 * k}}>{O.hud}</div>}
+    {hud && <div style={{...pill, top: 158 * k, background: 'rgba(0,0,0,.72)', color: '#fff', fontSize: 44 * k, padding: `${10 * k}px ${30 * k}px`, borderRadius: 18 * k}}>{hud}</div>}
     {O.cards && t >= O.cardsAt && O.cards.map((c: string, i: number) => (
       <div key={i} style={{...pill, top: (880 + i * 138) * k, background: i === 0 ? '#c0392b' : i === 1 ? '#1a3a6b' : '#6c3483', color: '#fff', fontSize: 52 * k, padding: `${16 * k}px ${36 * k}px`, borderRadius: 22 * k, border: `${5 * k}px solid #fff`, opacity: Math.min(1, (t - O.cardsAt - i * 0.35) * 4)}}>{c}</div>))}
+    {big && <div style={{...pill, top: (big.top ?? 300) * k, color: big.col ?? '#ffd21f', fontSize: (big.size ?? 150) * k, WebkitTextStroke: `${10 * k}px #111`, paintOrder: 'stroke fill', textShadow: `0 ${8 * k}px 0 rgba(0,0,0,.5)`, transform: `translateX(-50%) scale(${big.scale ?? 1}) rotate(${big.rot ?? -2}deg)`}}>{big.text}</div>}
     {O.vote && t >= O.voteAt && <div style={{...pill, top: 1410 * k, background: '#ffd21f', color: '#111', fontSize: 50 * k, padding: `${14 * k}px ${32 * k}px`, borderRadius: 20 * k, border: `${5 * k}px solid #111`}}>{O.vote}</div>}
   </>);
 };

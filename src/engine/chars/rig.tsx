@@ -8,7 +8,7 @@ import {CART_K, SK, LOOKS, FACE, Who, View, Expr, Vis, HandK, EXPR, PartTex, Ink
 
 type V3 = [number, number, number];
 export type ActName = 'idle' | 'walk' | 'talk' | 'push' | 'point' | 'cross' | 'flex' | 'shrug' | 'slump' | 'bounce' | 'cheer' | 'tired' | 'tiredWalk'
-  | 'wink' | 'lookSide' | 'think' | 'present' | 'proud' | 'eureka' | 'pull' | 'wave';
+  | 'pushup' | 'wink' | 'lookSide' | 'think' | 'present' | 'proud' | 'eureka' | 'pull' | 'wave';
 export type PersonP = {
   who: Who; p: V3; act?: ActName; expr?: Expr;
   from?: {act: ActName; expr?: Expr}; k?: number;     // cross-fade from a previous action (k: 0 = from, 1 = act)
@@ -202,6 +202,24 @@ const ACTS: Record<ActName, (c: Ctx) => Pose> = {
     else { p.tilt = -0.09 + 0.03 * Math.sin(ph); p.hd = 0.12; p.aR = [0.0, 0.0, 0]; }
     p.swing = 0.12 * Math.sin(ph - 0.8);                 // basket swings behind the step
     p.y *= 0.4; return p;
+  },
+  pushup: (c) => {
+    // GYM: plank push-up, side view. Rep cycle ~1.15s: body lowers (elbow bends, hips dip),
+    // pushes back up with squash; arms tremble (struggle), sweat on. pace scales rep speed.
+    const p = base(), per = 1.15 / Math.max(0.4, c.pace), u = ((c.t / per) % 1 + 1) % 1;
+    const down = 0.5 - 0.5 * Math.cos(TAU * u);            // 0 top, 1 bottom
+    const tremble = Math.sin(c.f * 2.1 + c.s) * 0.012 + Math.sin(c.f * 3.7) * 0.007;
+    p.lean = 1.28 - 0.10 * down;                            // torso near-horizontal, head toward +x
+    p.y = 0.16 - 0.13 * down;                               // hips drop toward floor at bottom
+    p.sq = 1 - 0.05 * down + 0.03 * Math.pow(pos(Math.sin(TAU * u - 0.6)), 2);
+    p.lL = [-1.32 + 0.05 * down, 0.10, 0.5, 0]; p.lR = [-1.26 + 0.05 * down, 0.14, 0.5, 0];  // legs straight back, toes planted
+    const elb = -0.15 - 1.15 * down;                        // elbow bends deep at bottom
+    p.aR = [1.42 + 0.35 * down + tremble, elb, 0]; p.aL = [1.38 + 0.35 * down - tremble, elb * 0.96, 0];
+    p.hR = p.hL = 'open'; p.sweat = 1;
+    p.hd = -0.55 + 0.18 * down + tremble * 2;               // head lifts toward camera at top
+    p.tsy = 1 + 0.02 * Math.sin(TAU * u - 0.9); p.sh = -0.01 * down;
+    p.blink = blinkAt(c.f, c.s);
+    return p;
   },
   wink: (c) => {
     const p = idle(c), e = backOut(c.lf / 7);
