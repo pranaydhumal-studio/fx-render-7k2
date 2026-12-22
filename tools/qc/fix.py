@@ -138,6 +138,11 @@ def plan(path, report):
                if h <= s < secs - t]
         if mid and key != 'frozen_seconds':
             unfixable.append(f'mid-video {key}: {mid} (report only)')
+    sh2, st2 = edge_run(report.get('silent_seconds', []), secs)
+    if sh2 >= 2:
+        trim_head = max(trim_head, float(sh2))
+    if st2 >= 2:
+        trim_tail = max(trim_tail, float(st2))
     if p['has_audio']:
         sh, st = silence_edges(path, dur)
         # only trim silence edges that are also visually dead-ish or long
@@ -197,6 +202,8 @@ def apply_fix(src, dst, pl):
         cmd += ['-c:v', 'copy']
     if p['has_audio']:
         if pl['loud']:
+            # Two-pass measured loudnorm to -14 LUFS. (Plain gain cannot
+            # reach -14 on voice: true-peak cap stops it ~-20 LUFS.)
             m = pl['loud']
             cmd += ['-af',
                     f"loudnorm=I=-14:TP=-1.5:LRA=11:"
