@@ -1,0 +1,36 @@
+name: render-hook
+on:
+  workflow_dispatch:
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        chunk: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    defaults:
+      run:
+        working-directory: hook-starter
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: hook-starter/package-lock.json
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri
+      - run: npm ci --no-audit --no-fund
+      - name: Render chunk
+        env:
+          CHUNK: ${{ matrix.chunk }}
+        run: |
+          mkdir -p out
+          A=$((CHUNK * 6)); B=$((A + 5))
+          echo "chunk $CHUNK frames $A-$B"
+          xvfb-run -a npx remotion render src/index.ts Hook out/chunk-$CHUNK.mp4 --frames=$A-$B --scale=0.25 --gl=swangle --concurrency=4 --timeout=300000
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hook-chunk-${{ matrix.chunk }}
+          path: hook-starter/out/chunk-${{ matrix.chunk }}.mp4
+          retention-days: 3
