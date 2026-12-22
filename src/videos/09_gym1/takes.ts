@@ -6,7 +6,7 @@ export const PROPS: Props = {};
 const t = T;
 export const TAKES: Take[] = [
   {name: 'hook', why: 'MS push-up plank, DAY 1 banner, push in', keys: [
-    K(R.hook, 'pos:0.25,0.4,11,0.92', 'FS', 14, 4, 40, {push: 1.08, track: 5, sy: -0.05})]},
+    K(R.hook, 'pos:0.25,0.4,11,1.0', 'FS', 22, 6, 40, {move: 'pullpush', bump: 0.22, lead: 0.05, dur: 0.75, push: 1.12, track: 5, sy: -0.05})]},
   {name: 'struggle', why: 'arc around trembling arms on kaanp', keys: [
     K(R.struggle, 'pos:0.25,0.4,11,0.92', 'FS', -16, 5, 40, {push: 1.05, track: 6, sy: -0.05}),
     K(t('struggle', 'kaanp'), 'pos:0.4,0.4,11,0.78', 'MS', 10, 3, 38, {move: 'dolly', lead: 0.15, dur: 0.7, push: 1.05, track: 6, sy: -0.05})]},

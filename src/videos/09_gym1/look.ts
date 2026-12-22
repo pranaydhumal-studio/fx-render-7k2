@@ -12,7 +12,7 @@ export const OVERLAY = {
   badge: 'DAY 1',
   hudFn: (t: number) => `PUSH-UPS  ${repAt(t)}/10`,
   bigFn: (t: number) => {
-    if (t < 1.6) return {text: 'DAY 1!', top: 300, size: 170, col: '#ffd21f', scale: 1 + 0.06 * Math.sin(t * 14), rot: -2};
+    if (t < 1.6) return {text: 'DAY 1!', top: 300, size: 170, col: '#ffd21f', scale: 1 + 0.14 * Math.abs(Math.sin(t * 9)), rot: -2};
     if (t >= 4.56 && t < 6.4) { const n = repAt(t); return {text: `${Math.max(1, n)}!`, top: 290, size: 200, col: '#7CFC00', scale: 1.08, rot: 2}; }
     if (t >= 8.71) return {text: 'DAY 30?', top: 300, size: 160, col: '#ffd21f', scale: 1 + 0.05 * Math.sin((t - 8.71) * 10), rot: -2};
     return null;

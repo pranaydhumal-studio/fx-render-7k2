@@ -14,7 +14,7 @@ export function stage(f: number): Stage {
   P.push({who: 'youngwoman', p: [2.4, 0, 9.5], act: 'bounce', expr: 'happy', bg: true, seed: 9});
   P.push({who: 'shopper2', p: [-3.6, 0, 9.6], act: 'tired', expr: 'tired', bg: true, seed: 3, sweat: true});
   // hero: push-ups whole sample; pace slows as he tires, form shot = slower + deeper struggle
-  const pace = sc === 'hook' ? 1.15 : sc === 'struggle' ? 1.0 : sc === 'reps' ? 0.92 : sc === 'form' ? 0.78 : 0.85;
+  const pace = sc === 'hook' ? 1.65 : sc === 'struggle' ? 1.25 : sc === 'reps' ? 0.92 : sc === 'form' ? 0.78 : 0.85;
   const expr = sc === 'tease' ? 'shock' : sc === 'form' ? 'tired' : 'worried';
   if (sc === 'tease' && t > 9.2) {
     // final beat: collapses to knees? keep pushup but head up shock - use tired stand for payoff face

@@ -1,0 +1,24 @@
+{
+ "input": "sample-day1-10s.mp4",
+ "output": "sample-day1-10s-fixed.mp4",
+ "before": {
+  "score": 85,
+  "verdict": "FAIL"
+ },
+ "after": {
+  "score": 85,
+  "verdict": "FAIL"
+ },
+ "fixes_applied": [
+  "round1: pix_fmt yuvj420p -> yuv420p (iPhone-safe)",
+  "round2: pix_fmt yuvj420p -> yuv420p (iPhone-safe)"
+ ],
+ "unfixable": [],
+ "weakest_seconds": [
+  0,
+  2,
+  1
+ ],
+ "frames_dir_check": null,
+ "note": "Auto-fix covers measurable defects only. Script, voice acting, caption spelling/sync, mid-video and story-level issues still need agent/human."
+}
