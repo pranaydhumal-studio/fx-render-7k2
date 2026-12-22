@@ -7,7 +7,7 @@ export const STORE_FX = false;
 export const CAPS_UPPER = true;
 export const OVERLAY = {
   badge: 'PART 5 \u2022 2010',
-  hud: 'JEB \u20B9650  \u2022  KARZA \u20B917,500  \u2022  6 DIN BAKI',
+  hud: 'JEB \u20B9650  \u2022  KARZA \u20B917,500',
   cardsAt: 44.198,
   cards: ['A: OFFER THUKRAO', 'B: OFFER SUNO', 'C: GUPTA SE HAATH MILAO'],
   voteAt: 44.598,
