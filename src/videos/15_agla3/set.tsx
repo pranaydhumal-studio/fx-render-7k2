@@ -129,12 +129,13 @@ const WashStation: React.FC<{f: number; sc: string}> = ({f, sc}) => {
     {/* stacked plates front-right */}
     {[0, 1, 2, 3, 4].map((i) => <Plate key={i} p={[0.98, 0.97 + i * 0.05, 10.68]} r={[0, 0, 0]} s={0.4} />)}
     {/* THE plate in Rohan's hands, big and centre-frame */}
-    {['hook','shart','wash','shirt'].includes(sc) && <Plate p={[px, py-0.04, 11.68]} r={[rx, 0, rz]} s={0.27} />}
-    {/* sponge scrubbing on the plate */}
-    {sc !== 'shirt' && <B m={M.yellow} p={[px + Math.sin(f / 3) * 0.22, py + 0.02, 11.88]} s={[0.11, 0.07, 0.05]} r={[0, 0, Math.sin(f / 3) * 0.4]} />}
-    {/* soap bubbles */}
-    {[0, 1, 2].map((i) => <mesh key={'b' + i} geometry={sph} material={M.steam}
-      position={[px - 0.25 + i * 0.25, py + 0.3 + ((f / 18 + i * 0.33) % 1) * 0.35, 11.8]} scale={0.07 + i * 0.02} />)}
+    {/* FIX 23Dec: plate held at waist in both hands (push pose), sponge ON plate; wash only, no floating */}
+    {sc === 'wash' && (<>
+      <Plate p={[-0.38, 0.64, 11.74]} r={[0.95, 0, Math.sin(f / 6) * 0.04]} s={0.34} />
+      <B m={M.yellow} p={[-0.38 + Math.sin(f / 3) * 0.1, 0.71, 11.84]} s={[0.13, 0.06, 0.09]} r={[0, 0, Math.sin(f / 3) * 0.3]} />
+      {[0, 1, 2].map((i) => <mesh key={'b' + i} geometry={sph} material={M.steam}
+        position={[-0.58 + i * 0.2, 0.78 + ((f / 18 + i * 0.33) % 1) * 0.12, 11.82]} scale={0.045 + i * 0.012} />)}
+    </>)}
   </>);
 };
 

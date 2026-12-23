@@ -25,7 +25,7 @@ export function stage(f: number): Stage {
       sharma([[0,'point','smug'],[50,'cross','smug']]);
       break;
     case 'wash':
-      rohan([[0,'push','worried'],[50,'talk','worried']],{gaze:'cam',sweat:true});
+      rohan([[0,'push','worried']],{gaze:'cam',sweat:true});
       sharma([[0,'cross','smug'],[50,'cross','smug']]);
       break;
     case 'shirt':
