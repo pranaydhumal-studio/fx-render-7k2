@@ -12,7 +12,7 @@ export const OVERLAY = {
     : t < 31.455 ? 'KAMAI ₹780!  •  KARZA ₹17,500'
     : 'JEB ₹840  •  KARZA ₹17,500  •  SHARMA KAL!',
   cardsAt: 40.939,
-  cards: ['A: 75K THUKRAO, GUPTA SAATH', 'B: SETHI SE 1 LAKH MAANGO', 'C: SHARMA KO SACH, MOHLAT MAANGO'],
+  cards: ['A: 75K THUKRAO', 'B: 1 LAKH MAANGO', 'C: SHARMA KO SACH'],
   voteAt: 41.339,
   vote: 'Agla episode tumhare vote se banega',
 };
