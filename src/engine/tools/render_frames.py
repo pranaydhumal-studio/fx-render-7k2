@@ -22,7 +22,7 @@ while True:
     while e + 1 <= b and e + 1 - s < ch and (e + 1) not in H: e += 1
     t = time.time()
     props = os.environ.get('RENDER_PROPS', '')
-    cmd = ['npx', 'remotion', 'render', bundle, 'Video', D, '--sequence', '--image-format=jpeg', '--jpeg-quality=94', '--concurrency=1', '--gl=swangle',
+    cmd = ['npx', 'remotion', 'render', bundle, os.environ.get('COMP', 'Video'), D, '--sequence', '--image-format=jpeg', '--jpeg-quality=94', '--concurrency=1', '--gl=swangle',
            '--browser-executable=/usr/bin/google-chrome', f'--frames={s}-{e}', '--timeout=600000', '--log=error']
     if props: cmd.append(f'--props={props}')
     r = subprocess.run(cmd, capture_output=True, text=True)

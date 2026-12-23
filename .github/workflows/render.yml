@@ -10,6 +10,10 @@ on:
         description: "Total frames at 30fps (60s = 1800)"
         default: "447"
         required: true
+      composition:
+        description: "Composition id (Video vertical, VideoWide landscape)"
+        default: "Video"
+        required: false
 jobs:
   render:
     runs-on: ubuntu-latest
@@ -29,6 +33,7 @@ jobs:
         env:
           VIDEO: ${{ inputs.video }}
           TOTAL: ${{ inputs.total_frames }}
+          COMP: ${{ inputs.composition }}
           CHUNK: ${{ matrix.chunk }}
           RENDER_PROPS: '{"exp":"noink+nobloom+nolens+nonoise+ao=0+shm=2048+msaa=0"}'
         run: |

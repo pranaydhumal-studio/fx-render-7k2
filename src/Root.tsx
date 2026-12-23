@@ -4,4 +4,6 @@ import {Video, TOTAL} from './engine/render/Video';
 export const Root = () => (<>
   <Composition id="Video" component={Video} durationInFrames={TOTAL} fps={30} width={1080} height={1920} />
   <Composition id="Preview" component={Video} durationInFrames={TOTAL} fps={30} width={540} height={960} />
+  <Composition id="VideoWide" component={Video} durationInFrames={TOTAL} fps={30} width={1920} height={1080} />
+  <Composition id="PreviewWide" component={Video} durationInFrames={TOTAL} fps={30} width={960} height={540} />
 </>);

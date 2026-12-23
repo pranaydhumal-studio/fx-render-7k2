@@ -1,0 +1,22 @@
+import {type Sfx, cue} from '../../engine/audio/sfx_api';
+export const SFX: Sfx[] = [
+  cue(0.05, 'impact', 'c0', 0.28),
+  cue(14.31, 'coin', 'c1', 0.28),
+  cue(41.52, 'pop', 'c2', 0.28),
+  cue(100.03, 'impact', 'c3', 0.28),
+  cue(106.26, 'impact', 'c4', 0.28),
+  cue(223.01, 'pop', 'c5', 0.28),
+  cue(240.38, 'pop', 'c6', 0.28),
+  cue(260.5, 'pop', 'c7', 0.28),
+  cue(300.81, 'coin', 'c8', 0.28),
+  cue(308.04, 'coin', 'c9', 0.28),
+  cue(339.63, 'pop', 'c10', 0.28),
+  cue(400.35, 'coin', 'c11', 0.28),
+  cue(400.35, 'impact', 'c12', 0.28),
+  cue(404.16, 'impact', 'c13', 0.28),
+  cue(407.89, 'coin', 'c14', 0.28),
+  cue(407.89, 'impact', 'c15', 0.28),
+  cue(418.04, 'impact', 'c16', 0.28),
+  cue(438.99, 'impact', 'c17', 0.28),
+  cue(475.49, 'riser', 'c18', 0.28),
+];
