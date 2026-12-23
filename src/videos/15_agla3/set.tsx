@@ -176,13 +176,75 @@ const Kitchen: React.FC<{f:number}> = ({f}) => (<>
   <mesh geometry={plane} position={[-2.35,2.95,9.68]} scale={[1.5,0.55,1]}>
     <meshBasicMaterial map={signTex('SHARMA DHABA','#e67e22','#fff')} /></mesh>
 </>);
-const Shirt: React.FC = () => (
-  <group position={[0.28, 0.58, 11.78]} rotation={[0, -0.25, 0.06]}>
-    <B m={M.yellow} p={[0, 0, 0]} s={[0.4, 0.52, 0.05]} />
-    <B m={M.yellow} p={[-0.36, 0.2, 0]} s={[0.24, 0.3, 0.05]} r={[0, 0, 0.5]} />
-    <B m={M.yellow} p={[0.36, 0.2, 0]} s={[0.24, 0.3, 0.05]} r={[0, 0, -0.5]} />
-    <B m={M.teal} p={[0, 0.3, 0.04]} s={[0.2, 0.08, 0.02]} />
-  </group>);
+// FIX2 23Dec (Pranay: shirt dikh hi nahi rahi): recognisable shirt - canvas-drawn silhouette
+// with collar, short sleeves, button placket + buttons, pocket, hem; held up by hands.
+let _shirtTex: THREE.Texture | null = null;
+function shirtTex() {
+  if (_shirtTex) return _shirtTex;
+  const c = document.createElement('canvas'); c.width = 640; c.height = 640;
+  const g = c.getContext('2d')!;
+  g.clearRect(0,0,640,640);
+  const body = '#3f8fd2', dark = '#173a5e', light = '#bfe0f7';
+  g.lineJoin = 'round';
+  // shirt silhouette: sleeves + body in one path
+  g.beginPath();
+  g.moveTo(225,70);            // left collar
+  g.lineTo(150,95);            // left shoulder
+  g.lineTo(55,235);            // left sleeve outer
+  g.lineTo(150,285);           // left sleeve hem inner
+  g.lineTo(175,250);           // armpit
+  g.lineTo(175,570);           // left side down
+  g.lineTo(465,570);           // hem
+  g.lineTo(465,250);           // right side up / armpit
+  g.lineTo(490,285);           // right sleeve hem inner
+  g.lineTo(585,235);           // right sleeve outer
+  g.lineTo(490,95);            // right shoulder
+  g.lineTo(415,70);            // right collar
+  g.quadraticCurveTo(320,150,225,70); // neck curve
+  g.closePath();
+  g.fillStyle = body; g.fill();
+  g.lineWidth = 16; g.strokeStyle = dark; g.stroke();
+  // sleeve hem bands
+  g.lineWidth = 10; g.strokeStyle = light;
+  g.beginPath(); g.moveTo(78,222); g.lineTo(158,268); g.stroke();
+  g.beginPath(); g.moveTo(562,222); g.lineTo(482,268); g.stroke();
+  // collar: two triangles + band
+  g.fillStyle = light; g.strokeStyle = dark; g.lineWidth = 9;
+  g.beginPath(); g.moveTo(225,70); g.lineTo(320,175); g.lineTo(262,78); g.closePath(); g.fill(); g.stroke();
+  g.beginPath(); g.moveTo(415,70); g.lineTo(320,175); g.lineTo(378,78); g.closePath(); g.fill(); g.stroke();
+  // button placket
+  g.strokeStyle = dark; g.lineWidth = 8;
+  g.beginPath(); g.moveTo(320,175); g.lineTo(320,570); g.stroke();
+  g.fillStyle = '#ffffff';
+  [230,305,380,455,525].forEach(y=>{ g.beginPath(); g.arc(320,y,15,0,Math.PI*2); g.fill(); g.lineWidth=6; g.strokeStyle=dark; g.stroke(); });
+  // chest pocket
+  g.fillStyle = light; g.strokeStyle = dark; g.lineWidth = 8;
+  g.beginPath(); g.rect(205,300,78,88); g.fill(); g.stroke();
+  g.beginPath(); g.moveTo(205,330); g.lineTo(283,330); g.stroke();
+  // hem line
+  g.strokeStyle = light; g.lineWidth = 10;
+  g.beginPath(); g.moveTo(185,535); g.lineTo(455,535); g.stroke();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  _shirtTex = t; return t;
+}
+const Shirt: React.FC<{f:number; sc:string}> = ({f, sc}) => {
+  // shirt scene: Chotu (x=1.35) holds it up first, then it moves to Rohan (x=-0.38) who holds it up.
+  // other scenes: Rohan holds the small shirt up in front of his chest, hands at the shoulders.
+  const starts: any = {shirt:378, hasi:472, dil:567, cliff:861, vote:980};
+  const lf = f - (starts[sc] ?? 0);
+  let x = -0.05, y = 0.86;
+  if (sc === 'shirt') {
+    if (lf < 40) { x = 0.08; y = 0.86; }
+    else if (lf < 65) { const u=(lf-40)/25, e=u*u*(3-2*u); x = 0.08 + (-0.05-0.08)*e; y = 0.86 + 0.0*e + Math.sin(u*Math.PI)*0.12; }
+  }
+  const sway = Math.sin(f/10)*0.03;
+  return (
+    <group position={[x, y, 11.82]} rotation={[0, -0.06, sway]}>
+      <mesh geometry={plane} scale={[0.68, 0.68, 1]}>
+        <meshBasicMaterial map={shirtTex()} transparent alphaTest={0.08} side={THREE.DoubleSide} />
+      </mesh>
+    </group>);
+};
 export const SetBefore: React.FC<P> = ({f}) => {
   const sc = shotAt(f).name;
   return (<>
@@ -191,7 +253,7 @@ export const SetBefore: React.FC<P> = ({f}) => {
     <Bag p={[-2.15, 0, 10.6]} />
     {(sc === 'hook' || sc === 'shart') && <mesh geometry={plane} position={[2.0, 2.95, 9.68]} scale={[1.9, 0.6, 1]}>
       <meshBasicMaterial map={signTex(sc === 'hook' ? 'INTERVIEW 9 BAJE' : '20 BARTAN!', '#c0392b', '#fff')} /></mesh>}
-    {(sc === 'shirt' || sc === 'hasi' || sc === 'dil' || sc === 'cliff' || sc === 'vote') && <Shirt />}
+    {(sc === 'shirt' || sc === 'hasi' || sc === 'dil' || sc === 'cliff' || sc === 'vote') && <Shirt f={f} sc={sc} />}
     {sc === 'dil' && <Phone f={f} label="3%" col="#c0392b" />}
     {sc === 'chai' && <mesh geometry={plane} position={[2.0, 2.95, 9.68]} scale={[1.9, 0.6, 1]}>
       <meshBasicMaterial map={signTex('CHAI-ROTI FREE', '#2e7d32', '#fff')} /></mesh>}

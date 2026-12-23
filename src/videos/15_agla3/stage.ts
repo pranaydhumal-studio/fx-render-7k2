@@ -29,12 +29,12 @@ export function stage(f: number): Stage {
       sharma([[0,'cross','smug'],[50,'cross','smug']]);
       break;
     case 'shirt':
-      rohan([[0,'bounce','surprised'],[50,'talk','surprised']],{gaze:'cam',sweat:false});
+      rohan([[0,'present','surprised'],[50,'present','surprised']],{gaze:'cam',sweat:false});
       sharma([[0,'idle','surprised'],[50,'cross','surprised']]);
       chotu([[0,'wave','happy'],[45,'talk','happy']]);
       break;
     case 'hasi':
-      rohan([[0,'shrug','worried'],[50,'talk','worried']],{gaze:[0.58,1.3,11.45],sweat:false});
+      rohan([[0,'present','worried'],[50,'present','worried']],{gaze:[0.58,1.3,11.45],sweat:false});
       sharma([[0,'talk','grin'],[50,'cross','grin']]);
       chotu([[0,'wave','happy'],[45,'talk','happy']]);
       break;
@@ -53,12 +53,12 @@ export function stage(f: number): Stage {
       chotu([[0,'wave','happy'],[45,'talk','happy']]);
       break;
     case 'cliff':
-      rohan([[0,'think','worried'],[50,'talk','worried']],{gaze:'cam',sweat:false});
+      rohan([[0,'present','worried'],[50,'present','worried']],{gaze:'cam',sweat:false});
       sharma([[0,'cross','worried'],[50,'cross','worried']]);
       chotu([[0,'wave','happy'],[45,'talk','happy']]);
       break;
     case 'vote':
-      rohan([[0,'point','grin'],[50,'talk','grin']],{gaze:'cam',sweat:false});
+      rohan([[0,'present','grin'],[50,'present','grin']],{gaze:'cam',sweat:false});
       sharma([[0,'present','grin'],[50,'cross','grin']]);
       chotu([[0,'wave','happy'],[45,'talk','happy']]);
       break;
