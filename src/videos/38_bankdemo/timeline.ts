@@ -1,0 +1,11 @@
+export const FPS = 30;
+export const OLD_TOTAL = 450;
+export const WORDS: [string, number, number][] = [["This", 0.0, 0.313], ["ATM", 0.313, 0.564], ["prints", 0.564, 1.003], ["free", 1.003, 1.317], ["$100", 1.317, 1.63], ["bills!", 1.63, 2.069], ["Step", 2.389, 2.612], ["away", 2.612, 2.835], ["from", 2.835, 3.058], ["the", 3.058, 3.237], ["machine,", 3.237, 3.638], ["kid.", 3.638, 3.861], ["I", 4.181, 4.292], ["only", 4.292, 4.569], ["pressed", 4.569, 5.013], ["Cancel.", 5.013, 5.457], ["Look,", 5.457, 5.789], ["$100!", 5.789, 6.122], ["The", 6.443, 6.664], ["camera", 6.664, 7.051], ["saw", 7.051, 7.272], ["everything.", 7.272, 7.936], ["Then", 8.256, 8.476], ["why", 8.476, 8.652], ["is", 8.652, 8.784], ["it", 8.784, 8.916], ["printing", 8.916, 9.313], ["again?", 9.313, 9.621], ["Nobody", 9.941, 10.343], ["touch", 10.343, 10.688], ["that", 10.688, 10.975], ["button.", 10.975, 11.434], ["Your", 11.755, 11.998], ["vote", 11.998, 12.241], ["decides", 12.241, 12.63], ["the", 12.63, 12.824], ["next", 12.824, 13.067], ["episode.", 13.067, 13.504]];
+export const CAPS: [number, number][] = [];
+export const SHOT_START: Record<string, number> = {"s1": 0, "s2": 72, "s3": 125, "s4": 193, "s5": 248, "s6": 298, "s7": 353};
+export const SHOT_REAL: Record<string, number> = {"s1": 0.0, "s2": 2.389, "s3": 4.181, "s4": 6.443, "s5": 8.256, "s6": 9.941, "s7": 11.755};
+export const WORDS_REAL = WORDS;
+export const END_REAL = 15.0;
+export const VOICE_END = 15.0;
+export const WARP: [number, number][] = [[0, 0], [15.0, 15.0]];
+export const warp = (t: number) => t;
