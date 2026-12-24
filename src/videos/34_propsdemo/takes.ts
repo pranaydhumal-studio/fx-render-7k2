@@ -2,11 +2,11 @@ import {K, type Take, type Kick, type Whip, type Flash, type Props} from '../../
 import {SHOT_REAL as R} from './timeline';
 export const PROPS: Props = {};
 export const TAKES: Take[] = [
-  {name: 's1', why: 'demo', keys: [K(R.s1, 'arjun', 'WS', 10, 3, 40, {push: 1.05, track: 6}), K(R.s1 + 1.4, 'arjun', 'WS', -10, 4, 40, {move: 'arc', lead: 0.12, dur: 0.9, push: 1.03, track: 6}) ]},
-  {name: 's2', why: 'demo', keys: [K(R.s2, 'chacha', 'WS', -10, 3, 40, {push: 1.05, track: 6}), K(R.s2 + 1.4, 'chacha', 'WS', 10, 4, 40, {move: 'arc', lead: 0.12, dur: 0.9, push: 1.03, track: 6}) ]},
-  {name: 's3', why: 'demo', keys: [K(R.s3, 'arjun', 'WS', 10, 3, 40, {push: 1.05, track: 6}), K(R.s3 + 1.4, 'arjun', 'WS', -10, 4, 40, {move: 'arc', lead: 0.12, dur: 0.9, push: 1.03, track: 6}) ]},
-  {name: 's4', why: 'demo', keys: [K(R.s4, 'chacha', 'WS', -10, 3, 40, {push: 1.05, track: 6}), K(R.s4 + 1.4, 'chacha', 'WS', 10, 4, 40, {move: 'arc', lead: 0.12, dur: 0.9, push: 1.03, track: 6}) ]},
-  {name: 's5', why: 'demo', keys: [K(R.s5, 'arjun', 'WS', 10, 3, 40, {push: 1.05, track: 6}), K(R.s5 + 1.4, 'arjun', 'WS', -10, 4, 40, {move: 'arc', lead: 0.12, dur: 0.9, push: 1.03, track: 6}) ]},
+  {name: 's1', why: 'demo', keys: [K(R.s1, 'arjun', 'EWS', 10, 3, 40, {push: 1.05, track: 6}), K(R.s1 + 1.4, 'arjun', 'EWS', -10, 4, 40, {move: 'arc', lead: 0.12, dur: 0.9, push: 1.03, track: 6}) ]},
+  {name: 's2', why: 'demo', keys: [K(R.s2, 'chacha', 'EWS', -10, 3, 40, {push: 1.05, track: 6}), K(R.s2 + 1.4, 'chacha', 'EWS', 10, 4, 40, {move: 'arc', lead: 0.12, dur: 0.9, push: 1.03, track: 6}) ]},
+  {name: 's3', why: 'demo', keys: [K(R.s3, 'arjun', 'EWS', 10, 3, 40, {push: 1.05, track: 6}), K(R.s3 + 1.4, 'arjun', 'EWS', -10, 4, 40, {move: 'arc', lead: 0.12, dur: 0.9, push: 1.03, track: 6}) ]},
+  {name: 's4', why: 'demo', keys: [K(R.s4, 'chacha', 'EWS', -10, 3, 40, {push: 1.05, track: 6}), K(R.s4 + 1.4, 'chacha', 'EWS', 10, 4, 40, {move: 'arc', lead: 0.12, dur: 0.9, push: 1.03, track: 6}) ]},
+  {name: 's5', why: 'demo', keys: [K(R.s5, 'arjun', 'EWS', 10, 3, 40, {push: 1.05, track: 6}), K(R.s5 + 1.4, 'arjun', 'EWS', -10, 4, 40, {move: 'arc', lead: 0.12, dur: 0.9, push: 1.03, track: 6}) ]},
 ];
 export const KICKS: Kick[] = [{t: 0.05, a: 0.7, z: 0.012}];
 export const WHIPS: Whip[] = [];
