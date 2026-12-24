@@ -27,10 +27,29 @@ const legs4 = (m: THREE.Material, w: number, d: number, h: number, t = 0.05) =>
   ([[-1, -1], [1, -1], [-1, 1], [1, 1]] as const).map(([a, b], i) =>
     <B key={i} m={m} p={[a * (w / 2 - t), h / 2, b * (d / 2 - t)]} s={[t, h, t]} />);
 
-export const Table: React.FC<Base & {w?: number; d?: number; h?: number}> = ({w = 1.4, d = 0.85, h = 0.75, c = WOOD, ...b}) => (
+// DETAIL RULE (Pranay 2026-12-24): props must read in detail, never flat
+// boxes — table = legs+plank top+drawer/knob+objects on top; shelf =
+// packets/jars; counter = glass front+items+scale; cycle = spokes; STD
+// booth = signage board; CRT TV = antenna+knobs (TV vintage below).
+export const Table: React.FC<Base & {w?: number; d?: number; h?: number; objects?: boolean}> =
+  ({w = 1.4, d = 0.85, h = 0.75, objects = true, c = WOOD, ...b}) => (
   <G {...b}>{legs4(mat(WOOD_D), w, d, h - 0.05)}
     <B m={mat(c)} p={[0, h - 0.025, 0]} s={[w, 0.05, d]} />
-    <B m={mat(WOOD_D)} p={[0, h - 0.11, d / 2 - 0.04]} s={[w - 0.16, 0.12, 0.03]} /></G>);
+    {[-d / 6, d / 6].map((z) => <B key={z} m={mat(WOOD_D)} p={[0, h + 0.001, z]} s={[w - 0.04, 0.004, 0.012]} />)}
+    <B m={mat(WOOD_D)} p={[0, h - 0.11, d / 2 - 0.04]} s={[w - 0.16, 0.12, 0.03]} />
+    <B m={mat(WOOD_D)} p={[0, h - 0.11, -d / 2 + 0.04]} s={[w - 0.16, 0.12, 0.03]} />
+    {[-1, 1].map((a) => <B key={a} m={mat(WOOD_D)} p={[a * (w / 2 - 0.04), h - 0.11, 0]} s={[0.03, 0.12, d - 0.16]} />)}
+    <B m={mat('#6e4525')} p={[w / 4, h - 0.13, d / 2 - 0.015]} s={[w / 2.4, 0.16, 0.02]} />
+    <S m={mat(BRASS, 1)} p={[w / 4, h - 0.13, d / 2 + 0.01]} s={[0.025, 0.025, 0.025]} />
+    {[-1, 1].map((a) => <B key={'s' + a} m={mat(WOOD_D)} p={[a * (w / 2 - 0.05), 0.16, 0]} s={[0.035, 0.035, d - 0.1]} />)}
+    {objects && <>
+      <B m={mat('#a03b2a')} p={[-w / 3, h + 0.035, 0.08]} s={[0.3, 0.07, 0.22]} r={[0, 0.3, 0]} />
+      <B m={mat(CREAM)} p={[-w / 3, h + 0.075, 0.08]} s={[0.27, 0.012, 0.19]} r={[0, 0.3, 0]} />
+      <C m={mat('#2f6f73')} p={[w / 3.2, h + 0.055, -0.1]} s={[0.05, 0.11, 0.05]} />
+      <mesh geometry={torus} material={mat('#2f6f73')} position={[w / 3.2 + 0.055, h + 0.055, -0.1]} scale={0.032} />
+      <C m={mat('#e9b64a')} p={[0.05, h + 0.09, 0.18]} s={[0.035, 0.18, 0.035]} />
+      <C m={mat(IRON)} p={[0.05, h + 0.19, 0.18]} s={[0.02, 0.03, 0.02]} />
+    </>}</G>);
 export const Chair: React.FC<Base> = ({c = WOOD, ...b}) => (
   <G {...b}>{legs4(mat(WOOD_D), 0.44, 0.42, 0.45, 0.04)}
     <B m={mat(c)} p={[0, 0.47, 0]} s={[0.46, 0.05, 0.44]} />
@@ -41,11 +60,23 @@ export const Stool: React.FC<Base> = ({c = '#a03b2a', ...b}) => (
   <G {...b}><C m={mat(IRON)} p={[0, 0.03, 0]} s={[0.24, 0.05, 0.24]} />
     <C m={mat(IRON)} p={[0, 0.32, 0]} s={[0.035, 0.55, 0.035]} />
     <C m={mat(c)} p={[0, 0.64, 0]} s={[0.21, 0.09, 0.21]} /></G>);
-export const Shelf: React.FC<Base & {w?: number; h?: number; books?: boolean}> = ({w = 1.1, h = 1.9, books = true, c = WOOD_D, ...b}) => (
+export const Shelf: React.FC<Base & {w?: number; h?: number; books?: boolean; packets?: boolean}> = ({w = 1.1, h = 1.9, books = true, packets = false, c = WOOD_D, ...b}) => (
   <G {...b}>{[-w / 2 + 0.03, w / 2 - 0.03].map((x) => <B key={x} m={mat(c)} p={[x, h / 2, 0]} s={[0.06, h, 0.32]} />)}
     <B m={mat(c)} p={[0, h - 0.03, 0]} s={[w, 0.06, 0.32]} />
     {[0.06, 0.55, 1.02, 1.45].map((y) => <B key={y} m={mat(c)} p={[0, y, 0]} s={[w - 0.06, 0.045, 0.3]} />)}
-    {books && [0.09, 0.58, 1.05, 1.48].flatMap((y, r) =>
+    {packets && [0.09, 0.58, 1.05, 1.48].flatMap((y, r) =>
+      Array.from({length: 6}, (_, i) => {
+        const cols = ['#d64541', '#e9b64a', '#2f6f73', '#3d5a80', '#e67e22', '#6a994e'];
+        const x = -w / 2 + 0.15 + i * ((w - 0.26) / 6);
+        return i % 3 === 2
+          ? <group key={r + '-' + i}><C m={mat(cols[(i + r) % 6])} p={[x, y + 0.14, 0.02]} s={[0.055, 0.28, 0.055]} />
+              <C m={mat(BRASS, 1)} p={[x, y + 0.3, 0.02]} s={[0.058, 0.04, 0.058]} />
+              <B m={mat(CREAM)} p={[x, y + 0.14, 0.078]} s={[0.07, 0.12, 0.005]} /></group>
+          : <group key={r + '-' + i}><B m={mat(cols[(i + r * 2) % 6])} p={[x, y + 0.16, 0.02]} s={[0.11, 0.32, 0.07]} />
+              <B m={mat('#ffffff')} p={[x, y + 0.2, 0.058]} s={[0.08, 0.14, 0.005]} />
+              <B m={mat(cols[(i + r * 2 + 3) % 6])} p={[x, y + 0.3, 0.058]} s={[0.08, 0.05, 0.005]} /></group>;
+      }))}
+    {books && !packets && [0.09, 0.58, 1.05, 1.48].flatMap((y, r) =>
       Array.from({length: 7}, (_, i) => (
         <B key={r + '-' + i} m={mat(['#a03b2a', '#2f6f73', '#e9b64a', '#3d5a80', '#6a994e', '#bc6c25', '#7f4f24'][(i + r * 3) % 7])}
           p={[-w / 2 + 0.14 + i * ((w - 0.24) / 7), y + 0.17, 0.02]} s={[0.055, 0.3 + ((i * 37 + r * 11) % 5) * 0.02, 0.2]} />)))}</G>);
@@ -89,11 +120,76 @@ export const Barrel: React.FC<Base> = ({c = WOOD, ...b}) => (
   <G {...b}><C m={mat(c)} p={[0, 0.42, 0]} s={[0.3, 0.84, 0.3]} />
     {[0.14, 0.42, 0.7].map((y) => <mesh key={y} geometry={torus} material={mat(IRON)}
       position={[0, y, 0]} rotation={[Math.PI / 2, 0, 0]} scale={0.305} />)}</G>);
-export const Counter: React.FC<Base & {w?: number}> = ({w = 2.2, c = WOOD_D, ...b}) => (
+export const Counter: React.FC<Base & {w?: number; items?: boolean}> = ({w = 2.2, items = true, c = WOOD_D, ...b}) => (
   <G {...b}><B m={mat(c)} p={[0, 0.5, 0]} s={[w, 1.0, 0.62]} />
     <B m={mat(WOOD)} p={[0, 1.03, 0]} s={[w + 0.12, 0.06, 0.72]} />
     {Array.from({length: Math.floor(w / 0.55)}, (_, i) =>
-      <B key={i} m={mat('#4e3320')} p={[-w / 2 + 0.32 + i * 0.55, 0.5, 0.32]} s={[0.42, 0.78, 0.02]} />)}</G>);
+      <B key={i} m={mat('#4e3320')} p={[-w / 2 + 0.32 + i * 0.55, 0.5, 0.32]} s={[0.42, 0.78, 0.02]} />)}
+    <B m={new THREE.MeshBasicMaterial({color: '#cfe8ef', transparent: true, opacity: 0.35})}
+      p={[0, 0.82, 0.335]} s={[w - 0.15, 0.3, 0.01]} />
+    <B m={mat(BRASS, 1)} p={[0, 0.98, 0.335]} s={[w - 0.1, 0.025, 0.02]} />
+    {items && <>
+      {[-0.7, -0.45, 0.55, 0.8].map((fx, i) =>
+        <group key={i}><C m={mat(['#d64541', '#e9b64a', '#2f6f73', '#e67e22'][i])}
+          p={[fx * w / 2, 1.2, 0.12]} s={[0.075, 0.28, 0.075]} />
+          <C m={mat(BRASS, 1)} p={[fx * w / 2, 1.36, 0.12]} s={[0.078, 0.04, 0.078]} /></group>)}
+      <group position={[0.1, 1.06, -0.05]}>
+        <B m={mat(IRON)} p={[0, 0.03, 0]} s={[0.34, 0.06, 0.24]} />
+        <C m={mat(BRASS, 1)} p={[0, 0.22, 0]} s={[0.02, 0.34, 0.02]} />
+        <B m={mat(BRASS, 1)} p={[0, 0.4, 0]} s={[0.52, 0.02, 0.02]} />
+        {[-0.24, 0.24].map((x) => <group key={x}>
+          <C m={mat(IRON)} p={[x, 0.33, 0]} s={[0.006, 0.14, 0.006]} />
+          <C m={mat(BRASS, 1)} p={[x, 0.25, 0]} s={[0.1, 0.025, 0.1]} /></group>)}
+      </group>
+      <B m={mat('#a03b2a')} p={[-w / 2 + 0.28, 1.1, -0.15]} s={[0.34, 0.08, 0.25]} r={[0, -0.2, 0]} />
+    </>}</G>);
+
+// 2010 cycle: spoked wheels, frame, handlebar, seat, carrier, bell, stand.
+export const Cycle: React.FC<Base & {c?: string}> = ({c = '#1d3557', ...b}) => {
+  const wheel = (x: number) => (
+    <group key={x} position={[x, 0.35, 0]}>
+      <mesh geometry={torus} material={mat(IRON)} scale={0.35} />
+      <mesh geometry={torus} material={mat('#9aa5ad')} scale={0.325} />
+      {Array.from({length: 8}, (_, i) =>
+        <C key={i} m={mat('#c8d0d6')} p={[0, 0, 0]} s={[0.004, 0.65, 0.004]} r={[0, 0, i * Math.PI / 8]} />)}
+      <C m={mat(BRASS, 1)} p={[0, 0, 0]} s={[0.03, 0.05, 0.03]} r={[Math.PI / 2, 0, 0]} />
+    </group>);
+  return (
+  <G {...b}>{wheel(-0.55)}{wheel(0.55)}
+    <C m={mat(c)} p={[0, 0.62, 0]} s={[0.022, 1.05, 0.022]} r={[0, 0, Math.PI / 2 - 0.12]} />
+    <C m={mat(c)} p={[-0.28, 0.55, 0]} s={[0.022, 0.75, 0.022]} r={[0, 0, 0.9]} />
+    <C m={mat(c)} p={[0.32, 0.58, 0]} s={[0.022, 0.7, 0.022]} r={[0, 0, -0.55]} />
+    <C m={mat(IRON)} p={[0.5, 0.85, 0]} s={[0.018, 0.4, 0.018]} r={[0, 0, -0.25]} />
+    <C m={mat(IRON)} p={[0.56, 1.05, 0]} s={[0.016, 0.46, 0.016]} r={[Math.PI / 2, 0, 0]} />
+    {[-0.21, 0.21].map((z) => <C key={z} m={mat('#22252a')} p={[0.56, 1.05, z]} s={[0.022, 0.09, 0.022]} r={[Math.PI / 2, 0, 0]} />)}
+    <S m={mat(BRASS, 1)} p={[0.56, 1.09, 0.1]} s={[0.03, 0.02, 0.03]} />
+    <C m={mat(IRON)} p={[-0.38, 0.85, 0]} s={[0.018, 0.3, 0.018]} />
+    <B m={mat('#4a2c17')} p={[-0.4, 1.02, 0]} s={[0.3, 0.06, 0.16]} />
+    <B m={mat(IRON)} p={[-0.62, 0.78, 0]} s={[0.42, 0.02, 0.3]} />
+    {[-0.14, 0, 0.14].map((z) => <B key={z} m={mat(IRON)} p={[-0.62, 0.79, z]} s={[0.42, 0.012, 0.02]} />)}
+    <C m={mat(IRON)} p={[-0.05, 0.35, 0.02]} s={[0.09, 0.03, 0.09]} r={[Math.PI / 2, 0, 0]} />
+    <C m={mat(IRON)} p={[-0.18, 0.2, 0.1]} s={[0.012, 0.45, 0.012]} r={[0.35, 0, 0.3]} />
+  </G>);
+};
+
+// STD/PCO booth: frame, glass panels, yellow signage board, phone shelf.
+export const StdBooth: React.FC<Base> = ({...b}) => (
+  <G {...b}>
+    {legs4(mat(IRON), 1.0, 0.9, 2.3, 0.06)}
+    <B m={mat('#c0392b')} p={[0, 2.42, 0]} s={[1.2, 0.1, 1.1]} />
+    <B m={mat('#f4c20d')} p={[0, 2.18, 0.47]} s={[1.05, 0.36, 0.04]} />
+    <B m={mat('#1d3557')} p={[0, 2.18, 0.495]} s={[0.85, 0.2, 0.01]} />
+    <B m={new THREE.MeshBasicMaterial({color: '#cfe8ef', transparent: true, opacity: 0.4})}
+      p={[0, 1.25, 0.44]} s={[0.9, 1.5, 0.02]} />
+    {[-0.51, 0.51].map((x) =>
+      <B key={x} m={new THREE.MeshBasicMaterial({color: '#cfe8ef', transparent: true, opacity: 0.35})}
+        p={[x, 1.25, 0]} s={[0.02, 1.5, 0.85]} />)}
+    <B m={mat('#8a5c33')} p={[0, 0.5, -0.38]} s={[0.95, 1.0, 0.05]} />
+    <B m={mat(WOOD)} p={[0, 1.02, -0.15]} s={[0.8, 0.05, 0.4]} />
+    <B m={mat('#22252a')} p={[-0.18, 1.14, -0.15]} s={[0.3, 0.18, 0.24]} />
+    <B m={mat('#22252a')} p={[0.22, 1.1, -0.15]} s={[0.09, 0.12, 0.3]} r={[0, 0, 0.15]} />
+    <C m={mat('#22252a')} p={[0.05, 0.85, -0.1]} s={[0.008, 0.45, 0.008]} r={[0, 0, 0.4]} />
+  </G>);
 export const TV: React.FC<Base & {vintage?: boolean}> = ({vintage = false, ...b}) => (
   <G {...b}>{vintage ? <>
     <B m={mat(WOOD_D)} p={[0, 0.42, 0]} s={[0.78, 0.62, 0.42]} />

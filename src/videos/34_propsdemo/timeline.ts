@@ -1,0 +1,11 @@
+export const FPS = 30;
+export const OLD_TOTAL = 450;
+export const WORDS: [string, number, number][] = [["PAPA,", 0.0, 0.453], ["DUKAAN", 0.453, 0.982], ["AB", 0.982, 1.208], ["ASLI", 1.208, 1.586], ["LAG", 1.586, 1.888], ["RAHI", 1.888, 2.265], ["HAI!", 2.265, 2.643], ["TABLE,", 2.803, 3.284], ["SHELF,", 3.284, 3.765], ["CYCLE", 3.765, 4.177], ["—", 4.177, 4.315], ["SAB", 4.315, 4.59], ["DETAIL", 4.59, 5.071], ["MEIN!", 5.071, 5.483], ["TV", 5.644, 5.892], ["ANTENNA,", 5.892, 6.638], ["STD", 6.638, 6.969], ["BOOTH", 6.969, 7.466], ["BHI!", 7.466, 7.88], ["2010", 8.04, 8.529], ["BILKUL", 8.529, 9.213], ["SAAMNE", 9.213, 9.898], ["HAI!", 9.898, 10.387], ["KAL", 10.547, 10.83], ["KA", 10.83, 11.042], ["EPISODE", 11.042, 11.608], ["AISA", 11.608, 11.961], ["HI", 11.961, 12.174], ["HOGA!", 12.174, 12.598]];
+export const CAPS: [number, number][] = [];
+export const SHOT_START: Record<string, number> = {"s1": 0, "s2": 84, "s3": 169, "s4": 241, "s5": 316};
+export const SHOT_REAL: Record<string, number> = {"s1": 0.0, "s2": 2.803, "s3": 5.644, "s4": 8.04, "s5": 10.547};
+export const WORDS_REAL = WORDS;
+export const END_REAL = 15.0;
+export const VOICE_END = 15.0;
+export const WARP: [number, number][] = [[0, 0], [15.0, 15.0]];
+export const warp = (t: number) => t;
