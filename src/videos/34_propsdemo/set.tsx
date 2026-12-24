@@ -122,12 +122,12 @@ export const SetBefore: React.FC<P> = ({st, tod, f}) => {
     {PROP[sc] === 'tv' && <Sign text="CRICKET LIVE" bg="#26324e" p={[-2.8, 2.9, 9.6]} s={[2.4, 0.6]} />}
     {PROP[sc] === 'poster' && <Sign text="CRICKET 2010" bg="#6c3483" p={[-2.8, 2.9, 9.6]} s={[2.4, 0.6]} />}
     {PROP[sc] === 'calendar' && <Sign text="2010" bg="#f6f1e4" fg="#c0392b" p={[-2.8, 2.9, 9.6]} s={[1.6, 0.8]} />}
-    <Cycle p={[-2.4, 0, 10.4]} ry={0.25} />
-    <Table p={[-0.9, 0, 10.7]} ry={-0.15} />
-    <Counter p={[0.9, 0, 10.9]} w={1.9} />
-    <Shelf p={[-2.9, 0, 11.6]} packets books={false} />
-    <StdBooth p={[2.9, 0, 11.4]} ry={-0.3} />
-    <TV p={[0.2, 0.55, 11.8]} vintage />
+    <Cycle p={[-2.1, 0, 10.1]} ry={0.25} />
+    <Table p={[-1.2, 0, 10.4]} ry={-0.15} />
+    <Counter p={[1.4, 0, 10.5]} w={1.9} />
+    <Shelf p={[-3.1, 0, 10.8]} packets books={false} />
+    <StdBooth p={[3.0, 0, 10.7]} ry={-0.3} />
+    <TV p={[-0.1, 0.55, 10.9]} vintage />
     <Sign text="2010 CALENDAR" bg="#f6f1e4" fg="#c0392b" p={[-2.8, 3.1, 9.8]} s={[2.0, 0.6]} />
   </>);
 };
