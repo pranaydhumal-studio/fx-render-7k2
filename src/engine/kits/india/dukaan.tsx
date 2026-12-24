@@ -13,6 +13,7 @@
 // extends to z=-2.3, front pillars z=0.55, pavement z=0.7..1.9, road
 // z>1.9. Place at z~=10.2 so characters (z~=11.5) stand on the pavement
 // in front of the counter, feet on y=0, shop floor on the 0.12 plinth.
+export const DUKAAN_GROUND_Y = 0.09; // pavement slab top (0.045+0.09/2); characters MUST stand at this y
 import React from 'react';
 import * as THREE from 'three';
 import {lookToon as toon} from '../../look/look';

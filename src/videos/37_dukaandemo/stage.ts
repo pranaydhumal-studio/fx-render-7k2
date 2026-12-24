@@ -5,9 +5,9 @@ import type {CarP, MeterP, Things} from '../../engine/kits/downtown/street';
 import type {CartP} from '../../engine/kits/grocery/store';
 export {TOTAL, shotAt};
 export type Stage = {people: PersonP[]; carts: CartP[]; extra: string[]; cars: CarP[]; meters: MeterP[]; things: Things; clock: number; nStoryCars: number};
-const A: V3 = [-0.42, 0, 11.5];
-const PP: V3 = [0.55, 0, 11.45];
-const TP: V3 = [1.6, 0, 11.25];
+const A: V3 = [-0.42, 0.09, 11.5];
+const PP: V3 = [0.55, 0.09, 11.45];
+const TP: V3 = [1.6, 0.09, 11.25];
 export function stage(f: number): Stage {
   const P: PersonP[] = [], sc = shotAt(f).name;
   const arjun = (list: any, extra: Partial<PersonP> = {}) => P.push({who: 'arjun', p: A, ...seq(f, list), ...extra});

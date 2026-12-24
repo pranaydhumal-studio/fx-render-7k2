@@ -102,10 +102,46 @@ const Notes: React.FC<{f: number}> = ({f}) => (
   <group position={[1.8, 1.8 + Math.sin(f / 8) * 0.06, 11.1]} rotation={[0, -0.2, Math.sin(f / 11) * 0.12]}>
     <mesh geometry={plane} scale={[1.15, 0.58, 1]}><meshBasicMaterial map={signTex('₹500', '#2e7d32', '#fff')} /></mesh>
   </group>);
+// V2 props (Pranay: plate dikhi nahi): big visible plate in Rohan's hands + bucket/sink + stacked plates.
+const Plate: React.FC<{p: [number, number, number]; r?: [number, number, number]; s?: number}> = ({p, r = [1.15, 0, 0], s = 1}) => (
+  <group position={p} rotation={r} scale={s}>
+    <C m={M.steel} p={[0, 0, 0]} s={[0.44, 0.05, 0.44]} />
+    <C m={M.white} p={[0, 0.035, 0]} s={[0.33, 0.03, 0.33]} />
+    <C m={M.steel} p={[0, 0.055, 0]} s={[0.2, 0.02, 0.2]} />
+  </group>);
+const WashStation: React.FC<{f: number; sc: string}> = ({f, sc}) => {
+  const starts: any = {hook: 0, wash: 108, sharma: 202, shrug: 283, shock: 364};
+  const lf = f - (starts[sc] ?? 0);
+  // plate in hands: scrub wiggle in wash/shrug; slips + caught in shock
+  let px = -0.38 + Math.sin(f / 4) * 0.07, py = 0.72 + Math.cos(f / 5) * 0.04, rz = Math.sin(f / 6) * 0.18, rx = 1.15;
+  if (sc === 'shock') {
+    if (lf < 16) { const u = lf / 16; py = 0.72 - u * u * 0.47; px = -0.38 + u * 0.3; rz = u * 2.4; rx = 1.15 + u * 1.2; }
+    else if (lf < 30) { const u = (lf - 16) / 14; py = 0.25 + u * 0.43; px = -0.08 - u * 0.3; rz = 2.4 - u * 2.4; rx = 2.35 - u * 1.2; }
+    else { px = -0.38; py = 0.7; rz = 0; rx = 1.15; }
+  }
+  if (sc === 'shrug') { py = 0.66; }
+  return (<>
+    {/* bucket / sink with water + foam, front-left of Rohan */}
+    <C m={M.teal} p={[-1.15, 0.3, 11.3]} s={[0.4, 0.6, 0.4]} />
+    <C m={M.steel} p={[-1.15, 0.61, 11.3]} s={[0.42, 0.05, 0.42]} />
+    {[0, 1, 2, 3].map((i) => <mesh key={i} geometry={sph} material={M.white}
+      position={[-1.32 + i * 0.14, 0.67 + Math.sin(f / 6 + i * 2) * 0.03, 11.3]} scale={0.09} />)}
+    {/* stacked plates front-right */}
+    {[0, 1, 2, 3, 4].map((i) => <Plate key={i} p={[0.48, 0.1 + i * 0.08, 11.35]} r={[0, 0, 0]} s={0.72} />)}
+    {/* THE plate in Rohan's hands, big and centre-frame */}
+    <Plate p={[px, py, 11.62]} r={[rx, 0, rz]} s={0.62} />
+    {/* sponge scrubbing on the plate */}
+    {sc !== 'shock' && <B m={M.yellow} p={[px + Math.sin(f / 3) * 0.22, py + 0.14, 11.85]} s={[0.2, 0.12, 0.08]} r={[0, 0, Math.sin(f / 3) * 0.4]} />}
+    {/* soap bubbles */}
+    {[0, 1, 2].map((i) => <mesh key={'b' + i} geometry={sph} material={M.steam}
+      position={[px - 0.25 + i * 0.25, py + 0.3 + ((f / 18 + i * 0.33) % 1) * 0.35, 11.8]} scale={0.07 + i * 0.02} />)}
+  </>);
+};
 export const SetBefore: React.FC<P> = ({st, tod, f}) => {
   const sc = shotAt(f).name;
   return (<>
     <Town tod={tod} /><StreetClock hours={st.clock} />
+    {(sc === 'wash' || sc === 'shrug' || sc === 'shock') && <WashStation f={f} sc={sc} />}
     <Dhaba /><Sign text="SHARMA DHABA" bg="#e67e22" p={[2.35, 2.8, 10.1]} s={[2.8, 0.6]} />
     {(sc === 'hook' || sc === 'hook') && <Sign text="MOTION FIX!" bg="#c0392b" p={[-2.2, 3.0, 9.4]} s={[3.0, 0.8]} />}
     {sc === 'hook' && <Phone f={f} label="3%" col="#c0392b" />}

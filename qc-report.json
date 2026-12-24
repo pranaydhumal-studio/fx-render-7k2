@@ -1,32 +1,34 @@
 {
- "file": "sample-day1-10s.mp4",
- "duration_s": 10.0,
+ "file": "demo-bank-1080.mp4",
+ "duration_s": 15.0,
  "size": "1080x1920",
  "fps": 30.0,
- "score": 88,
+ "score": 85,
  "verdict": "FAIL",
  "parts": {
-  "hook_25": 19.2,
+  "hook_25": 19.7,
   "pacing_25": 25.0,
-  "visual_20": 16.5,
-  "audio_15": 15,
+  "visual_20": 15.0,
+  "audio_15": 13,
   "format_15": 12
  },
- "cuts": 8,
- "cuts_per_min": 48.0,
+ "cuts": 15,
+ "cuts_per_min": 60.0,
  "dead_seconds": [],
- "silent_seconds": [],
+ "silent_seconds": [
+  14
+ ],
  "black_seconds": [],
  "frozen_seconds": [],
  "weakest_seconds": [
-  2,
+  14,
   0,
-  5
+  8
  ],
  "gates": {
   "score_gate": {
    "min": 90,
-   "score": 88,
+   "score": 85,
    "pass": false
   },
   "flicker_gate": {
@@ -34,7 +36,7 @@
    "checked_frames": 96,
    "aba_events": 0,
    "brightness_oscillations": 0,
-   "median_diff": 1.66,
+   "median_diff": 2.12,
    "flicker": false
   },
   "dead_second_gate": {
@@ -45,7 +47,7 @@
   "audio_gate": {
    "pass": true,
    "has_audio": true,
-   "loudness_dbfs_approx": -15.1
+   "loudness_dbfs_approx": -17.3
   },
   "black_frame_gate": {
    "pass": true,
@@ -55,93 +57,138 @@
  "per_second": [
   {
    "sec": 0,
-   "motion": 10.35,
-   "brightness": 122.1,
-   "contrast": 33.0,
-   "colour": 57.8,
-   "detail": 6.42,
-   "audio": 0.179
+   "motion": 9.15,
+   "brightness": 122.6,
+   "contrast": 45.1,
+   "colour": 32.6,
+   "detail": 10.22,
+   "audio": 0.191
   },
   {
    "sec": 1,
-   "motion": 15.93,
-   "brightness": 123.5,
-   "contrast": 34.6,
-   "colour": 57.8,
-   "detail": 7.21,
-   "audio": 0.151
+   "motion": 15.5,
+   "brightness": 119.5,
+   "contrast": 45.1,
+   "colour": 32.6,
+   "detail": 9.58,
+   "audio": 0.14
   },
   {
    "sec": 2,
-   "motion": 8.9,
-   "brightness": 124.2,
-   "contrast": 36.6,
-   "colour": 58.3,
-   "detail": 6.81,
-   "audio": 0.165
+   "motion": 18.12,
+   "brightness": 119.8,
+   "contrast": 44.8,
+   "colour": 32.1,
+   "detail": 10.16,
+   "audio": 0.138
   },
   {
    "sec": 3,
-   "motion": 17.17,
-   "brightness": 125.1,
-   "contrast": 36.0,
-   "colour": 55.4,
-   "detail": 6.91,
-   "audio": 0.202
+   "motion": 18.6,
+   "brightness": 119.8,
+   "contrast": 45.8,
+   "colour": 31.6,
+   "detail": 10.62,
+   "audio": 0.135
   },
   {
    "sec": 4,
-   "motion": 13.85,
-   "brightness": 124.6,
-   "contrast": 34.1,
-   "colour": 56.8,
-   "detail": 6.05,
-   "audio": 0.163
+   "motion": 24.11,
+   "brightness": 123.6,
+   "contrast": 44.8,
+   "colour": 32.6,
+   "detail": 9.97,
+   "audio": 0.161
   },
   {
    "sec": 5,
-   "motion": 11.41,
-   "brightness": 124.6,
-   "contrast": 34.2,
-   "colour": 59.1,
-   "detail": 4.98,
-   "audio": 0.22
+   "motion": 20.4,
+   "brightness": 119.1,
+   "contrast": 45.6,
+   "colour": 33.0,
+   "detail": 10.6,
+   "audio": 0.147
   },
   {
    "sec": 6,
-   "motion": 17.26,
-   "brightness": 123.6,
-   "contrast": 35.9,
-   "colour": 55.7,
-   "detail": 6.71,
-   "audio": 0.216
+   "motion": 19.47,
+   "brightness": 119.9,
+   "contrast": 44.8,
+   "colour": 32.4,
+   "detail": 10.03,
+   "audio": 0.133
   },
   {
    "sec": 7,
-   "motion": 15.0,
-   "brightness": 125.9,
-   "contrast": 37.9,
-   "colour": 55.6,
-   "detail": 7.59,
-   "audio": 0.173
+   "motion": 18.44,
+   "brightness": 120.0,
+   "contrast": 45.5,
+   "colour": 32.0,
+   "detail": 9.72,
+   "audio": 0.113
   },
   {
    "sec": 8,
-   "motion": 21.25,
-   "brightness": 126.7,
-   "contrast": 34.5,
-   "colour": 53.5,
-   "detail": 7.27,
-   "audio": 0.116
+   "motion": 10.75,
+   "brightness": 122.2,
+   "contrast": 45.0,
+   "colour": 32.5,
+   "detail": 9.34,
+   "audio": 0.159
   },
   {
    "sec": 9,
-   "motion": 18.6,
-   "brightness": 124.9,
-   "contrast": 33.9,
-   "colour": 55.4,
-   "detail": 7.22,
-   "audio": 0.135
+   "motion": 17.86,
+   "brightness": 118.6,
+   "contrast": 46.0,
+   "colour": 32.9,
+   "detail": 9.83,
+   "audio": 0.081
+  },
+  {
+   "sec": 10,
+   "motion": 20.57,
+   "brightness": 119.7,
+   "contrast": 45.5,
+   "colour": 31.5,
+   "detail": 11.39,
+   "audio": 0.178
+  },
+  {
+   "sec": 11,
+   "motion": 20.18,
+   "brightness": 120.4,
+   "contrast": 45.3,
+   "colour": 32.4,
+   "detail": 8.95,
+   "audio": 0.104
+  },
+  {
+   "sec": 12,
+   "motion": 12.39,
+   "brightness": 120.8,
+   "contrast": 46.0,
+   "colour": 32.8,
+   "detail": 10.58,
+   "audio": 0.166
+  },
+  {
+   "sec": 13,
+   "motion": 15.99,
+   "brightness": 122.2,
+   "contrast": 44.2,
+   "colour": 32.2,
+   "detail": 9.38,
+   "audio": 0.055
+  },
+  {
+   "sec": 14,
+   "motion": 5.85,
+   "brightness": 121.1,
+   "contrast": 44.1,
+   "colour": 32.3,
+   "detail": 8.89,
+   "audio": 0.0
   }
  ],
  "note": "Measurable signals only (motion/cuts/contrast/colour/detail/audio/format/flicker). Caption spelling/sync and voice acting still need ear/eye. No view guarantee."

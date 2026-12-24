@@ -9,6 +9,7 @@
 // shadows. Local coords: origin = centre of bank front at street level,
 // +z toward camera/street, interior to z=-2.4, ATM front z~0.75,
 // sidewalk z=0.9..2.0. Place at z~=10.2, characters z~=11.5 on sidewalk.
+export const BANK_GROUND_Y = 0.09; // pavement slab top (0.045+0.09/2); characters MUST stand at this y
 import React from 'react';
 import * as THREE from 'three';
 import {lookToon as toon} from '../../look/look';

@@ -5,8 +5,8 @@ import type {CarP, MeterP, Things} from '../../engine/kits/downtown/street';
 import type {CartP} from '../../engine/kits/grocery/store';
 export {TOTAL, shotAt};
 export type Stage = {people: PersonP[]; carts: CartP[]; extra: string[]; cars: CarP[]; meters: MeterP[]; things: Things; clock: number; nStoryCars: number};
-const MILO: V3 = [1.3, 0, 11.55];
-const GUARD: V3 = [0.05, 0, 11.45];
+const MILO: V3 = [1.3, 0.09, 11.55];
+const GUARD: V3 = [0.05, 0.09, 11.45];
 const ATM: V3 = [2.35, 1.2, 11.15];
 const CAM: V3 = [2.35, 2.95, 10.98];
 export function stage(f: number): Stage {
