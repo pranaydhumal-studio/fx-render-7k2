@@ -10,11 +10,6 @@ const PP: V3 = [0.55, 0, 11.45];
 const TP: V3 = [1.6, 0, 11.25];
 export function stage(f: number): Stage {
   const P: PersonP[] = [], sc = shotAt(f).name;
-  const crowd = ['gramin1', 'gramin3', 'gramin5'] as const;
-  crowd.forEach((who, i) => {
-    const x = (((f * (0.035 + i * 0.007) + i * 8) % 26) - 13) * (i % 2 ? -1 : 1);
-    P.push({who, p: [x, 0, 7.8 + (i % 2) * 0.9], act: 'walk', expr: 'neutral', bg: true, seed: i + 21, dir: i % 2 ? -1 : 1, view: 'side'});
-  });
   const arjun = (list: any, extra: Partial<PersonP> = {}) => P.push({who: 'arjun', p: A, ...seq(f, list), ...extra});
   const papa = (list: any, extra: Partial<PersonP> = {}) => P.push({who: 'chacha', p: PP, ...seq(f, list), ...extra});
   const third = (who: any, list: any, extra: Partial<PersonP> = {}) => P.push({who, p: TP, ...seq(f, list), gaze: A, ...extra});
