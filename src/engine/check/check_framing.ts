@@ -80,7 +80,7 @@ export function check(step = 2, from = 0, to = TOTAL, v2 = false) {
           if (w < tgt * 0.72 && !settling) add('SIZE', `${arg} head ${(w * 100).toFixed(0)}% of width < target ${(tgt * 100).toFixed(0)}%`);
           if (w > tgt * 1.5 && !s.ecu) add('SIZE', `${arg} head ${(w * 100).toFixed(0)}% of width > target ${(tgt * 100).toFixed(0)}%`);
           const cx = (P(q.cheekR).x + P(q.cheekL).x) / 2; if (Math.abs(cx - (s.sx ?? 0)) > 0.3) add('OFFC', `${arg} head centre x=${cx.toFixed(2)}`); }
-        if (s.size === 'CU' || s.size === 'MCU') for (const [n, v] of [['eyes', q.eyes], ['mouth', q.mouth]] as [string, THREE.Vector3][]) { const y = P(v).y; if (y > -0.47 && y < -0.34) add('CAPT', `${arg} ${n} under caption (y=${y.toFixed(2)})`); }
+        if (s.size === 'CU' || s.size === 'MCU') for (const [n, v] of [['eyes', q.eyes], ['mouth', q.mouth]] as [string, THREE.Vector3][]) { const y = P(v).y; if (y > -0.72 && y < -0.53) add('CAPT', `${arg} ${n} under caption (y=${y.toFixed(2)})`); }
         // occlusion of the face
         for (const v of [q.eyes, q.head, q.cheekL.clone().lerp(q.head, 0.35), q.cheekR.clone().lerp(q.head, 0.35)]) {   // centre + both sides of the face
           for (const b of [...SET, ...CARS, ...MET]) if (!inside(V3v(st.people[i].p), b, 0.02) && segHits(c.p, v, b)) { add('OCCL', `${arg} face behind ${b[6]}`); break; }
