@@ -15,7 +15,7 @@ export function stage(f: number): Stage {
   const guard = (list: any, extra: Partial<PersonP> = {}) => P.push({who: 'cop', p: GUARD, ...seq(f, list), ...extra});
   switch (sc) {
     case 's1': // Milo points at ATM, amazed; guard watches neutral
-      milo([[0,'point','shocked'],[55,'present','shocked']],{gaze:ATM});
+      milo([[0,'point','shock'],[55,'present','shock']],{gaze:ATM});
       guard([[0,'idle','neutral'],[55,'idle','neutral']],{gaze:MILO});
       break;
     case 's2': // guard warns, points at Milo; Milo hands up-ish present, worried
@@ -24,15 +24,15 @@ export function stage(f: number): Stage {
       break;
     case 's3': // Milo shows bill toward guard
       milo([[0,'present','grin'],[55,'present','grin']],{gaze:GUARD});
-      guard([[0,'idle','neutral'],[55,'idle','shocked']],{gaze:MILO});
+      guard([[0,'idle','neutral'],[55,'idle','shock']],{gaze:MILO});
       break;
     case 's4': // guard points up at camera; Milo looks up worried
       guard([[0,'point','neutral'],[45,'point','neutral']],{gaze:CAM});
       milo([[0,'idle','worried'],[45,'idle','worried']],{gaze:CAM});
       break;
     case 's5': // Milo points at ATM printing again, shocked; guard looks at ATM
-      milo([[0,'point','shocked'],[40,'present','shocked']],{gaze:ATM});
-      guard([[0,'idle','shocked'],[40,'idle','shocked']],{gaze:ATM});
+      milo([[0,'point','shock'],[40,'present','shock']],{gaze:ATM});
+      guard([[0,'idle','shock'],[40,'idle','shock']],{gaze:ATM});
       break;
     case 's6': // guard warns both off button
       guard([[0,'present','angry'],[45,'point','angry']],{gaze:MILO});

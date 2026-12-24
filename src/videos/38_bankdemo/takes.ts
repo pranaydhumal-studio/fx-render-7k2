@@ -1,6 +1,6 @@
 import {K, type Take, type Kick, type Whip, type Flash, type Props} from '../../engine/camera/takes_api';
 import {SHOT_REAL as R} from './timeline';
-export const PROPS: Props = {bank: [[0.7, 1.8, 10.2], [3.2, 1.9, 1.6]]};
+export const PROPS: Props = {bank: [[0.9, 1.55, 10.2], [2.3, 1.6, 1.3]]};
 export const TAKES: Take[] = [
   {name: 's1', why: 'demo', keys: [K(R.s1, ['youngman', 'cop', 'prop:bank'], 'WS', 18, 6, 55, {push: 1.05, track: 6}), K(R.s1 + 1.2, ['youngman', 'cop', 'prop:bank'], 'WS', -18, 6, 55, {move: 'arc', lead: 0.12, dur: 0.9, push: 1.03, track: 6})] },
   {name: 's2', why: 'demo', keys: [K(R.s2, ['youngman', 'cop', 'prop:bank'], 'WS', -18, 6, 55, {push: 1.05, track: 6}), K(R.s2 + 1.2, ['youngman', 'cop', 'prop:bank'], 'WS', 18, 6, 55, {move: 'arc', lead: 0.12, dur: 0.9, push: 1.03, track: 6})] },
