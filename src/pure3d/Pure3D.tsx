@@ -80,7 +80,7 @@ function mats() {
     sheet: std({color: '#eed49e', roughness: 0.85, side: THREE.DoubleSide}),
     strand: std({color: '#e8ae3e', roughness: 0.7}),
     flour: std({color: '#fbf6ea', roughness: 1}),
-    oil: std({color: '#d97e16', roughness: 0.12, metalness: 0.05, emissive: '#5a2c00', emissiveIntensity: 0.55, envMapIntensity: 1.4}),
+    oil: std({color: '#c96a08', roughness: 0.28, metalness: 0.0, emissive: '#7a3c00', emissiveIntensity: 1.15, envMapIntensity: 0.7}),
     bubble: std({color: '#f5a83c', roughness: 0.15, transparent: true, opacity: 0.75, emissive: '#8a4d00', emissiveIntensity: 0.7}),
     cake: std({map: cakeTex(), roughness: 0.8}),
     packet: std({map: packetTex(), roughness: 0.55, envMapIntensity: 0.7}),
