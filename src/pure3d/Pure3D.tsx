@@ -92,9 +92,6 @@ const packetTex = () => canvasTex(512, 384, (g) => {
   for (let row = 0; row < 5; row++) {
     g.strokeStyle = row % 2 ? '#d99a2b' : '#b8740f'; g.lineWidth = 11; g.beginPath();
     for (let x = 100; x <= 380; x += 7) { const y = 195 + row * 27 + Math.sin(x / 24 + row) * 9; x === 100 ? g.moveTo(x, y) : g.lineTo(x, y); } g.stroke(); }
-  // steam curls over bowl
-  g.strokeStyle = 'rgba(140,90,20,0.8)'; g.lineWidth = 7;
-  [180, 240, 300].forEach((x) => { g.beginPath(); g.moveTo(x, 168); g.bezierCurveTo(x - 16, 140, x + 16, 128, x, 104); g.stroke(); });
   // burst badge
   g.save(); g.translate(432, 196); g.rotate(0.22); g.fillStyle = '#b81f14'; g.beginPath();
   for (let i = 0; i < 24; i++) { const a = i * Math.PI / 12, rad = i % 2 ? 40 : 52; const x = Math.cos(a) * rad, y = Math.sin(a) * rad; i === 0 ? g.moveTo(x, y) : g.lineTo(x, y); }
@@ -163,7 +160,7 @@ function mats() {
     oil: new THREE.MeshPhysicalMaterial({map: oilT, color: '#d97c10', bumpMap: oilT, bumpScale: 0.04, roughness: 0.16, metalness: 0,
       clearcoat: 0.6, clearcoatRoughness: 0.2, emissive: '#7a3c00', emissiveIntensity: 1.25, envMapIntensity: 0.9}),
     bubble: std({color: '#ffb84d', roughness: 0.1, transparent: true, opacity: 0.85, emissive: '#a85c00', emissiveIntensity: 0.9, envMapIntensity: 1.6}),
-    foam: std({color: '#fff3d6', roughness: 0.35, transparent: true, opacity: 0.8, emissive: '#b87a20', emissiveIntensity: 0.35}),
+    foam: std({color: '#ffd9a0', roughness: 0.3, transparent: true, opacity: 0.55, emissive: '#b87a20', emissiveIntensity: 0.35}),
     cake: std({map: cakeT, bumpMap: cakeT, bumpScale: 0.06, roughness: 0.62, envMapIntensity: 0.7}),
     packet: std({map: packetTex(), roughness: 0.42, envMapIntensity: 0.9}),
     packetSide: std({color: '#e89400', roughness: 0.5}),
@@ -187,17 +184,19 @@ const S: React.FC<{m: THREE.Material; p: V3; s: V3 | number}> = ({m, p, s}) =>
   <mesh geometry={sphG} material={m} position={p} scale={s as any} castShadow />;
 
 // ---------- product ----------
+const strandGeo = (() => {
+  const pts: THREE.Vector3[] = [];
+  for (let i = 0; i <= 44; i++) { const x = -1.7 + i * 0.078; pts.push(new THREE.Vector3(x, Math.sin(i * 0.85) * 0.08, 0)); }
+  return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 72, 0.036, 8);
+})();
+
 const Cake: React.FC<{p: V3; s?: number; r?: V3}> = ({p, s = 1, r}) => {
   const M = mats();
   return <group position={p} rotation={r} scale={s}>
     <B m={M.cake} p={[0, 0, 0]} s={[1.7, 0.42, 1.25]} />
-    {[0, 1, 2, 3].map((row) => [-0.57, -0.19, 0.19, 0.57].map((x, ci) =>
-      <mesh key={row + '_' + x} geometry={torG} material={(row + ci) % 3 ? M.strand : M.strandPale}
-        position={[x, 0.22, -0.45 + row * 0.3]} rotation={[Math.PI / 2, 0, (row + ci) * 0.35]}
-        scale={[0.13, 0.13, 0.55]} castShadow />))}
-    {[-0.55, 0, 0.55].map((x) =>
-      <mesh key={'side' + x} geometry={torG} material={M.strand} position={[x, 0.02, 0.64]}
-        scale={[0.15, 0.15, 0.5]} castShadow />)}
+    {[0, 1, 2, 3, 4, 5].map((row) =>
+      <mesh key={'strand' + row} geometry={strandGeo} material={row % 2 ? M.strand : M.strandPale}
+        position={[0, 0.24, -0.5 + row * 0.2]} scale={[0.46, 0.55, 0.55]} castShadow />)}
   </group>;
 };
 const Packet: React.FC<{p: V3; s?: number; r?: V3}> = ({p, s = 1, r}) => {
@@ -247,7 +246,6 @@ const Factory: React.FC<{t: number}> = ({t}) => {
     <C m={M.redPaint} p={[15, 5.25, -5.6]} s={[0.11, 80, 0.11]} r={[0, 0, Math.PI / 2]} />
     {[-2, 8, 18, 28, 38].map((x) => <group key={x}>
       <C m={M.steelDark} p={[x, 2.8, -5.6]} s={[0.13, 5.6, 0.13]} />
-      <mesh geometry={torG} material={M.iron} position={[x, 3.4, -5.42]} scale={[0.17, 0.17, 0.5]} />
     </group>)}
     <group position={[15, 0, 0]}>
       <B m={M.steelDark} p={[0, 0.98, 0]} s={[44, 0.14, 2.1]} />
@@ -340,11 +338,6 @@ const Mixer: React.FC<{t: number}> = ({t}) => {
     <pointLight position={[0, 5.2, 3.0]} intensity={30} distance={12} color="#ffe2b0" />
   </group>;
 };
-const strandGeo = (() => {
-  const pts: THREE.Vector3[] = [];
-  for (let i = 0; i <= 44; i++) { const x = -1.7 + i * 0.078; pts.push(new THREE.Vector3(x, Math.sin(i * 0.85) * 0.08, 0)); }
-  return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 72, 0.036, 8);
-})();
 const Rollers: React.FC<{t: number}> = ({t}) => {
   const M = mats();
   const spin = t * 3.2;
@@ -414,7 +407,7 @@ const Fryer: React.FC<{t: number}> = ({t}) => {
     {Array.from({length: 120}, (_, i) => {
       const x = -2.45 + (i * 73 % 490) / 100, z = -1.35 + (i * 41 % 270) / 100;
       const k = (t * (0.55 + (i % 5) * 0.16) + i / 120) % 1;
-      return <S key={i} m={i % 4 ? M.bubble : M.foam} p={[x, 1.82 + k * 0.22, z]} s={0.028 + k * 0.062} />;
+      return <S key={i} m={i % 4 ? M.bubble : M.foam} p={[x, 1.82 + k * 0.22, z]} s={0.024 + k * 0.045} />;
     })}
     <Steam t={t} p={[0, 2.4, 0]} n={13} big={1.65} />
     <mesh geometry={new THREE.ConeGeometry(2.9, 1.5, 4)} material={M.steel} position={[0, 5.35, 0]} rotation={[0, Math.PI / 4, 0]} scale={[1.05, 0.85, 0.7]} castShadow />
