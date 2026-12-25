@@ -1,0 +1,77 @@
+name: blender-maggi
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: benchmark or full
+        required: true
+        default: benchmark
+      samples:
+        description: Cycles samples
+        required: true
+        default: '48'
+jobs:
+  benchmark:
+    if: inputs.mode == 'benchmark'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender (timed)
+        run: |
+          S=$(date +%s)
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq blender > /tmp/apt.log 2>&1
+          echo "INSTALL_SECONDS=$(( $(date +%s) - S ))"
+          blender --version | head -1
+          nproc; free -m | head -2
+      - name: Render still frame 90 (rollers, timed)
+        run: |
+          mkdir -p out
+          S=$(date +%s)
+          blender -b --python blender_maggi/scene.py -- 90 90 "$PWD/out/f90_" ${{ inputs.samples }} 2>&1 | tail -5
+          echo "FRAME90_SECONDS=$(( $(date +%s) - S ))"
+          ls -lh out
+      - name: Render still frame 270 (fryer, timed)
+        run: |
+          S=$(date +%s)
+          blender -b --python blender_maggi/scene.py -- 270 270 "$PWD/out/f270_" ${{ inputs.samples }} 2>&1 | tail -5
+          echo "FRAME270_SECONDS=$(( $(date +%s) - S ))"
+          ls -lh out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blender-stills
+          path: out/*.png
+  render:
+    if: inputs.mode == 'full'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        chunk: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq blender > /tmp/apt.log 2>&1
+          blender --version | head -1
+      - name: Render chunk
+        run: |
+          read START END <<< $(python3 -c "
+          total, n, i = 365, 20, ${{ matrix.chunk }}
+          base, rem = divmod(total, n)
+          start = i*base + min(i, rem) + 1
+          end = start + base + (1 if i < rem else 0) - 1
+          print(start, end)")
+          echo "CHUNK ${{ matrix.chunk }} frames $START-$END"
+          mkdir -p out
+          S=$(date +%s)
+          blender -b --python blender_maggi/scene.py -- $START $END "$PWD/out/frame_" ${{ inputs.samples }} 2>&1 | tail -5
+          echo "CHUNK_SECONDS=$(( $(date +%s) - S ))"
+          ls out | wc -l
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blender-chunk-${{ matrix.chunk }}
+          path: out/*.png
