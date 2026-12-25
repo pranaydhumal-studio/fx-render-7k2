@@ -77,7 +77,7 @@ export function makeATM(screen = ['HELLO, MILO.'], { blackCard = false, billOut 
   g.add(box(0.34, 0.03, 0.04, '#0a0a0a', 0.32, 1.32, 0.32));
   g.add(box(0.26, 0.2, 0.012, '#ffffff', 0.32, 1.2, 0.34));
   const sh = contactShadow(1.6, 1.1); sh.position.set(0, 0.02, 0.1); g.add(sh);
-  g.position.set(0.85, 0, -1.6);
+  g.position.set(0.58, 0, -1.6);
   return g;
 }
 
@@ -107,10 +107,10 @@ export function buildBank(w, { screen = ['HELLO, MILO.'], lightsOut = false, bla
   s.add(box(0.3, 4.4, 9, lightsOut ? '#2c3947' : '#7aa3c4', -3.6, 2.2, 0.5));
   s.add(box(0.3, 4.4, 9, lightsOut ? '#2c3947' : '#7aa3c4', 3.6, 2.2, 0.5));
   // BANK sign (uncropped, above ATM)
-  const bank = sign(['CITY BANK'], 2.6, 0.55, { w: 768, h: 160, bg: '#16283a', fg: '#ffd23f', accent: '#ffd23f' });
-  bank.position.set(0.2, 3.35, -2.66); s.add(bank);
-  const sub = sign(['OPEN 24 HOURS'], 1.7, 0.34, { w: 640, h: 128, bg: '#ffffff', fg: '#16283a', accent: '#e3262b' });
-  sub.position.set(-2.1, 2.75, -2.66); s.add(sub);
+  const bank = sign(['CITY BANK'], 1.9, 0.42, { w: 768, h: 160, bg: '#16283a', fg: '#ffd23f', accent: '#ffd23f' });
+  bank.position.set(-0.35, 3.3, -2.66); s.add(bank);
+  const sub = sign(['OPEN 24 HOURS'], 1.25, 0.26, { w: 640, h: 128, bg: '#ffffff', fg: '#16283a', accent: '#e3262b' });
+  sub.position.set(-1.75, 2.72, -2.66); s.add(sub);
   // windows left with city buildings outside
   for (let i = 0; i < 2; i++) {
     const z = -1.7 + i * 2.0;
@@ -142,8 +142,8 @@ export function buildBank(w, { screen = ['HELLO, MILO.'], lightsOut = false, bla
   s.add(box(0.035, 0.2, 0.03, '#16283a', 2.35, 2.98, -2.62));
   s.add(box(0.16, 0.035, 0.03, '#16283a', 2.42, 2.9, -2.62));
   // poster: rates
-  const poster = sign(['SAVE', '5% APY'], 0.85, 1.15, { w: 384, h: 512, bg: '#fff6e0', fg: '#16283a', accent: '#e3262b' });
-  poster.position.set(-2.35, 1.85, -2.66); s.add(poster);
+  const poster = sign(['SAVE', '5% APY'], 0.72, 0.98, { w: 384, h: 512, bg: '#fff6e0', fg: '#16283a', accent: '#e3262b' });
+  poster.position.set(-1.95, 1.8, -2.66); s.add(poster);
   // desk right background with monitor + chair
   s.add(rbox(1.7, 0.09, 0.75, 0.03, '#8a5a34', 2.45, 0.78, -1.15));
   s.add(box(0.09, 0.75, 0.65, '#6e4525', 1.7, 0.38, -1.15));
@@ -166,15 +166,15 @@ export function buildBank(w, { screen = ['HELLO, MILO.'], lightsOut = false, bla
   }
   // queue posts + red rope (foreground sides, clear of characters)
   for (const x of [-2.2, 2.2]) {
-    const post = new THREE.Mesh(place(new THREE.CylinderGeometry(0.045, 0.045, 0.95, 10), [x, 0.48, 0.9]), M('#c9a227'));
+    const post = new THREE.Mesh(place(new THREE.CylinderGeometry(0.045, 0.045, 0.95, 10), [x, 0.48, 1.9]), M('#c9a227'));
     post.castShadow = true; s.add(post);
     const ball = new THREE.Mesh(new THREE.SphereGeometry(0.075, 12, 10), M('#ffd23f'));
-    ball.position.set(x, 0.99, 0.9); s.add(ball);
-    const base = new THREE.Mesh(place(new THREE.CylinderGeometry(0.2, 0.24, 0.06, 14), [x, 0.03, 0.9]), M('#8a6d1a'));
+    ball.position.set(x, 0.99, 1.9); s.add(ball);
+    const base = new THREE.Mesh(place(new THREE.CylinderGeometry(0.2, 0.24, 0.06, 14), [x, 0.03, 1.9]), M('#8a6d1a'));
     s.add(base);
   }
   const rope = new THREE.Mesh(new THREE.TorusGeometry(2.2, 0.035, 8, 32, Math.PI), M('#c81e3a'));
-  rope.position.set(0, 0.95, 0.9); rope.rotation.z = Math.PI; rope.scale.y = 0.22; s.add(rope);
+  rope.position.set(0, 0.95, 1.9); rope.rotation.z = Math.PI; rope.scale.y = 0.22; s.add(rope);
   // ceiling light panels
   for (const x of [-1.6, 0.4, 2.2]) {
     const panel = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.06, 0.5),
