@@ -1,0 +1,36 @@
+name: pure3d-stills
+on:
+  workflow_dispatch:
+    inputs:
+      frames:
+        description: "Comma frames for Pure3D stills"
+        default: "40,130,220,300,405"
+        required: true
+jobs:
+  stills:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Bundle and stills
+        env:
+          VIDEO: 51_kaise_maggi
+          FRAMES: ${{ inputs.frames }}
+        run: |
+          npx remotion bundle src/index.ts --out-dir bundle
+          mkdir -p out/stills
+          for f in $(echo "$FRAMES" | tr ',' ' '); do
+            npx remotion still bundle Pure3D "out/stills/frame-$f.png" --frame="$f" --gl=swangle --browser-executable=/usr/bin/google-chrome --timeout=300000 --log=error
+            echo "still $f done"
+          done
+          ls -lh out/stills
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pure3d-stills
+          path: out/stills
+          retention-days: 3
