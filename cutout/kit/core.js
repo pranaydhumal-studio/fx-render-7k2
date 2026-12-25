@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { captionLayer } from './caption.js';
 import { LIT, look } from './light.js';
 
-export const W = 540, H = 960, FPS = 30;
+export const W = 1080, H = 1920, FPS = 30;
 export const BLUR = { off: 1, standard: 4, best: 8 };
 const SHUTTER = 0.25 / FPS;              // 90° shutter (fix round: 180° smeared the near foreground at every move)
 
