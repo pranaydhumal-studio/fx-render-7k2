@@ -71,9 +71,9 @@ Object.assign(ARMS, {
 });
 // Muscle Mistakes gym poses (LightEngine gym guy): press reps, flex, point at own chest
 Object.assign(ARMS, {
-  pressUp:   { L: [[CX - 74, BODY_TOP + 70], [CX - 168, BODY_TOP - 30], [CX - 188, CY - 52]] },
-  pressMid:  { L: [[CX - 74, BODY_TOP + 74], [CX - 196, BODY_TOP + 66], [CX - 178, BODY_TOP - 6]] },
-  pressDown: { L: [[CX - 74, BODY_TOP + 78], [CX - 192, BODY_TOP + 152], [CX - 152, BODY_TOP + 58]] },
+  pressUp:   { legs: 'knees', L: [[CX - 74, BODY_TOP + 70], [CX - 168, BODY_TOP - 30], [CX - 188, CY - 52]] },
+  pressMid:  { legs: 'knees', L: [[CX - 74, BODY_TOP + 74], [CX - 196, BODY_TOP + 66], [CX - 178, BODY_TOP - 6]] },
+  pressDown: { legs: 'knees', L: [[CX - 74, BODY_TOP + 78], [CX - 192, BODY_TOP + 152], [CX - 152, BODY_TOP + 58]] },
   flex:      { L: [[CX - 74, BODY_TOP + 70], [CX - 205, BODY_TOP + 96], [CX - 192, CY + 6]] },
   pointChest:{ L: [[CX - 74, BODY_TOP + 78], [CX - 134, BODY_TOP + 160], [CX - 112, BODY_TOP + 250]], R: [[CX + 74, BODY_TOP + 80], [CX + 168, BODY_TOP + 168], [CX + 44, BODY_TOP + 92]], finger: true },
 });

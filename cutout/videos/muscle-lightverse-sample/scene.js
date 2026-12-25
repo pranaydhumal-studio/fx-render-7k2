@@ -18,7 +18,7 @@ function pressShot(angleDeg, reps, expr) {
   buildGym(w);
   const b = bench(angleDeg); b.position.set(0, 0, -0.15); w.scene.add(b);
   const holder = new THREE.Group();
-  holder.position.set(0, 0.55, angleDeg === 0 ? 0.5 : 0.36);
+  holder.position.set(0, 0.55, angleDeg === 0 ? 0.32 : 0.36);
   holder.rotation.x = -((90 - angleDeg) * Math.PI / 180);
   w.scene.add(holder);
   const card = w.addCard(new Card(GYM, { pose: 'pressDown', expr, name: 'gymguy', marks: { turn: 0.1 } }));
