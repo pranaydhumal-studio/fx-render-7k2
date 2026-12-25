@@ -6,8 +6,48 @@ on:
         description: "Total frames at 30fps"
         default: "2066"
         required: true
+      video:
+        description: "Video folder under cutout/videos/"
+        default: "why-nasa-floods-every-shuttle"
+        required: true
+      mode:
+        description: "render (20 chunks) or board (stills + framing audit)"
+        default: "render"
+        required: true
 jobs:
+  board:
+    if: inputs.mode == 'board'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install deps and Chrome headless shell
+        working-directory: cutout
+        run: |
+          npm install --no-audit --no-fund
+          npx @puppeteer/browsers install chrome-headless-shell@158.0.8127.107 --path .chrome
+      - name: Board stills + framing audit
+        working-directory: cutout
+        env:
+          VIDEO: ${{ inputs.video }}
+        run: |
+          export CHROME=$(find .chrome -name chrome-headless-shell -type f | head -1)
+          export CHROME=$(readlink -f "$CHROME")
+          node tools/render.mjs "videos/$VIDEO" --board --workers 2
+          cat "videos/$VIDEO/out/board_checks.txt" || true
+          ls -la "videos/$VIDEO/out/"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cutout-board
+          path: |
+            cutout/videos/${{ inputs.video }}/out/board.jpg
+            cutout/videos/${{ inputs.video }}/out/board_checks.txt
+          retention-days: 3
   render:
+    if: inputs.mode == 'render'
     runs-on: ubuntu-latest
     timeout-minutes: 55
     strategy:
@@ -30,6 +70,7 @@ jobs:
         env:
           TOTAL: ${{ inputs.total_frames }}
           CHUNK: ${{ matrix.chunk }}
+          VIDEO: ${{ inputs.video }}
         run: |
           CHROME=$(find .chrome -name chrome-headless-shell -type f | head -1)
           echo "chrome: $CHROME"
@@ -40,7 +81,7 @@ jobs:
           print('chunk',chunk,'frames',a,'-',b,flush=True)
           if a>b: sys.exit(0)
           env=dict(os.environ); env['CHROME']=os.path.abspath(subprocess.check_output(['bash','-c','find .chrome -name chrome-headless-shell -type f | head -1'],text=True).strip())
-          r=subprocess.run(['node','tools/render.mjs','videos/why-nasa-floods-every-shuttle','--video','--blur','off','--workers','2','--frames',f'{a}-{b}','--out',f'chunk-{chunk}.mp4'],env=env)
+          r=subprocess.run(['node','tools/render.mjs',f"videos/{os.environ['VIDEO']}",'--video','--blur','off','--workers','2','--frames',f'{a}-{b}','--out',f'chunk-{chunk}.mp4'],env=env)
           sys.exit(r.returncode)
           PY
           ffprobe -v error -show_entries stream=width,height,nb_frames -of csv=p=0 chunk-${{ matrix.chunk }}.mp4 || true
