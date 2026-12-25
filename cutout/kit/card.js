@@ -38,9 +38,10 @@ function bodyPath(ctx, inflate = 0) {
 const stroke = (ctx, w, col = INK) => { ctx.lineWidth = w; ctx.strokeStyle = col; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.stroke(); };
 
 // rubber-hose limb through S, bowing through E (elbow/knee), to H
-function hose(ctx, S, E, Hd) {
+function hose(ctx, S, E, Hd, col = INK) {
   const C = [2 * E[0] - (S[0] + Hd[0]) / 2, 2 * E[1] - (S[1] + Hd[1]) / 2];
-  ctx.beginPath(); ctx.moveTo(...S); ctx.quadraticCurveTo(...C, ...Hd); stroke(ctx, LIMB);
+  if (col !== INK) { ctx.beginPath(); ctx.moveTo(...S); ctx.quadraticCurveTo(...C, ...Hd); stroke(ctx, LIMB + 9); }
+  ctx.beginPath(); ctx.moveTo(...S); ctx.quadraticCurveTo(...C, ...Hd); stroke(ctx, LIMB, col);
 }
 
 // arm poses for the LEFT side of the card (screen left); the right side mirrors unless the pose overrides it
@@ -67,6 +68,14 @@ Object.assign(ARMS, {
   wave: { L: [[CX - 74, BODY_TOP + 78], [CX - 134, BODY_TOP + 160], [CX - 112, BODY_TOP + 250]], R: [[CX + 70, BODY_TOP + 66], [CX + 214, BODY_TOP + 30], [CX + 232, CY - 30]], open: true },
   lean: { L: [[CX - 74, BODY_TOP + 78], [CX - 176, BODY_TOP + 150], [CX - 100, BODY_TOP + 214]], R: [[CX + 74, BODY_TOP + 80], [CX + 170, BODY_TOP + 150], [CX + 236, BODY_TOP + 196]], legs: 'cross' },
   peek: { L: [[CX - 74, BODY_TOP + 78], [CX - 40, BODY_TOP + 10], [CX - 96, CY + R * 0.5]], R: [[CX + 74, BODY_TOP + 78], [CX + 40, BODY_TOP + 10], [CX + 96, CY + R * 0.5]], legs: 'knees' },
+});
+// Muscle Mistakes gym poses (LightEngine gym guy): press reps, flex, point at own chest
+Object.assign(ARMS, {
+  pressUp:   { L: [[CX - 74, BODY_TOP + 70], [CX - 168, BODY_TOP - 30], [CX - 188, CY - 52]] },
+  pressMid:  { L: [[CX - 74, BODY_TOP + 74], [CX - 196, BODY_TOP + 66], [CX - 178, BODY_TOP - 6]] },
+  pressDown: { L: [[CX - 74, BODY_TOP + 78], [CX - 192, BODY_TOP + 152], [CX - 152, BODY_TOP + 58]] },
+  flex:      { L: [[CX - 74, BODY_TOP + 70], [CX - 198, BODY_TOP + 52], [CX - 186, CY - 26]] },
+  pointChest:{ L: [[CX - 74, BODY_TOP + 78], [CX - 134, BODY_TOP + 160], [CX - 112, BODY_TOP + 250]], R: [[CX + 74, BODY_TOP + 80], [CX + 168, BODY_TOP + 168], [CX + 44, BODY_TOP + 92]], finger: true },
 });
 const mirror = (p) => [CARD_W - p[0], p[1]];
 ARMS.pushL = { L: ARMS.push.R.map(mirror), R: ARMS.push.L.map(mirror) };
@@ -223,6 +232,19 @@ function drawBodyPattern(ctx, cfg) {
     ctx.beginPath(); ctx.moveTo(CX, BODY_TOP + 40); ctx.lineTo(CX, BODY_BOT); stroke(ctx, 4, 'rgba(26,26,31,0.6)');
     for (let i = 0; i < 3; i++) { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(CX + 18, BODY_TOP + 80 + i * 62, 10, 0, Math.PI * 2); ctx.fill(); stroke(ctx, 4); }
   }
+  if (p.includes('gym')) {
+    // target muscle solid red: upper chest (both pecs, top band only)
+    ctx.fillStyle = '#e3262b';
+    for (const sd of [-1, 1]) { ctx.beginPath(); ctx.ellipse(CX + sd * 52, BODY_TOP + 52, 54, 40, sd * 0.25, 0, Math.PI * 2); ctx.fill(); }
+    ctx.beginPath(); ctx.moveTo(CX, BODY_TOP + 18); ctx.lineTo(CX, BODY_TOP + 96); stroke(ctx, 5, 'rgba(26,26,31,0.55)');
+    // abs lines below the red zone
+    ctx.beginPath(); ctx.moveTo(CX, BODY_TOP + 110); ctx.lineTo(CX, BODY_BOT - 118); stroke(ctx, 4, 'rgba(26,26,31,0.4)');
+    for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(CX - 44, BODY_TOP + 138 + i * 42); ctx.lineTo(CX + 44, BODY_TOP + 138 + i * 42); stroke(ctx, 4, 'rgba(26,26,31,0.4)'); }
+    // black gym shorts + yellow waistband
+    ctx.fillStyle = '#14181f'; ctx.fillRect(0, BODY_BOT - 112, CARD_W, 112);
+    ctx.fillStyle = '#ffd23f'; ctx.fillRect(0, BODY_BOT - 112, CARD_W, 14);
+    ctx.beginPath(); ctx.moveTo(CX, BODY_BOT - 98); ctx.lineTo(CX, BODY_BOT); stroke(ctx, 5, 'rgba(255,255,255,0.35)');
+  }
   if (p.includes('belt')) { ctx.fillStyle = INK; ctx.fillRect(0, BODY_BOT - 70, CARD_W, 16); ctx.fillStyle = PALETTE.hatYellow; ctx.fillRect(CX - 14, BODY_BOT - 74, 28, 24); }
   ctx.restore();
 }
@@ -236,7 +258,14 @@ function drawHair(ctx, cfg, singed) {
     ctx.globalAlpha = 0.75; ctx.beginPath(); ctx.arc(CX + R * 0.95, top + 40, 14, Math.PI * 0.2, Math.PI * 1.6); ctx.moveTo(CX + R * 1.12, top + 6); ctx.arc(CX + R * 1.02, top + 8, 10, 0, Math.PI * 1.4); stroke(ctx, 6, '#8a8f9c'); ctx.globalAlpha = 1;
     return;
   }
-  if (cfg.hair === 'tuft') {
+  if (cfg.hair === 'gym') {
+    ctx.save(); headPath(ctx); ctx.clip();
+    ctx.fillStyle = '#17130f'; ctx.fillRect(0, 0, CARD_W, CY - R * 0.55);       // short black hair
+    ctx.fillStyle = '#ffd23f'; ctx.fillRect(0, CY - R * 0.62, CARD_W, R * 0.3); // yellow headband
+    ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.fillRect(0, CY - R * 0.38, CARD_W, 6);
+    ctx.restore();
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, CARD_W, CY - R * 0.3); ctx.clip(); headPath(ctx); stroke(ctx, 6); ctx.restore();
+  } else if (cfg.hair === 'tuft') {
     ctx.beginPath(); ctx.moveTo(CX - 18, top + 6); ctx.quadraticCurveTo(CX - 30, top - 30, CX - 4, top - 34);
     ctx.moveTo(CX + 2, top + 4); ctx.quadraticCurveTo(CX + 4, top - 36, CX + 30, top - 30); stroke(ctx, 8);
   } else if (cfg.hair === 'part') {
@@ -290,9 +319,10 @@ export function drawCard(ctx, cfg, pose = 'stand', expr = 'neutral', marks = {})
   const legs = LEGS[(ARMS[pose] || ARMS.stand).legs || 'stand'];
   for (const s of [-1, 1]) {
     const [hip, knee, foot, d] = legs(s);
-    hose(ctx, hip, knee, foot);
+    hose(ctx, hip, knee, foot, cfg.skin || INK);
     // fix round 4: a filled ink shoe, toe pointing `d` (a thin hook read as "no feet")
-    ctx.fillStyle = INK; ctx.beginPath(); ctx.ellipse(foot[0] + d * 18, foot[1] + 4, 36, 17, d * 0.12, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = cfg.shoe || INK; ctx.beginPath(); ctx.ellipse(foot[0] + d * 18, foot[1] + 4, 36, 17, d * 0.12, 0, Math.PI * 2); ctx.fill();
+    if (cfg.shoe) stroke(ctx, 5);
   }
   // body
   bodyPath(ctx, 8); ctx.fillStyle = INK; ctx.fill();
@@ -300,13 +330,13 @@ export function drawCard(ctx, cfg, pose = 'stand', expr = 'neutral', marks = {})
   drawBodyPattern(ctx, cfg);
   // arms
   const a = ARMS[pose] || ARMS.stand;
-  hose(ctx, ...a.L);
+  hose(ctx, ...a.L, cfg.skin || INK);
   const r = a.R || a.L.map(mirror);
-  hose(ctx, ...r);
+  hose(ctx, ...r, cfg.skin || INK);
   if (a.finger) { const h = r[2]; ctx.beginPath(); ctx.moveTo(...h); ctx.lineTo(h[0] + 18, h[1] - 8); stroke(ctx, LIMB * 0.9); }
   // fix round 4: every arm ends in a round ink hand (bare line ends read as "no hands"); drawn hands below add fingers
-  ctx.fillStyle = INK;
-  for (const h of [a.L[2], r[2]]) { ctx.beginPath(); ctx.arc(h[0], h[1], 21, 0, Math.PI * 2); ctx.fill(); }
+  ctx.fillStyle = cfg.skin || INK;
+  for (const h of [a.L[2], r[2]]) { ctx.beginPath(); ctx.arc(h[0], h[1], 21, 0, Math.PI * 2); ctx.fill(); if (cfg.skin) stroke(ctx, 5); }
   if (a.thumb || a.open) {          // a drawn hand: an ink fist with a thumb up, or an open hand with four fingers
     for (const h of a.open === 'both' ? [a.L[2], r[2]] : [r[2]]) {
       ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(h[0], h[1], 22, 0, Math.PI * 2); ctx.fill();
@@ -319,7 +349,7 @@ export function drawCard(ctx, cfg, pose = 'stand', expr = 'neutral', marks = {})
   // head: ink first (heavier toward lower right, away from the sun), then the white face
   headPath(ctx, (ang) => OUTLINE * (1 + 0.75 * Math.max(0, Math.cos(ang - Math.PI / 4))));
   ctx.fillStyle = INK; ctx.fill();
-  headPath(ctx); ctx.fillStyle = PALETTE.head; ctx.fill();
+  headPath(ctx); ctx.fillStyle = cfg.skin || PALETTE.head; ctx.fill();
   if (cfg.hair === 'part' && !marks.singed) drawHair(ctx, cfg, false);
   // face
   const fx = CX + turn * R * 0.21, ey = CY - R * 0.02;   // eye-line: whole face shifts toward gaze target
