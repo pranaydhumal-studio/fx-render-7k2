@@ -36,7 +36,7 @@ export function sign(lines, w, h, opts) {
 function lights(s, warm = 10) {
   s.add(new THREE.HemisphereLight('#ffffff', '#a87f52', 1.65));
   const key = new THREE.DirectionalLight('#fff0d6', 4.2);
-  key.position.set(-3.5, 6, 4); key.castShadow = true;
+  key.position.set(-2.2, 4.1, 3.2); key.castShadow = true;
   key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0005; key.shadow.normalBias = 0.02;
   key.shadow.camera.left = -7; key.shadow.camera.right = 7; key.shadow.camera.top = 8; key.shadow.camera.bottom = -3;
   s.add(key, key.target); key.target.position.set(0, 1, -1.2);

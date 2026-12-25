@@ -30,15 +30,15 @@ function makeShot(d, i) {
       return card;
     };
     const cam = d.gaze === 'camera';
-    const sp = mk(d.speaker, d.pose, d.expr, -0.58, cam ? 0.15 : 1);
-    const pa = mk(d.partner, d.ppose, d.pexpr, 0.58, cam ? -0.15 : -1);
+    const sp = mk(d.speaker, d.pose, d.expr, -0.44, cam ? 0.15 : 1);
+    const pa = mk(d.partner, d.ppose, d.pexpr, 0.44, cam ? -0.15 : -1);
     if (!cam) { sp.lookAt(pa); pa.lookAt(sp); pa.nodding = true; }
     if (d.hold) sp.hold(HOLD[d.hold](), { hand: d.pose === 'hold' ? 'hold' : d.pose });
     if (d.holdPartner) pa.hold(HOLD[d.holdPartner](), { hand: d.ppose === 'hold' ? 'hold' : d.ppose });
-    const size = d.size === 'full' ? 'medium' : (d.size || (i % 3 === 2 ? 'medium' : 'close'));
+    const size = d.size === 'full' ? 0.2 : d.size === 'close' ? 0.27 : (i % 3 === 2 ? 0.2 : 0.24);
     const yaw = [-0.18, 0.14, -0.08, 0.2][i % 4];
     const A = frameShot([sp, pa], { size, yaw, x: 0.5, angle: 'eye' });
-    const B = frameShot([sp, pa], { size: size === 'close' ? 'medium' : size, yaw: yaw + 0.16, x: 0.52, angle: 'eye' });
+    const B = frameShot([sp, pa], { size: size > 0.22 ? 0.21 : size, yaw: yaw + 0.16, x: 0.52, angle: 'eye' });
     w.cameraFn = keyedCamera([{ t: 0, ...A }, { t: 1.6, ...B }], { drift: [0.025, 0, -0.015], wobble: 0.1, seed: 7 + i });
     return w;
   };
