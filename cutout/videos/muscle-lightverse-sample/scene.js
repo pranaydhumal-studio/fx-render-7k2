@@ -36,11 +36,11 @@ function pressShot(angleDeg, reps, expr) {
   buildGym(w);
   const b = bench(angleDeg); b.position.set(0, 0, -0.15); w.scene.add(b);
   // legs: upright card (legs slice only), feet planted on the floor in front of the seat
-  const legs = cropCard(w.addCard(new Card({ ...GYM, id: 'gymguy-legs', part: 'legs' },
+  const legs = cropCard(w.addCard(new Card({ ...GYM, id: 'gymguy-legs', part: 'legs', seated: true },
     { pose: 'pressDown', expr, name: 'gymlegs', marks: { turn: 0.1 } })), 0, 0.42);
-  legs.at(0, 0, angleDeg === 0 ? 0.58 : 0.4);
+  legs.at(0, -0.06, angleDeg === 0 ? 0.56 : 0.36);
   // seated foreshortening: hip line meets the torso hip at seat height, feet stay planted
-  legs.group.scale.set(1.12, 0.74, 1.12);
+  legs.group.scale.set(1.12, 0.88, 1.12);
   // torso: reclined on the pad, pivoting at the hip line just above the seat
   const torso = cropCard(w.addCard(new Card({ ...GYM, id: 'gymguy-torso', part: 'torso' },
     { pose: 'pressDown', expr, name: 'gymtorso', marks: { turn: 0.1 } })), 0.36, 1);
@@ -75,7 +75,7 @@ const shots = [
   { from: 5, to: 8, build: () => // mistake: flat bench press
       cam(pressShot(0, 0.55, 'angry'), { pos: [1.65, 2.05, 2.75], look: [0, 0.62, -0.05], fov: 58 }, { pos: [1.3, 1.9, 2.4], look: [0, 0.6, -0.05], fov: 54 }) },
   { from: 8, to: 14, build: () => // fix 1: incline press 30 degrees, reps
-      cam(pressShot(30, 0.6, 'shout'), { pos: [-1.55, 1.95, 2.85], look: [0, 0.82, -0.1], fov: 58 }, { pos: [-1.05, 1.8, 2.45], look: [0, 0.84, -0.1], fov: 52 }, 3.2) },
+      cam(pressShot(30, 0.6, 'shout'), { pos: [-1.4, 1.88, 2.65], look: [0, 0.82, -0.1], fov: 58 }, { pos: [-0.95, 1.76, 2.3], look: [0, 0.84, -0.1], fov: 52 }, 3.2) },
   { from: 14, to: 17, build: () => { // squeeze: flex, grin
       const { w, card } = standing('flex', 'happy');
       card.motion.hop = { t0: 0.4, every: 1.1, dur: 0.45, h: 0.07 };

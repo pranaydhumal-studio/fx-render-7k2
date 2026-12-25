@@ -372,7 +372,7 @@ function drawGymCard(ctx, cfg, pose, expr, marks) {
     ctx.beginPath();
     ctx.moveTo(CX - 128, 606); ctx.lineTo(CX + 128, 606); ctx.lineTo(CX + 148, 756); ctx.lineTo(CX + 34, 756);
     ctx.lineTo(CX, 692); ctx.lineTo(CX - 34, 756); ctx.lineTo(CX - 148, 756); ctx.closePath(); ctx.fill(); stroke(ctx, 6);
-    ctx.fillStyle = '#ffd23f'; ctx.fillRect(CX - 128, 606, 256, 9);
+    if (!cfg.seated) { ctx.fillStyle = '#ffd23f'; ctx.fillRect(CX - 128, 606, 256, 9); }
   }
   if (part === 'legs') return;
   // ---- arms behind the torso line, fists last
