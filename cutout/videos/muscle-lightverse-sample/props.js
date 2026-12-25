@@ -58,11 +58,11 @@ export function dumbbell(scale = 1) {
 export function bench(angleDeg = 30) {
   const g = new THREE.Group();
   const a = angleDeg * Math.PI / 180;
-  const pad = rbox(0.36, 1.02, 0.09, 0.03, '#39415a', 0, 0, 0);
+  const pad = rbox(0.58, 1.15, 0.09, 0.03, '#39415a', 0, 0, 0);
   pad.position.set(0, 0.45 + Math.sin(a) * 0.55, -Math.cos(a) * 0.1);
   pad.rotation.x = -(Math.PI / 2 - a);
   g.add(pad);
-  const seat = rbox(0.36, 0.09, 0.42, 0.03, '#39415a', 0, 0.44, 0.32); g.add(seat);
+  const seat = rbox(0.58, 0.09, 0.42, 0.03, '#39415a', 0, 0.44, 0.32); g.add(seat);
   for (const sx of [-1, 1]) {
     g.add(box(0.06, 0.44, 0.06, '#2b303c', sx * 0.14, 0.22, 0.48));
     g.add(box(0.06, 0.44, 0.06, '#2b303c', sx * 0.14, 0.22, 0.14));

@@ -1,36 +1,65 @@
-// Muscle Mistakes LightVerse/LightEngine sample — gym guy (yellow headband) in detailed 3D gym,
-// upper chest topic, red target muscle, incline press reps genuinely moving (pose swaps + dumbbells).
+// Muscle Mistakes LightVerse/LightEngine sample v2 — RIPPED gym guy (yellow headband) in detailed 3D gym,
+// upper chest topic, red target muscle. Pranay 26 Dec fix: dumbbells gripped in the fists every frame
+// (17 quantised press steps, dumbbell centre = GRIPS[pose] of the same step), torso reclined on the bench
+// pad with legs upright and feet planted (split torso/legs cards bending at the hip).
 import * as THREE from 'three';
-import { Card, film, keyedCamera, World } from 'cutout';
+import { Card, CARD_M, film, GRIPS, keyedCamera, World } from 'cutout';
 import { bench, buildGym, dumbbell } from './props.js';
 
 const GYM = { id: 'gymguy', body: '#dda06b', skin: '#dda06b', pattern: ['gym'], hair: 'gym', shoe: '#ffffff', turn: 0.15 };
+const HIP_Y = CARD_M * (1 - 650 / 1024); // hip line of the ripped card, metres from its foot
 
 function standing(pose, expr, x = 0, z = -0.4) {
   const w = new World({ grade: 'interior' });
   buildGym(w);
   const card = w.addCard(new Card(GYM, { pose, expr, name: 'gymguy', marks: { turn: 0.15 } })).at(x, 0, z);
-  card.group.scale.set(1.38, 1.08, 1.12);
+  card.group.scale.setScalar(1.12); // uniform: v1 stretched x1.38 and made the head a wide oval
   return { w, card };
 }
+
+// Crop a card's plane to a vertical slice of its texture (v0..v1, 0 = foot, 1 = head), keeping scale.
+function cropCard(card, v0, v1) {
+  const h = CARD_M * (v1 - v0);
+  const geo = new THREE.PlaneGeometry(CARD_M / 2, h).translate(0, CARD_M * v0 + h / 2, 0);
+  const uv = geo.attributes.uv;
+  for (let i = 0; i < uv.count; i++) uv.setY(i, v0 + uv.getY(i) * (v1 - v0));
+  card.mesh.geometry = geo;
+  if (card.proxy) card.proxy.geometry = geo;
+  if (card.contact) card.contact.visible = false;
+  card.motion.rock = 0; card.motion.bob = 0; // a lifter on a bench does not sway or bob
+  card.face = () => {};                      // never billboard: the body stays aligned with the bench
+  return card;
+}
+
 function pressShot(angleDeg, reps, expr) {
   const w = new World({ grade: 'interior' });
   buildGym(w);
   const b = bench(angleDeg); b.position.set(0, 0, -0.15); w.scene.add(b);
+  // legs: upright card (legs slice only), feet planted on the floor in front of the seat
+  const legs = cropCard(w.addCard(new Card({ ...GYM, id: 'gymguy-legs', part: 'legs' },
+    { pose: 'pressDown', expr, name: 'gymlegs', marks: { turn: 0.1 } })), 0, 0.42);
+  legs.at(0, 0, angleDeg === 0 ? 0.62 : 0.5);
+  legs.group.scale.setScalar(1.12);
+  // torso: reclined on the pad, pivoting at the hip line just above the seat
+  const torso = cropCard(w.addCard(new Card({ ...GYM, id: 'gymguy-torso', part: 'torso' },
+    { pose: 'pressDown', expr, name: 'gymtorso', marks: { turn: 0.1 } })), 0.36, 1);
+  w.scene.remove(torso.group);
   const holder = new THREE.Group();
-  holder.position.set(0, 0.55, angleDeg === 0 ? 0.32 : 0.36);
-  holder.rotation.x = -((90 - angleDeg) * Math.PI / 180);
+  holder.position.set(0, 0.52, angleDeg === 0 ? 0.55 : 0.34);
+  holder.scale.setScalar(1.12);
+  holder.rotation.x = -((90 - angleDeg) * Math.PI / 180); // back flat on the pad
+  torso.group.position.set(0, -HIP_Y, 0.05);               // hip at the holder origin, body just off the pad
+  holder.add(torso.group);
   w.scene.add(holder);
-  const card = w.addCard(new Card(GYM, { pose: 'pressDown', expr, name: 'gymguy', marks: { turn: 0.1 } }));
-  card.at(0, 0, 0.02);
-  holder.remove(card.group); // addCard put it in scene; move under holder
-  w.scene.remove(card.group); holder.add(card.group);
-  const dbs = [-1, 1].map((sd) => { const d = dumbbell(0.95); d.position.set(sd * 0.37, 1.0, 0.3); holder.add(d); return d; });
+  // dumbbells parented to the torso card: centre exactly on the fist of the current press step
+  const dbs = [-1, 1].map(() => { const d = dumbbell(0.9); torso.pivot.add(d); return d; });
   w.onUpdate((t) => {
     const u = 0.5 - 0.5 * Math.cos(t * reps * Math.PI * 2); // 0 down .. 1 up
-    const y = 1.02 + u * 0.42, x = 0.37 + u * 0.04;
-    dbs[0].position.set(-x, y, 0.3); dbs[1].position.set(x, y, 0.3);
-    card.set(u > 0.72 ? 'pressUp' : u > 0.34 ? 'pressMid' : 'pressDown', expr, { turn: 0.1 });
+    const step = Math.round(u * 16), pose = `press${step}`;
+    torso.set(pose, expr, { turn: 0.1 });
+    const g = GRIPS[pose];
+    dbs[0].position.set(g.L[0], g.L[1], 0.045);
+    dbs[1].position.set(g.R[0], g.R[1], 0.045);
   });
   return w;
 }
