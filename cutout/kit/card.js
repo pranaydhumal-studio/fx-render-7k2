@@ -340,8 +340,8 @@ function gymArm(ctx, pts, skin, shade) {
   ctx.save(); ctx.translate((S[0] + E[0]) / 2, (S[1] + E[1]) / 2); ctx.rotate(ang);
   ctx.fillStyle = shade; ctx.beginPath(); ctx.ellipse(6, 16, 62, 30, 0, 0, Math.PI * 2); ctx.fill();  // bicep shadow
   ctx.restore();
-  ctx.fillStyle = skin; ctx.beginPath(); ctx.arc(S[0], S[1], 56, 0, Math.PI * 2); ctx.fill(); stroke(ctx, 6); // deltoid cap
-  ctx.fillStyle = shade; ctx.beginPath(); ctx.ellipse(S[0] + 14, S[1] + 26, 40, 24, 0.5, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = skin; ctx.beginPath(); ctx.arc(S[0], S[1], 41, 0, Math.PI * 2); ctx.fill(); stroke(ctx, 6); // deltoid cap
+  ctx.fillStyle = shade; ctx.beginPath(); ctx.ellipse(S[0] + 10, S[1] + 20, 30, 18, 0.5, 0, Math.PI * 2); ctx.fill();
 }
 function gymFist(ctx, H, skin, shade) {
   ctx.fillStyle = skin; ctx.beginPath(); ctx.arc(H[0], H[1], 35, 0, Math.PI * 2); ctx.fill(); stroke(ctx, 6);
@@ -372,7 +372,7 @@ function drawGymCard(ctx, cfg, pose, expr, marks) {
     ctx.beginPath();
     ctx.moveTo(CX - 128, 606); ctx.lineTo(CX + 128, 606); ctx.lineTo(CX + 148, 756); ctx.lineTo(CX + 34, 756);
     ctx.lineTo(CX, 692); ctx.lineTo(CX - 34, 756); ctx.lineTo(CX - 148, 756); ctx.closePath(); ctx.fill(); stroke(ctx, 6);
-    ctx.fillStyle = '#ffd23f'; ctx.fillRect(CX - 128, 606, 256, 16);
+    ctx.fillStyle = '#ffd23f'; ctx.fillRect(CX - 128, 606, 256, 9);
   }
   if (part === 'legs') return;
   // ---- arms behind the torso line, fists last
@@ -396,18 +396,18 @@ function drawGymCard(ctx, cfg, pose, expr, marks) {
   for (const s of [-1, 1]) { ctx.beginPath(); ctx.ellipse(CX + s * 150, 440, 34, 150, s * 0.22, 0, Math.PI * 2); ctx.fill(); }
   // TARGET MUSCLE solid red: upper chest, both pecs
   ctx.fillStyle = '#e3262b';
-  for (const s of [-1, 1]) { ctx.beginPath(); ctx.ellipse(CX + s * 80, 352, 88, 66, s * 0.18, 0, Math.PI * 2); ctx.fill(); }
+  for (const s of [-1, 1]) { ctx.beginPath(); ctx.ellipse(CX + s * 82, 360, 92, 52, s * 0.14, 0, Math.PI * 2); ctx.fill(); }
   ctx.beginPath(); ctx.moveTo(CX, 292); ctx.lineTo(CX, 412); stroke(ctx, 6, 'rgba(26,26,31,0.6)');       // sternum
-  for (const s of [-1, 1]) { ctx.beginPath(); ctx.arc(CX + s * 80, 368, 62, Math.PI * 0.15, Math.PI * 0.85); stroke(ctx, 6, 'rgba(26,26,31,0.55)'); } // pec under-line
+  for (const s of [-1, 1]) { ctx.beginPath(); ctx.arc(CX + s * 82, 374, 66, Math.PI * 0.15, Math.PI * 0.85); stroke(ctx, 6, 'rgba(26,26,31,0.55)'); } // pec under-line
   // abs: six-pack
   ctx.beginPath(); ctx.moveTo(CX, 428); ctx.lineTo(CX, 600); stroke(ctx, 5, shade);
   for (let i = 0; i < 3; i++) for (const s of [-1, 1]) {
-    ctx.fillStyle = hi; ctx.beginPath(); ctx.roundRect(CX + s * 58 - 46, 438 + i * 54, 92, 44, 16); ctx.fill();
-    ctx.beginPath(); ctx.roundRect(CX + s * 58 - 46, 438 + i * 54, 92, 44, 16); stroke(ctx, 4, shade);
+    ctx.fillStyle = 'rgba(242,193,132,0.55)'; ctx.beginPath(); ctx.roundRect(CX + s * 54 - 42, 440 + i * 54, 84, 42, 16); ctx.fill();
+    ctx.beginPath(); ctx.roundRect(CX + s * 54 - 42, 440 + i * 54, 84, 42, 16); stroke(ctx, 4, shade);
   }
   ctx.restore();
   // deltoid caps over the torso edge + fists
-  for (const pts of [a.L, rArm]) { ctx.fillStyle = skin; ctx.beginPath(); ctx.arc(pts[0][0], pts[0][1], 56, 0, Math.PI * 2); ctx.fill(); stroke(ctx, 6); }
+  for (const pts of [a.L, rArm]) { ctx.fillStyle = skin; ctx.beginPath(); ctx.arc(pts[0][0], pts[0][1], 41, 0, Math.PI * 2); ctx.fill(); stroke(ctx, 6); }
   gymFist(ctx, a.L[2], skin, shade); gymFist(ctx, rArm[2], skin, shade);
   if (a.thumb) { ctx.beginPath(); ctx.moveTo(rArm[2][0] - 6, rArm[2][1] - 24); ctx.lineTo(rArm[2][0] - 12, rArm[2][1] - 74); stroke(ctx, 30, skin); }
   if (a.finger) { const h = rArm[2]; ctx.beginPath(); ctx.moveTo(h[0], h[1]); ctx.lineTo(h[0] - 52, h[1] + 6); stroke(ctx, 26, skin); }
