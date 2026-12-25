@@ -149,7 +149,7 @@ export function buildDukaan(w, { board = null } = {}) {
   s.add(box(0.3, 4.6, 9, '#ffd9a0', -3.8, 2.3, 0.4));
   s.add(box(0.3, 4.6, 9, '#ffd9a0', 3.8, 2.3, 0.4));
   s.add(box(11, 0.25, 9, '#fff3da', 0, 4.65, 0.4));             // ceiling
-  const boardSign = sign(['PAPA KIRANA DUKAAN'], 3.1, 0.55, { w: 1024, h: 180, bg: '#0f766e', fg: '#ffffff', accent: '#ffd23f' });
+  const boardSign = sign(['PAPA KIRANA DUKAAN'], 2.6, 0.48, { w: 1024, h: 180, bg: '#0f766e', fg: '#ffffff', accent: '#ffd23f' });
   boardSign.position.set(0, 3.85, -2.8); s.add(boardSign);
   s.add(shelfUnit(-2.15, -2.55)); s.add(shelfUnit(0, -2.6)); s.add(shelfUnit(2.15, -2.55));
   s.add(shelfUnit(-3.45, -0.6, Math.PI / 2, 2.2));
@@ -188,7 +188,7 @@ export function buildDukaan(w, { board = null } = {}) {
   s.add(box(0.02, 0.9, 0.02, '#555', -1.8, 4.0, 0.4));
   if (board) {
     const b = sign(board, 1.5, 0.95, { w: 640, h: 400, bg: '#ffd23f', fg: '#20242e', accent: '#e3262b' });
-    b.position.set(1.95, 1.5, -1.05); b.rotation.y = -0.18; s.add(b);
+    b.position.set(-1.95, 1.5, -1.05); b.rotation.y = 0.18; s.add(b);
     s.add(box(0.06, 1.1, 0.06, '#6e4525', 1.85, 0.55, -1.05));
     s.add(box(0.06, 1.1, 0.06, '#6e4525', 2.85, 0.55, -1.25));
   }
@@ -278,7 +278,7 @@ export function buildStreet(w, { board = null } = {}) {
   // dukaan facade centre
   s.add(box(5.6, 3.9, 0.4, '#ffe3b3', 0, 1.95, -2.75));
   s.add(box(5.9, 0.35, 0.7, '#0f766e', 0, 4.05, -2.7)); // parapet
-  const fascia = sign(['PAPA KIRANA DUKAAN'], 4.4, 0.72, { w: 1280, h: 210, bg: '#0f766e', fg: '#ffffff', accent: '#ffd23f' });
+  const fascia = sign(['PAPA KIRANA DUKAAN'], 3.3, 0.58, { w: 1280, h: 210, bg: '#0f766e', fg: '#ffffff', accent: '#ffd23f' });
   fascia.position.set(0, 3.45, -2.5); s.add(fascia);
   // open front: dark interior + shelves visible + counter
   s.add(box(4.2, 2.5, 0.15, '#5c4326', -0.35, 1.45, -2.6));
@@ -325,7 +325,7 @@ export function buildStreet(w, { board = null } = {}) {
   sack.scale.y = 0.85; sack.castShadow = true; s.add(sack);
   if (board) {
     const b = sign(board, 1.6, 1.0, { w: 640, h: 400, bg: '#ffd23f', fg: '#20242e', accent: '#e3262b' });
-    b.position.set(1.95, 1.45, -0.8); b.rotation.y = -0.22; s.add(b);
+    b.position.set(-1.95, 1.45, -0.8); b.rotation.y = 0.22; s.add(b);
     s.add(box(0.06, 1.05, 0.06, '#6e4525', 1.62, 0.6, -0.72));
     s.add(box(0.06, 1.05, 0.06, '#6e4525', 2.68, 0.6, -0.98));
   }
