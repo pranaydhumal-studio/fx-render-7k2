@@ -76,12 +76,12 @@ function mats() {
     redPaint: std({color: '#b3352a', metalness: 0.25, roughness: 0.42, envMapIntensity: 0.8}),
     bluePaint: std({color: '#24507e', metalness: 0.25, roughness: 0.45, envMapIntensity: 0.8}),
     yellowPaint: std({color: '#e8b93c', metalness: 0.2, roughness: 0.5}),
-    dough: std({color: '#e6c98f', roughness: 0.92}),
+    dough: std({color: '#d9b878', roughness: 0.92}),
     sheet: std({color: '#eed49e', roughness: 0.85, side: THREE.DoubleSide}),
     strand: std({color: '#e8ae3e', roughness: 0.7}),
     flour: std({color: '#fbf6ea', roughness: 1}),
     oil: std({color: '#d97e16', roughness: 0.12, metalness: 0.05, emissive: '#5a2c00', emissiveIntensity: 0.55, envMapIntensity: 1.4}),
-    bubble: std({color: '#ffcf7a', roughness: 0.15, transparent: true, opacity: 0.85, emissive: '#7a4400', emissiveIntensity: 0.5}),
+    bubble: std({color: '#f5a83c', roughness: 0.15, transparent: true, opacity: 0.75, emissive: '#8a4d00', emissiveIntensity: 0.7}),
     cake: std({map: cakeTex(), roughness: 0.8}),
     packet: std({map: packetTex(), roughness: 0.55, envMapIntensity: 0.7}),
     packetSide: std({color: '#e0a800', roughness: 0.6}),
@@ -185,8 +185,8 @@ const Factory: React.FC<{t: number}> = ({t}) => {
 const HookStation: React.FC<{t: number}> = ({t}) => {
   const M = mats();
   return <group>
-    <Cake p={[-0.55, 1.52, 0.15]} s={1.08} r={[0.1, -0.35 + t * 0.1, 0.03 * Math.sin(t * 2)]} />
-    <Packet p={[1.65, 1.85, -0.55]} s={1.15} r={[0, -0.3, -0.04]} />
+    <Cake p={[-0.8, 1.52, 0.15]} s={1.08} r={[0.1, -0.35 + t * 0.1, 0.03 * Math.sin(t * 2)]} />
+    <Packet p={[1.4, 1.85, -0.55]} s={1.15} r={[0, -0.3, -0.04]} />
     <Cake p={[-2.6 + (t * 0.55 % 1.6), 1.34, -0.25]} s={0.9} r={[0, 0.2, 0]} />
     <Steam t={t} p={[-0.35, 2.15, 0.15]} big={0.9} />
     {[-1.9, 2.9].map((x) => <group key={x} position={[x, 0, -1.7]}>
@@ -269,7 +269,7 @@ const Rollers: React.FC<{t: number}> = ({t}) => {
     {/* wavy strands on belt below */}
     {Array.from({length: 15}, (_, i) =>
       <mesh key={i} geometry={strandGeo} material={M.strand} castShadow
-        position={[0.9 + ((t * 0.55 + i * 0.13) % 0.5), 1.2 + (i % 3) * 0.055, -0.72 + i * 0.105]} />)}
+        position={[2.35 + ((t * 0.55 + i * 0.13) % 0.5), 1.22 + (i % 3) * 0.055, -0.55 + i * 0.1]} />)}
     <B m={M.redPaint} p={[0, 4.35, 0.1]} s={[2.2, 0.5, 1.3]} />
     <C m={M.steelDark} p={[0, 4.35, 0.82]} s={[0.3, 0.2, 0.3]} r={[Math.PI / 2, 0, 0]} />
   </group>;
@@ -278,8 +278,9 @@ const Fryer: React.FC<{t: number}> = ({t}) => {
   const M = mats();
   return <group position={[30, 0, 0]}>
     <B m={M.steelDark} p={[0, 0.85, 0]} s={[5.4, 1.7, 3.1]} />
-    <B m={M.steel} p={[0, 1.74, 0]} s={[5.55, 0.14, 3.25]} />
-    <mesh geometry={planeG} material={M.oil} position={[0, 1.78, 0]} rotation={[-Math.PI / 2, 0, 0]} scale={[5.0, 2.75, 1]} receiveShadow />
+    <B m={M.steel} p={[0, 1.74, 1.58]} s={[5.55, 0.14, 0.18]} /><B m={M.steel} p={[0, 1.74, -1.58]} s={[5.55, 0.14, 0.18]} />
+    <B m={M.steel} p={[-2.68, 1.74, 0]} s={[0.18, 0.14, 3.25]} /><B m={M.steel} p={[2.68, 1.74, 0]} s={[0.18, 0.14, 3.25]} />
+    <mesh geometry={planeG} material={M.oil} position={[0, 1.8, 0]} rotation={[-Math.PI / 2, 0, 0]} scale={[5.0, 2.75, 1]} receiveShadow />
     {/* basket grid */}
     {Array.from({length: 9}, (_, i) => -2.2 + i * 0.55).map((x) =>
       <B key={x} m={M.steelDark} p={[x, 1.86, 0]} s={[0.045, 0.045, 2.7]} />)}
@@ -290,7 +291,7 @@ const Fryer: React.FC<{t: number}> = ({t}) => {
     {Array.from({length: 64}, (_, i) => {
       const x = -2.35 + (i * 73 % 470) / 100, z = -1.25 + (i * 41 % 250) / 100;
       const k = (t * (0.5 + (i % 5) * 0.13) + i / 64) % 1;
-      return <S key={i} m={M.bubble} p={[x, 1.8 + k * 0.16, z]} s={0.035 + k * 0.075} />;
+      return <S key={i} m={M.bubble} p={[x, 1.8 + k * 0.16, z]} s={0.025 + k * 0.05} />;
     })}
     <Steam t={t} p={[0, 2.35, 0]} n={9} big={1.5} />
     {/* hood + chimney */}
@@ -314,7 +315,7 @@ const KEYS: Key[] = [
   [0, 2.65, [3.6, 2.9, 8.6], [2.6, 2.5, 6.9], [0.1, 1.75, 0], [0.0, 1.7, 0]],
   [2.65, 5.888, [-4.2, 3.1, 8.4], [-3.2, 2.7, 6.8], [0.4, 1.85, -0.2], [0.3, 1.8, -0.2]],
   [5.888, 8.506, [15.4, 4.9, 10.2], [14.4, 4.5, 8.6], [10, 2.6, 0], [10, 2.55, 0]],
-  [8.506, 11.516, [25.6, 4.1, 10.4], [24.6, 3.7, 8.8], [20, 2.3, 0.1], [20, 2.25, 0.1]],
+  [8.506, 11.516, [26.0, 4.1, 10.6], [25.0, 3.7, 9.0], [20.5, 2.3, 0.1], [20.5, 2.25, 0.1]],
   [11.516, 15.1, [35.6, 5.0, 10.2], [34.6, 4.6, 8.6], [30, 1.95, 0], [30, 1.9, 0]],
 ];
 const smooth = (k: number) => k * k * (3 - 2 * k);
