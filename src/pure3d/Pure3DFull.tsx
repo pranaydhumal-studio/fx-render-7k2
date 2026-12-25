@@ -1,0 +1,787 @@
+// PURE-3D SAMPLE v2 (25 Dec 2026, Pranay: "Aur thoda accha banao video").
+// Reference-style factory explainer, NO character. Same Maggi opening voice/captions as v1;
+// v2 = textured materials, glossy bubbling-oil hero shot, warm grade, denser machine detail.
+// Sample only, not locked style, not posted.
+import '@fontsource/archivo-black/400.css';
+import React, {useMemo} from 'react';
+import {AbsoluteFill, useCurrentFrame} from 'remotion';
+import {ThreeCanvas} from '@remotion/three';
+import {useThree} from '@react-three/fiber';
+import * as THREE from 'three';
+import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
+import {WORDS} from '../videos/51_kaise_maggi/timeline';
+
+
+// ---------- procedural textures (seeded: identical on every cloud machine) ----------
+function rng(seed: number) { let a = seed; return () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function canvasTex(w: number, h: number, draw: (g: CanvasRenderingContext2D, r: () => number) => void, rx = 1, ry = 1, seed = 7) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d')!, rng(seed));
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry);
+  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  return t;
+}
+const floorTex = () => canvasTex(512, 512, (g, r) => {
+  g.fillStyle = '#2f363d'; g.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 2600; i++) { const v = 90 + r() * 110; g.fillStyle = `rgba(${v},${v + 8},${v + 16},0.13)`; g.fillRect(r() * 512, r() * 512, 2.5, 2.5); }
+  for (let i = 0; i < 26; i++) { g.fillStyle = 'rgba(255,214,150,0.025)'; g.beginPath(); g.ellipse(r() * 512, r() * 512, 30 + r() * 70, 8 + r() * 16, r() * 3, 0, 7); g.fill(); }
+  g.strokeStyle = '#171d22'; g.lineWidth = 7;
+  for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(i * 128, 0); g.lineTo(i * 128, 512); g.stroke(); g.beginPath(); g.moveTo(0, i * 128); g.lineTo(512, i * 128); g.stroke(); }
+  g.strokeStyle = 'rgba(255,255,255,0.14)'; g.lineWidth = 2;
+  for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(i * 128 + 4, 0); g.lineTo(i * 128 + 4, 512); g.stroke(); }
+}, 24, 8, 11);
+const wallTex = () => canvasTex(1024, 512, (g, r) => {
+  const grad = g.createLinearGradient(0, 0, 0, 512); grad.addColorStop(0, '#54687a'); grad.addColorStop(0.6, '#3a4954'); grad.addColorStop(1, '#26313a');
+  g.fillStyle = grad; g.fillRect(0, 0, 1024, 512);
+  for (let i = 0; i < 1600; i++) { g.fillStyle = `rgba(255,255,255,${r() * 0.05})`; g.fillRect(r() * 1024, r() * 512, 3, 3); }
+  g.strokeStyle = 'rgba(16,24,30,0.6)'; g.lineWidth = 4;
+  for (let i = 0; i <= 8; i++) { g.beginPath(); g.moveTo(i * 128, 0); g.lineTo(i * 128, 512); g.stroke(); }
+  g.beginPath(); g.moveTo(0, 340); g.lineTo(1024, 340); g.stroke();
+  for (let i = 0; i < 4; i++) { const x = 60 + i * 256;
+    const wg = g.createLinearGradient(0, 50, 0, 230); wg.addColorStop(0, '#fff3d6'); wg.addColorStop(0.55, '#cfe8f2'); wg.addColorStop(1, '#8fb8cc');
+    g.fillStyle = wg; g.fillRect(x, 50, 190, 180);
+    g.fillStyle = 'rgba(255,255,255,0.35)'; g.beginPath(); g.moveTo(x + 20, 230); g.lineTo(x + 110, 50); g.lineTo(x + 150, 50); g.lineTo(x + 60, 230); g.fill();
+    g.strokeStyle = '#1f2a32'; g.lineWidth = 9; g.strokeRect(x, 50, 190, 180);
+    g.lineWidth = 4; g.beginPath(); g.moveTo(x + 95, 50); g.lineTo(x + 95, 230); g.moveTo(x, 140); g.lineTo(x + 190, 140); g.stroke(); }
+  g.fillStyle = '#f0b41e'; g.fillRect(0, 452, 1024, 16);
+  g.fillStyle = '#20262c'; for (let x = 0; x < 1024; x += 64) { g.beginPath(); g.moveTo(x, 468); g.lineTo(x + 32, 452); g.lineTo(x + 64, 452); g.lineTo(x + 32, 468); g.fill(); }
+}, 3, 1, 12);
+const beltTex = () => canvasTex(256, 128, (g, r) => {
+  g.fillStyle = '#191d21'; g.fillRect(0, 0, 256, 128);
+  g.fillStyle = '#262d34'; for (let x = -32; x < 256; x += 32) { g.beginPath(); g.moveTo(x, 128); g.lineTo(x + 16, 64); g.lineTo(x, 0); g.lineTo(x + 15, 0); g.lineTo(x + 31, 64); g.lineTo(x + 15, 128); g.fill(); }
+  for (let i = 0; i < 500; i++) { g.fillStyle = `rgba(255,220,160,${r() * 0.16})`; g.fillRect(r() * 256, r() * 128, 2, 2); }
+  g.fillStyle = 'rgba(255,255,255,0.10)'; g.fillRect(0, 6, 256, 4); g.fillRect(0, 116, 256, 4);
+}, 30, 1, 13);
+const steelTex = () => canvasTex(512, 512, (g, r) => {
+  const grad = g.createLinearGradient(0, 0, 512, 0); grad.addColorStop(0, '#a3abb4'); grad.addColorStop(0.35, '#bcc4cc'); grad.addColorStop(0.6, '#aab2ba'); grad.addColorStop(1, '#b6bec6');
+  g.fillStyle = grad; g.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 900; i++) { const x = r() * 512; g.strokeStyle = `rgba(${r() > 0.5 ? '255,255,255' : '70,80,90'},${0.03 + r() * 0.07})`; g.lineWidth = 1; g.beginPath(); g.moveTo(x, 0); g.lineTo(x + (r() - 0.5) * 8, 512); g.stroke(); }
+  g.strokeStyle = 'rgba(50,58,66,0.65)'; g.lineWidth = 5; g.strokeRect(4, 4, 504, 504);
+  g.fillStyle = '#5d666f';
+  [[26, 26], [486, 26], [26, 486], [486, 486], [256, 26], [256, 486]].forEach(([x, y]) => {
+    g.beginPath(); g.arc(x, y, 11, 0, 7); g.fill();
+    g.fillStyle = '#d7dee5'; g.beginPath(); g.arc(x - 3, y - 3, 4, 0, 7); g.fill(); g.fillStyle = '#5d666f'; });
+}, 2, 1, 14);
+const doughTex = () => canvasTex(512, 512, (g, r) => {
+  g.fillStyle = '#d8b26e'; g.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 130; i++) { const x = r() * 512, y = r() * 512, rad = 18 + r() * 62;
+    const rg = g.createRadialGradient(x, y, 2, x, y, rad);
+    const floury = r() > 0.55;
+    rg.addColorStop(0, floury ? 'rgba(252,244,222,0.75)' : 'rgba(176,128,58,0.55)'); rg.addColorStop(1, 'rgba(216,178,110,0)');
+    g.fillStyle = rg; g.beginPath(); g.arc(x, y, rad, 0, 7); g.fill(); }
+  for (let i = 0; i < 2400; i++) { g.fillStyle = `rgba(${r() > 0.5 ? '255,248,228' : '150,104,44'},${0.12 + r() * 0.25})`; g.fillRect(r() * 512, r() * 512, 2.4, 2.4); }
+}, 2, 2, 15);
+const cakeTex = () => canvasTex(512, 384, (g, r) => {
+  g.fillStyle = '#c07f1d'; g.fillRect(0, 0, 512, 384);
+  for (let row = 0; row < 11; row++) {
+    for (const [col, w, dy] of [['#8a5510', 17, 4], ['#e8a83a', 14, 0], ['#ffd977', 5, -4]] as [string, number, number][]) {
+      g.strokeStyle = col; g.lineWidth = w; g.beginPath();
+      for (let x = 0; x <= 512; x += 6) { const y = 20 + row * 35 + dy + Math.sin(x / 30 + row * 1.7) * 12; x === 0 ? g.moveTo(x, y) : g.lineTo(x, y); } g.stroke(); } }
+  for (let i = 0; i < 700; i++) { g.fillStyle = `rgba(255,236,180,${r() * 0.35})`; g.fillRect(r() * 512, r() * 384, 2.2, 2.2); }
+}, 1, 1, 16);
+const packetTex = () => canvasTex(512, 384, (g) => {
+  const grad = g.createLinearGradient(0, 0, 512, 384); grad.addColorStop(0, '#ffd23e'); grad.addColorStop(0.55, '#f7b500'); grad.addColorStop(1, '#e89400');
+  g.fillStyle = grad; g.fillRect(0, 0, 512, 384);
+  g.fillStyle = 'rgba(255,255,255,0.28)'; g.beginPath(); g.moveTo(60, 384); g.lineTo(210, 0); g.lineTo(280, 0); g.lineTo(130, 384); g.fill();
+  g.fillStyle = '#b81f14'; g.fillRect(0, 0, 512, 100);
+  g.fillStyle = '#8f130b'; g.fillRect(0, 100, 512, 8);
+  g.fillStyle = '#fff'; g.font = '900 58px Arial'; g.textAlign = 'center'; g.fillText('2-MIN', 256, 70);
+  g.fillStyle = '#fff8e6'; g.beginPath(); g.ellipse(240, 245, 180, 102, 0, 0, 7); g.fill();
+  g.strokeStyle = '#c97e14'; g.lineWidth = 7; g.beginPath(); g.ellipse(240, 245, 180, 102, 0, 0, 7); g.stroke();
+  for (let row = 0; row < 5; row++) {
+    g.strokeStyle = row % 2 ? '#d99a2b' : '#b8740f'; g.lineWidth = 11; g.beginPath();
+    for (let x = 100; x <= 380; x += 7) { const y = 195 + row * 27 + Math.sin(x / 24 + row) * 9; x === 100 ? g.moveTo(x, y) : g.lineTo(x, y); } g.stroke(); }
+  // burst badge
+  g.save(); g.translate(432, 196); g.rotate(0.22); g.fillStyle = '#b81f14'; g.beginPath();
+  for (let i = 0; i < 24; i++) { const a = i * Math.PI / 12, rad = i % 2 ? 40 : 52; const x = Math.cos(a) * rad, y = Math.sin(a) * rad; i === 0 ? g.moveTo(x, y) : g.lineTo(x, y); }
+  g.closePath(); g.fill(); g.fillStyle = '#fff'; g.font = '900 21px Arial';
+  g.fillText('MASALA', 0, -4); g.fillText('INSIDE', 0, 20); g.restore();
+  g.fillStyle = '#6e3c08'; g.font = '900 42px Arial'; g.fillText('NOODLES', 256, 362);
+});
+const oilTex = () => canvasTex(512, 384, (g, r) => {
+  const grad = g.createRadialGradient(256, 192, 30, 256, 192, 340);
+  grad.addColorStop(0, '#e88a10'); grad.addColorStop(0.55, '#c96a08'); grad.addColorStop(1, '#8a4203');
+  g.fillStyle = grad; g.fillRect(0, 0, 512, 384);
+  for (let i = 0; i < 90; i++) { const x = r() * 512, y = r() * 384, rad = 14 + r() * 60;
+    g.strokeStyle = `rgba(255,${170 + r() * 60},60,${0.14 + r() * 0.3})`; g.lineWidth = 2 + r() * 4;
+    g.beginPath(); g.arc(x, y, rad, r() * 6, r() * 6 + 2.2); g.stroke(); }
+  for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(255,${205 + r() * 45},110,${0.25 + r() * 0.6})`; g.beginPath(); g.arc(r() * 512, r() * 384, 1 + r() * 3.4, 0, 7); g.fill(); }
+  for (let i = 0; i < 60; i++) { g.fillStyle = `rgba(255,246,220,${0.35 + r() * 0.5})`; g.beginPath(); g.arc(r() * 512, r() * 384, 2 + r() * 5, 0, 7); g.fill(); }
+}, 2, 1.4, 17);
+const hazardTex = () => canvasTex(256, 64, (g) => {
+  g.fillStyle = '#f0b41e'; g.fillRect(0, 0, 256, 64); g.fillStyle = '#1c2126';
+  for (let x = -64; x < 256; x += 64) { g.beginPath(); g.moveTo(x, 64); g.lineTo(x + 32, 0); g.lineTo(x + 64, 0); g.lineTo(x + 32, 64); g.fill(); }
+}, 6, 1, 18);
+const gaugeTex = () => canvasTex(256, 256, (g) => {
+  g.fillStyle = '#f4ecd8'; g.beginPath(); g.arc(128, 128, 122, 0, 7); g.fill();
+  g.strokeStyle = '#333'; g.lineWidth = 8; g.beginPath(); g.arc(128, 128, 116, 0, 7); g.stroke();
+  for (let i = 0; i <= 10; i++) { const a = Math.PI * 0.75 + i * Math.PI * 1.5 / 10;
+    g.strokeStyle = i > 7 ? '#c1271b' : '#333'; g.lineWidth = 6; g.beginPath();
+    g.moveTo(128 + Math.cos(a) * 88, 128 + Math.sin(a) * 88); g.lineTo(128 + Math.cos(a) * 106, 128 + Math.sin(a) * 106); g.stroke(); }
+  const na = Math.PI * 0.75 + 7.6 * Math.PI * 1.5 / 10;
+  g.strokeStyle = '#c1271b'; g.lineWidth = 10; g.beginPath(); g.moveTo(128, 128); g.lineTo(128 + Math.cos(na) * 92, 128 + Math.sin(na) * 92); g.stroke();
+  g.fillStyle = '#333'; g.beginPath(); g.arc(128, 128, 15, 0, 7); g.fill();
+  g.font = '900 30px Arial'; g.textAlign = 'center'; g.fillText('TEMP', 128, 196);
+});
+const hotOilTex = () => canvasTex(512, 160, (g) => {
+  g.fillStyle = '#b81f14'; g.fillRect(0, 0, 512, 160);
+  g.strokeStyle = '#fff'; g.lineWidth = 8; g.strokeRect(10, 10, 492, 140);
+  g.fillStyle = '#fff'; g.font = '900 76px Arial'; g.textAlign = 'center'; g.fillText('HOT OIL', 256, 108);
+});
+const puffTex = () => canvasTex(128, 128, (g) => {
+  const r = g.createRadialGradient(64, 64, 4, 64, 64, 62);
+  r.addColorStop(0, 'rgba(255,255,255,0.9)'); r.addColorStop(0.45, 'rgba(255,255,255,0.38)'); r.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = r; g.fillRect(0, 0, 128, 128);
+});
+
+// ---------- materials ----------
+const std = (o: THREE.MeshStandardMaterialParameters) => new THREE.MeshStandardMaterial(o);
+let MAT: Record<string, THREE.Material> | null = null;
+function mats() {
+  if (MAT) return MAT;
+  const steelT = steelTex(), doughT = doughTex(), cakeT = cakeTex(), oilT = oilTex();
+  MAT = {
+    steel: std({map: steelT, bumpMap: steelT, bumpScale: 0.012, metalness: 0.88, roughness: 0.3, envMapIntensity: 1.45}),
+    steelPlain: std({color: '#b9c1ca', metalness: 0.92, roughness: 0.24, envMapIntensity: 1.5}),
+    steelDark: std({color: '#5f676f', metalness: 0.9, roughness: 0.42, envMapIntensity: 1.1}),
+    iron: std({color: '#2b3036', metalness: 0.78, roughness: 0.5}),
+    redPaint: std({color: '#c1271b', metalness: 0.3, roughness: 0.36, envMapIntensity: 0.95}),
+    bluePaint: std({color: '#1d4e89', metalness: 0.3, roughness: 0.4, envMapIntensity: 0.95}),
+    yellowPaint: std({color: '#f0b41e', metalness: 0.25, roughness: 0.45}),
+    hazard: std({map: hazardTex(), roughness: 0.6}),
+    gauge: std({map: gaugeTex(), roughness: 0.35, envMapIntensity: 0.8}),
+    hotOil: std({map: hotOilTex(), roughness: 0.5}),
+    dough: std({map: doughT, color: '#d9b878', bumpMap: doughT, bumpScale: 0.05, roughness: 0.94}),
+    sheet: std({map: doughT, bumpMap: doughT, bumpScale: 0.03, color: '#f2d894', roughness: 0.82, side: THREE.DoubleSide}),
+    strand: new THREE.MeshPhysicalMaterial({color: '#c97e14', roughness: 0.52, clearcoat: 0.25, clearcoatRoughness: 0.4, envMapIntensity: 1.1}),
+    strandPale: new THREE.MeshPhysicalMaterial({color: '#dda63e', roughness: 0.55, clearcoat: 0.2, envMapIntensity: 1.0}),
+    flour: std({color: '#fdf8ec', roughness: 1}),
+    oil: new THREE.MeshPhysicalMaterial({map: oilT, color: '#d97c10', bumpMap: oilT, bumpScale: 0.04, roughness: 0.16, metalness: 0,
+      clearcoat: 0.6, clearcoatRoughness: 0.2, emissive: '#7a3c00', emissiveIntensity: 1.25, envMapIntensity: 0.9}),
+    bubble: std({color: '#ffb84d', roughness: 0.1, transparent: true, opacity: 0.85, emissive: '#a85c00', emissiveIntensity: 0.9, envMapIntensity: 1.6}),
+    foam: std({color: '#ffd9a0', roughness: 0.3, transparent: true, opacity: 0.55, emissive: '#b87a20', emissiveIntensity: 0.35}),
+    cake: std({map: cakeT, bumpMap: cakeT, bumpScale: 0.06, roughness: 0.62, envMapIntensity: 0.7}),
+    packet: std({map: packetTex(), roughness: 0.42, envMapIntensity: 0.9}),
+    packetSide: std({color: '#e89400', roughness: 0.5}),
+    sack: std({map: doughT, color: '#e8dcc0', roughness: 1}),
+    wood: std({color: '#7d4f27', roughness: 0.88}),
+    glass: std({color: '#bfe0ee', roughness: 0.08, metalness: 0.1, transparent: true, opacity: 0.3, envMapIntensity: 1.6}),
+    water: std({color: '#8fd4f2', roughness: 0.05, transparent: true, opacity: 0.6, envMapIntensity: 1.8}),
+    silver: std({color: '#cfd6dd', metalness: 0.85, roughness: 0.28, envMapIntensity: 1.4}),
+    ceramic: std({color: '#f4f1e8', roughness: 0.22, envMapIntensity: 1.0}),
+    ceramicBlue: std({color: '#1d4e89', roughness: 0.25, envMapIntensity: 1.0}),
+    soup: std({color: '#d97c10', roughness: 0.15, emissive: '#6e3400', emissiveIntensity: 0.5, envMapIntensity: 1.2}),
+    biscuit: std({map: doughT, color: '#c98d3e', bumpMap: doughT, bumpScale: 0.04, roughness: 0.9}),
+    choc: std({color: '#4a2a12', roughness: 0.55}),
+    masala: std({color: '#b83a10', roughness: 0.9}),
+    lampGlow: new THREE.MeshBasicMaterial({color: new THREE.Color(2.6, 2.25, 1.7)}),
+  };
+  return MAT;
+}
+const boxG = new THREE.BoxGeometry(1, 1, 1), cylG = new THREE.CylinderGeometry(1, 1, 1, 40),
+  sphG = new THREE.SphereGeometry(1, 26, 20), torG = new THREE.TorusGeometry(1, 0.09, 14, 44),
+  planeG = new THREE.PlaneGeometry(1, 1);
+type V3 = [number, number, number];
+const B: React.FC<{m: THREE.Material; p: V3; s: V3; r?: V3}> = ({m, p, s, r}) =>
+  <mesh geometry={boxG} material={m} position={p} scale={s} rotation={r} castShadow receiveShadow />;
+const C: React.FC<{m: THREE.Material; p: V3; s: V3; r?: V3}> = ({m, p, s, r}) =>
+  <mesh geometry={cylG} material={m} position={p} scale={s} rotation={r} castShadow receiveShadow />;
+const S: React.FC<{m: THREE.Material; p: V3; s: V3 | number}> = ({m, p, s}) =>
+  <mesh geometry={sphG} material={m} position={p} scale={s as any} castShadow />;
+
+// ---------- product ----------
+const strandGeo = (() => {
+  const pts: THREE.Vector3[] = [];
+  for (let i = 0; i <= 44; i++) { const x = -1.7 + i * 0.078; pts.push(new THREE.Vector3(x, Math.sin(i * 0.85) * 0.08, 0)); }
+  return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 72, 0.036, 8);
+})();
+
+const Cake: React.FC<{p: V3; s?: number; r?: V3}> = ({p, s = 1, r}) => {
+  const M = mats();
+  return <group position={p} rotation={r} scale={s}>
+    <B m={M.cake} p={[0, 0, 0]} s={[1.7, 0.42, 1.25]} />
+    {[0, 1, 2, 3, 4, 5].map((row) =>
+      <mesh key={'strand' + row} geometry={strandGeo} material={row % 2 ? M.strand : M.strandPale}
+        position={[0, 0.24, -0.5 + row * 0.2]} scale={[0.46, 0.55, 0.55]} castShadow />)}
+  </group>;
+};
+const Packet: React.FC<{p: V3; s?: number; r?: V3}> = ({p, s = 1, r}) => {
+  const M = mats();
+  const matsArr = useMemo(() => [M.packetSide, M.packetSide, M.packetSide, M.packetSide, M.packet, M.packetSide], []);
+  return <group position={p} rotation={r} scale={s}>
+    <mesh geometry={boxG} material={matsArr as any} scale={[1.55, 1.15, 0.3]} castShadow />
+    {[-0.72, 0.72].map((x) => <B key={x} m={M.packetSide} p={[x, 0, 0]} s={[0.13, 1.17, 0.32]} />)}
+    {[-0.55, 0.55].map((y) => <B key={'crimp' + y} m={M.packetSide} p={[0, y, 0.1]} s={[1.5, 0.09, 0.14]} />)}
+  </group>;
+};
+const Steam: React.FC<{t: number; p: V3; n?: number; big?: number}> = ({t, p, n = 9, big = 1}) => {
+  const tex = useMemo(puffTex, []);
+  return <group position={p}>{Array.from({length: n}, (_, i) => {
+    const k = (t * 0.24 + i / n) % 1;
+    return <sprite key={i} position={[(i % 3 - 1) * 0.5 + Math.sin(t * 1.4 + i * 2) * 0.16, k * 1.7 * big, (i % 2 - 0.5) * 0.45]}
+      scale={[(0.55 + k * 1.05) * big, (0.55 + k * 1.05) * big, 1]}>
+      <spriteMaterial map={tex} transparent opacity={0.68 * (1 - k)} depthWrite={false} /></sprite>;
+  })}</group>;
+};
+const Gauge: React.FC<{p: V3; s?: number; r?: V3}> = ({p, s = 1, r}) => {
+  const M = mats();
+  return <group position={p} rotation={r} scale={s}>
+    <C m={M.iron} p={[0, 0, 0]} s={[0.34, 0.12, 0.34]} r={[Math.PI / 2, 0, 0]} />
+    <mesh geometry={new THREE.CircleGeometry(0.31, 36)} material={M.gauge} position={[0, 0, 0.065]} />
+  </group>;
+};
+
+// ---------- factory shell ----------
+const Factory: React.FC<{t: number}> = ({t}) => {
+  const M = mats();
+  const belt = useMemo(beltTex, []); belt.offset.x = -t * 0.55;
+  const floor = useMemo(floorTex, []), wall = useMemo(wallTex, []);
+  return <group>
+    <mesh geometry={planeG} rotation={[-Math.PI / 2, 0, 0]} position={[55, 0, 2]} scale={[210, 34, 1]} receiveShadow>
+      <meshStandardMaterial map={floor} roughness={0.22} metalness={0.25} envMapIntensity={1.0} /></mesh>
+    <mesh geometry={planeG} position={[55, 5, -6]} scale={[210, 10, 1]} receiveShadow>
+      <meshStandardMaterial map={wall} roughness={0.75} /></mesh>
+    {[-4, 6, 16, 26, 36, 46, 56, 66, 76, 86, 96, 106, 116, 126].map((x) => <group key={x}>
+      <B m={M.iron} p={[x, 8.6, 0]} s={[0.35, 0.5, 15]} />
+      {[-2.5, 2.5].map((z) => <group key={z} position={[x, 0, z]}>
+        <C m={M.iron} p={[0, 7.9, 0]} s={[0.035, 1.2, 0.035]} />
+        <mesh geometry={new THREE.ConeGeometry(0.58, 0.52, 30)} material={M.redPaint} position={[0, 7.25, 0]} castShadow />
+        <S m={M.lampGlow} p={[0, 7.02, 0]} s={0.22} /></group>)}
+    </group>)}
+    <C m={M.steelPlain} p={[55, 5.6, -5.6]} s={[0.16, 200, 0.16]} r={[0, 0, Math.PI / 2]} />
+    <C m={M.redPaint} p={[55, 5.25, -5.6]} s={[0.11, 200, 0.11]} r={[0, 0, Math.PI / 2]} />
+    {[-2, 8, 18, 28, 38, 48, 58, 68, 78, 88, 98, 108, 118].map((x) => <group key={x}>
+      <C m={M.steelDark} p={[x, 2.8, -5.6]} s={[0.13, 5.6, 0.13]} />
+    </group>)}
+    <group position={[55, 0, 0]}>
+      <B m={M.steelDark} p={[0, 0.98, 0]} s={[150, 0.14, 2.1]} />
+      <mesh geometry={boxG} position={[0, 1.08, 0]} scale={[150, 0.07, 1.8]} receiveShadow>
+        <meshStandardMaterial map={belt} roughness={0.8} /></mesh>
+      {Array.from({length: 79}, (_, i) => -74 + i * 1.9).map((x) =>
+        <group key={x} position={[x, 0.88, 1.02]} rotation={[0, 0, -t * 4]}>
+          <mesh geometry={cylG} material={M.steelPlain} rotation={[Math.PI / 2, 0, 0]} scale={[0.14, 0.09, 0.14]} /></group>)}
+      {[-70, -50, -30, -10, 10, 30, 50, 70].map((x) => [-0.9, 0.9].map((z) =>
+        <B key={x + '_' + z} m={M.iron} p={[x, 0.48, z]} s={[0.18, 0.96, 0.18]} />))}
+      <B m={M.hazard} p={[0, 0.82, 1.08]} s={[150, 0.12, 0.05]} />
+    </group>
+    {[4.5, 14.5, 24.5, 34.5, 44.5, 54.5, 64.5, 74.5, 84.5, 94.5, 104.5, 114.5].map((x, i) => <group key={x} position={[x, 0, -4.2]}>
+      <C m={M.steel} p={[0, 2.1, 0]} s={[1.15, 4.2, 1.15]} />
+      <S m={M.steelPlain} p={[0, 4.2, 0]} s={[1.15, 0.55, 1.15]} />
+      <mesh geometry={torG} material={M.steelDark} position={[0, 3.1, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[1.16, 1.16, 0.7]} />
+      <mesh geometry={torG} material={M.steelDark} position={[0, 1.4, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[1.16, 1.16, 0.7]} />
+      <C m={i % 2 ? M.redPaint : M.bluePaint} p={[0, 1.1, 1.12]} s={[0.3, 0.09, 0.3]} r={[Math.PI / 2, 0, 0]} />
+      <Gauge p={[0.55, 2.5, 1.02]} s={0.85} r={[0, 0.45, 0]} />
+    </group>)}
+    {[-3.6, 6.8, 16.8, 26.8, 36.8, 46.8, 56.8, 66.8, 76.8, 86.8, 96.8, 106.8, 116.8].map((x, i) => <group key={'cr' + x} position={[x, 0, -3.1]} rotation={[0, i * 0.4, 0]}>
+      <B m={M.wood} p={[0, 0.45, 0]} s={[1.15, 0.9, 1.15]} />
+      <B m={M.wood} p={[0.12, 1.3, 0]} s={[0.9, 0.78, 0.9]} />
+      {[-0.5, 0.5].map((dx) => <B key={dx} m={M.iron} p={[dx, 0.45, 0.59]} s={[0.09, 0.92, 0.03]} />)}
+      <S m={M.sack} p={[-0.15, 1.95, 0]} s={[0.55, 0.42, 0.52]} />
+    </group>)}
+  </group>;
+};
+
+// ---------- stations ----------
+const HookStation: React.FC<{t: number}> = ({t}) => {
+  const M = mats();
+  const beltX = -3.4 + ((t * 0.55) % 6.8);
+  return <group>
+    <Cake p={[-0.8, 1.52, 0.15]} s={1.12} r={[0.1, -0.35 + t * 0.1, 0.03 * Math.sin(t * 2)]} />
+    <Packet p={[1.45, 1.88, -0.55]} s={1.18} r={[0, -0.3, -0.04]} />
+    <Cake p={[beltX, 1.34, -0.3]} s={0.9} r={[0, 0.2, 0]} />
+    <Packet p={[beltX + 3.4 > 3.6 ? beltX - 3.4 : beltX + 3.4, 1.62, -0.35]} s={0.85} r={[0, -0.15, 0]} />
+    <Steam t={t} p={[-0.35, 2.15, 0.15]} big={0.95} />
+    {[-1.9, 2.9].map((x) => <group key={x} position={[x, 0, -1.7]}>
+      <B m={M.bluePaint} p={[0, 1.5, 0]} s={[0.35, 3.0, 0.35]} />
+      <B m={M.steelPlain} p={[0, 3.05, 0.55]} s={[0.3, 0.25, 1.4]} />
+      <S m={M.lampGlow} p={[0, 2.88, 1.1]} s={[0.34, 0.12, 0.34]} /></group>)}
+    <pointLight position={[0, 3.4, 2.6]} intensity={34} distance={11} color="#ffd9a0" />
+  </group>;
+};
+const Mixer: React.FC<{t: number}> = ({t}) => {
+  const M = mats();
+  const spin = t * 2.6;
+  return <group position={[10, 0, 0]}>
+    <B m={M.iron} p={[0, 0.35, 0]} s={[3.4, 0.7, 3.0]} />
+    <B m={M.hazard} p={[0, 0.42, 1.52]} s={[3.42, 0.34, 0.04]} />
+    <C m={M.steel} p={[0, 1.75, 0]} s={[1.65, 2.1, 1.65]} />
+    <mesh geometry={torG} material={M.steelPlain} position={[0, 2.82, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[1.66, 1.66, 1.5]} castShadow />
+    <mesh geometry={torG} material={M.steelDark} position={[0, 1.15, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[1.67, 1.67, 1.1]} />
+    {Array.from({length: 12}, (_, i) => <S key={'bolt' + i} m={M.iron}
+      p={[Math.cos(i * 0.524) * 1.68, 2.82, Math.sin(i * 0.524) * 1.68]} s={0.055} />)}
+    <group position={[0, 2.72, 0]} rotation={[0, spin * 0.55, 0]}>
+      <S m={M.dough} p={[0, 0, 0]} s={[1.42, 0.44, 1.42]} />
+      {[0, 1, 2, 3, 4, 5].map((i) => <S key={i} m={M.dough}
+        p={[Math.cos(i * 1.05) * 0.88, 0.18 + 0.09 * Math.sin(t * 5 + i * 2), Math.sin(i * 1.05) * 0.88]}
+        s={[0.55, 0.32, 0.55]} />)}
+      {[0, 1, 2].map((i) => <S key={'fl' + i} m={M.flour}
+        p={[Math.cos(i * 2.1 + 0.6) * 0.6, 0.4, Math.sin(i * 2.1 + 0.6) * 0.6]} s={[0.3, 0.09, 0.3]} />)}
+    </group>
+    {[-2.0, 2.0].map((x) => <B key={x} m={M.bluePaint} p={[x, 2.5, -0.5]} s={[0.34, 5.0, 0.34]} />)}
+    <B m={M.bluePaint} p={[0, 5.05, -0.5]} s={[4.4, 0.4, 0.5]} />
+    <B m={M.redPaint} p={[0, 4.55, -0.1]} s={[1.7, 0.85, 1.15]} />
+    {[-0.55, -0.28, 0, 0.28, 0.55].map((x) => <B key={'fin' + x} m={M.iron} p={[x, 4.55, 0.49]} s={[0.09, 0.7, 0.05]} />)}
+    <C m={M.steelDark} p={[0, 4.55, 0.62]} s={[0.34, 0.22, 0.34]} r={[Math.PI / 2, 0, 0]} />
+    <Gauge p={[1.35, 3.6, 0.9]} s={1.05} r={[0, 0.5, 0]} />
+    <group position={[0, 0, 0]} rotation={[0, spin, 0]}>
+      <C m={M.steelPlain} p={[0, 3.55, 0]} s={[0.11, 1.6, 0.11]} />
+      {[0, 1, 2].map((i) => <group key={i} rotation={[0, i * 2.09, 0]}>
+        <B m={M.steelPlain} p={[0.72, 3.05, 0]} s={[1.35, 0.1, 0.22]} r={[0, 0, -0.35]} />
+        <B m={M.steelPlain} p={[1.28, 2.72, 0]} s={[0.16, 0.62, 0.3]} /></group>)}
+    </group>
+    <group position={[-2.85, 0, 1.15]}>
+      <S m={M.sack} p={[0, 0.62, 0]} s={[0.72, 0.66, 0.66]} />
+      <S m={M.flour} p={[0, 1.24, 0]} s={[0.5, 0.18, 0.46]} />
+      <B m={M.bluePaint} p={[0, 0.66, 0.64]} s={[0.78, 0.42, 0.04]} /></group>
+    <C m={M.steelPlain} p={[2.45, 3.4, -0.6]} s={[0.14, 4.4, 0.14]} />
+    <C m={M.steelPlain} p={[1.55, 5.45, -0.6]} s={[0.14, 1.95, 0.14]} r={[0, 0, Math.PI / 2]} />
+    <mesh geometry={torG} material={M.redPaint} position={[2.45, 4.3, -0.35]} scale={[0.26, 0.26, 0.5]} />
+    <mesh geometry={cylG} material={M.water} position={[0.85, 4.15, -0.6]} scale={[0.06, 2.5, 0.06]} />
+    {Array.from({length: 36}, (_, i) => {
+      const k = (t * 0.17 + i / 36) % 1;
+      return <S key={i} m={M.flour} p={[-1.7 + (i * 37 % 34) / 10, 4.7 - k * 2.0, -0.4 + (i * 53 % 13) / 10]} s={0.032 + (i % 3) * 0.012} />;
+    })}
+    <pointLight position={[0, 5.2, 3.0]} intensity={30} distance={12} color="#ffe2b0" />
+  </group>;
+};
+const Rollers: React.FC<{t: number}> = ({t}) => {
+  const M = mats();
+  const spin = t * 3.2;
+  return <group position={[20, 0, 0]}>
+    {[-1.85, 1.85].map((x) => <group key={x} position={[x, 0, 0]}>
+      <B m={M.bluePaint} p={[0, 1.85, -0.75]} s={[0.42, 3.7, 0.42]} />
+      <B m={M.bluePaint} p={[0, 1.85, 0.95]} s={[0.42, 3.7, 0.42]} />
+      <B m={M.bluePaint} p={[0, 3.78, 0.1]} s={[0.46, 0.34, 2.15]} />
+      <B m={M.iron} p={[0, 0.22, 0.1]} s={[0.7, 0.44, 2.3]} />
+      <B m={M.hazard} p={[0, 0.24, 1.27]} s={[0.72, 0.3, 0.04]} /></group>)}
+    {[[2.95, spin], [1.62, -spin]].map(([y, sp], i) =>
+      <group key={i} position={[0, y, 0.1]} rotation={[0, 0, sp]}>
+        <mesh geometry={cylG} material={M.steel} rotation={[Math.PI / 2, 0, 0]} scale={[0.66, 2.5, 0.66]} castShadow receiveShadow />
+        {[-1.26, 1.26].map((z) => <mesh key={z} geometry={torG} material={M.steelDark}
+          position={[0, 0, z]} scale={[0.67, 0.67, 0.55]} />)}
+        {[0, 1, 2, 3, 4, 5].map((j) => <B key={j} m={M.steelDark}
+          p={[Math.cos(j * 1.047) * 0.64, Math.sin(j * 1.047) * 0.64, 1.28]} s={[0.13, 0.13, 0.06]} />)}
+      </group>)}
+    {[[2.95, spin], [1.62, -spin]].map(([y, sp], i) =>
+      <group key={'g' + i} position={[1.85, y, 1.38]} rotation={[0, 0, sp]}>
+        <mesh geometry={cylG} material={M.iron} rotation={[Math.PI / 2, 0, 0]} scale={[0.5, 0.2, 0.5]} castShadow />
+        {Array.from({length: 12}, (_, j) => <B key={j} m={M.iron}
+          p={[Math.cos(j * 0.524) * 0.56, Math.sin(j * 0.524) * 0.56, 0]} s={[0.15, 0.19, 0.2]} r={[0, 0, j * 0.524]} />)}
+        <C m={M.steelPlain} p={[0, 0, 0.12]} s={[0.16, 0.1, 0.16]} r={[Math.PI / 2, 0, 0]} />
+      </group>)}
+    <S m={M.dough} p={[-0.5, 3.78 + Math.sin(t * 6) * 0.02, 0.1]} s={[1.18, 0.52, 0.98]} />
+    <S m={M.flour} p={[-0.9, 4.22, 0.1]} s={[0.55, 0.16, 0.6]} />
+    <B m={M.sheet} p={[0, 2.29, 0.1]} s={[2.6, 0.09, 1.9]} />
+    <mesh geometry={planeG} material={M.sheet} position={[2.35, 1.72 + Math.sin(t * 7) * 0.015, 0.1]}
+      rotation={[-Math.PI / 2, 0, -0.32]} scale={[2.4, 1.9, 1]} receiveShadow />
+    {Array.from({length: 19}, (_, i) =>
+      <mesh key={i} geometry={strandGeo} material={i % 3 ? M.strand : M.strandPale} castShadow
+        position={[2.3 + ((t * 0.55 + i * 0.11) % 0.55), 1.22 + (i % 4) * 0.05, -0.62 + i * 0.085]} />)}
+    <B m={M.redPaint} p={[0, 4.35, 0.1]} s={[2.2, 0.5, 1.3]} />
+    {[-0.7, -0.35, 0, 0.35, 0.7].map((x) => <B key={'fin' + x} m={M.iron} p={[x, 4.35, 0.77]} s={[0.1, 0.38, 0.05]} />)}
+    <C m={M.steelDark} p={[0, 4.35, 0.82]} s={[0.3, 0.2, 0.3]} r={[Math.PI / 2, 0, 0]} />
+    <Gauge p={[-1.85, 3.15, 1.28]} s={0.95} />
+    <pointLight position={[0, 4.6, 3.2]} intensity={30} distance={12} color="#ffe2b0" />
+  </group>;
+};
+const Fryer: React.FC<{t: number}> = ({t}) => {
+  const M = mats();
+  const oilMap = (M.oil as THREE.MeshPhysicalMaterial).map!;
+  oilMap.offset.set(t * 0.035, t * 0.02);
+  const cakes: [number, number, number][] = [[-1.45, -0.4, 0.25], [0.15, 0.55, -0.1], [1.6, -0.25, -0.3]];
+  return <group position={[30, 0, 0]}>
+    <B m={M.steel} p={[0, 0.85, 0]} s={[5.4, 1.7, 3.1]} />
+    <B m={M.hazard} p={[0, 0.3, 1.57]} s={[5.42, 0.36, 0.04]} />
+    <B m={M.hotOil} p={[-1.7, 1.18, 1.57]} s={[1.7, 0.53, 0.04]} />
+    <Gauge p={[1.9, 1.15, 1.62]} s={1.15} />
+    <B m={M.steelPlain} p={[0, 1.74, 1.58]} s={[5.55, 0.14, 0.18]} /><B m={M.steelPlain} p={[0, 1.74, -1.58]} s={[5.55, 0.14, 0.18]} />
+    <B m={M.steelPlain} p={[-2.68, 1.74, 0]} s={[0.18, 0.14, 3.25]} /><B m={M.steelPlain} p={[2.68, 1.74, 0]} s={[0.18, 0.14, 3.25]} />
+    {/* glossy oil surface — hero element */}
+    <mesh geometry={planeG} material={M.oil} position={[0, 1.84, 0]} rotation={[-Math.PI / 2, 0, 0]} scale={[5.25, 3.0, 1]} receiveShadow />
+    {/* thin basket grid, oil stays visible between bars */}
+    {Array.from({length: 9}, (_, i) => -2.2 + i * 0.55).map((x) =>
+      <B key={x} m={M.steelDark} p={[x, 1.9, 0]} s={[0.032, 0.032, 2.75]} />)}
+    {[-1.2, -0.6, 0, 0.6, 1.2].map((z) => <B key={z} m={M.steelDark} p={[0, 1.9, z]} s={[4.95, 0.032, 0.032]} />)}
+    {/* golden cakes bobbing in oil + foam rings */}
+    {cakes.map(([x, z, ry], i) => {
+      const bob = Math.sin(t * (2.6 + i * 0.5) + i * 2.1) * 0.055;
+      return <group key={i}>
+        <Cake p={[x + Math.sin(t * 0.6 + i) * 0.12, 2.04 + bob, z]} s={0.68} r={[0.04 * Math.sin(t * 2 + i), ry, 0.035 * Math.cos(t * 2.3 + i)]} />
+      </group>;
+    })}
+    {/* dense animated bubbles */}
+    {Array.from({length: 120}, (_, i) => {
+      const x = -2.45 + (i * 73 % 490) / 100, z = -1.35 + (i * 41 % 270) / 100;
+      const k = (t * (0.55 + (i % 5) * 0.16) + i / 120) % 1;
+      return <S key={i} m={i % 4 ? M.bubble : M.foam} p={[x, 1.82 + k * 0.22, z]} s={0.024 + k * 0.045} />;
+    })}
+    <Steam t={t} p={[0, 2.4, 0]} n={13} big={1.65} />
+    <mesh geometry={new THREE.ConeGeometry(2.9, 1.5, 4)} material={M.steel} position={[0, 5.35, 0]} rotation={[0, Math.PI / 4, 0]} scale={[1.05, 0.85, 0.7]} castShadow />
+    <C m={M.steelPlain} p={[0, 6.3, 0]} s={[0.55, 2.2, 0.55]} />
+    {[-2.55, 2.55].map((x) => <B key={x} m={M.iron} p={[x, 2.9, -1.35]} s={[0.22, 3.4, 0.22]} />)}
+    <pointLight position={[0, 2.7, 2.2]} intensity={52} distance={11} color="#ffab4a" />
+    <pointLight position={[-2.6, 3.4, 2.8]} intensity={22} distance={10} color="#ffd9a0" />
+    <group position={[3.15, 0, 1.2]} rotation={[0, -0.4, 0]}>
+      <B m={M.iron} p={[0, 0.85, 0]} s={[0.24, 1.7, 0.24]} />
+      <B m={M.steelDark} p={[0, 1.95, 0]} s={[0.95, 0.85, 0.22]} />
+      <S m={new THREE.MeshBasicMaterial({color: new THREE.Color(0.4, 2.2, 0.7)})} p={[-0.24, 2.12, 0.14]} s={0.075} />
+      <S m={M.redPaint} p={[0.24, 2.12, 0.14]} s={0.09} />
+      <B m={M.lampGlow} p={[0, 1.78, 0.13]} s={[0.6, 0.2, 0.03]} /></group>
+  </group>;
+};
+
+
+// ---------- full-episode extra stations (25 Dec, roz 1 pure-3D) ----------
+const Sign: React.FC<{text: string; p: V3; s?: number; r?: V3; bg?: string}> = ({text, p, s = 1, r, bg = '#123a5c'}) => {
+  const tex = useMemo(() => canvasTex(512, 128, (g) => {
+    g.fillStyle = bg; g.fillRect(0, 0, 512, 128);
+    g.strokeStyle = '#ffd21f'; g.lineWidth = 8; g.strokeRect(8, 8, 496, 112);
+    g.fillStyle = '#ffffff'; g.font = '900 52px Arial'; g.textAlign = 'center';
+    g.fillText(text, 256, 84);
+  }), [text, bg]);
+  return <group position={p} rotation={r} scale={s}>
+    <B m={mats().iron} p={[0, 0, -0.05]} s={[2.3, 0.62, 0.08]} />
+    <mesh geometry={planeG} position={[0, 0, 0.01]} scale={[2.2, 0.55, 1]}>
+      <meshBasicMaterial map={tex} /></mesh>
+  </group>;
+};
+const Frame: React.FC<{w?: number; h?: number}> = ({w = 4.4, h = 4.6}) => {
+  const M = mats();
+  return <group>
+    {[-w / 2, w / 2].map((x) => <group key={x} position={[x, 0, -0.9]}>
+      <B m={M.bluePaint} p={[0, h / 2, 0]} s={[0.34, h, 0.34]} />
+      <B m={M.iron} p={[0, 0.2, 0.35]} s={[0.66, 0.4, 1.5]} />
+      <B m={M.hazard} p={[0, 0.22, 1.12]} s={[0.68, 0.28, 0.04]} /></group>)}
+    <B m={M.bluePaint} p={[0, h + 0.12, -0.9]} s={[w + 0.5, 0.36, 0.44]} />
+  </group>;
+};
+const Motor: React.FC<{p: V3}> = ({p}) => {
+  const M = mats();
+  return <group position={p}>
+    <B m={M.redPaint} p={[0, 0, 0]} s={[1.35, 0.8, 0.95]} />
+    {[-0.45, -0.22, 0, 0.22, 0.45].map((x) => <B key={x} m={M.iron} p={[x, 0, 0.5]} s={[0.08, 0.66, 0.05]} />)}
+    <C m={M.steelDark} p={[0, 0, 0.58]} s={[0.3, 0.2, 0.3]} r={[Math.PI / 2, 0, 0]} />
+  </group>;
+};
+const Sachet: React.FC<{p: V3; s?: number; r?: V3}> = ({p, s = 1, r}) => {
+  const M = mats();
+  return <group position={p} rotation={r} scale={s}>
+    <B m={M.silver} p={[0, 0, 0]} s={[0.78, 0.58, 0.09]} />
+    <B m={M.redPaint} p={[0, 0.14, 0.055]} s={[0.78, 0.2, 0.02]} />
+    {[-0.27, 0.27].map((y) => <B key={y} m={M.steelDark} p={[0, y, 0]} s={[0.8, 0.07, 0.11]} />)}
+    <S m={M.masala} p={[0, -0.08, 0.07]} s={[0.2, 0.12, 0.04]} />
+  </group>;
+};
+const bowlGeo = new THREE.CylinderGeometry(1.05, 0.52, 0.62, 40, 1, true);
+const Bowl: React.FC<{p: V3; s?: number; soupy?: boolean}> = ({p, s = 1, soupy = true}) => {
+  const M = mats();
+  return <group position={p} scale={s}>
+    <mesh geometry={bowlGeo} material={M.ceramic} castShadow receiveShadow />
+    <mesh geometry={torG} material={M.ceramicBlue} position={[0, 0.31, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[1.05, 1.05, 0.55]} />
+    <C m={M.ceramicBlue} p={[0, -0.34, 0]} s={[0.5, 0.1, 0.5]} />
+    {soupy && <mesh geometry={new THREE.CircleGeometry(0.98, 36)} material={M.soup}
+      position={[0, 0.27, 0]} rotation={[-Math.PI / 2, 0, 0]} />}
+    {[0, 1, 2, 3, 4].map((row) =>
+      <mesh key={row} geometry={strandGeo} material={row % 2 ? M.strand : M.strandPale}
+        position={[0, 0.34 + (row % 2) * 0.05, -0.42 + row * 0.21]} scale={[0.52, 0.6, 0.6]} castShadow />)}
+    <S m={M.masala} p={[0.3, 0.44, 0.1]} s={[0.22, 0.07, 0.2]} />
+  </group>;
+};
+
+const Cutter: React.FC<{t: number}> = ({t}) => {
+  const M = mats(); const spin = t * 4.2;
+  return <group position={[40, 0, 0]}>
+    <Frame w={4.6} h={4.4} /><Sign text="CUTTER" p={[0, 4.95, -0.55]} s={1.05} />
+    <Motor p={[0, 4.15, -0.9]} />
+    <mesh geometry={planeG} material={M.sheet} position={[-1.9, 3.35, 0.1]} rotation={[-Math.PI / 2, 0, 0.3]} scale={[2.6, 1.9, 1]} receiveShadow />
+    <group position={[0, 2.85, 0.1]} rotation={[0, 0, spin]}>
+      <mesh geometry={cylG} material={M.steel} rotation={[Math.PI / 2, 0, 0]} scale={[0.72, 2.3, 0.72]} castShadow receiveShadow />
+      {Array.from({length: 16}, (_, j) => <B key={j} m={M.steelPlain}
+        p={[Math.cos(j * 0.393) * 0.76, Math.sin(j * 0.393) * 0.76, 0]} s={[0.16, 0.1, 2.32]} r={[0, 0, j * 0.393]} />)}
+    </group>
+    <group position={[0, 1.78, 0.1]} rotation={[0, 0, -spin]}>
+      <mesh geometry={cylG} material={M.steelDark} rotation={[Math.PI / 2, 0, 0]} scale={[0.42, 2.3, 0.42]} castShadow />
+      {Array.from({length: 12}, (_, j) => <B key={j} m={M.iron}
+        p={[Math.cos(j * 0.524) * 0.46, Math.sin(j * 0.524) * 0.46, 0]} s={[0.13, 0.13, 2.32]} r={[0, 0, j * 0.524]} />)}
+    </group>
+    {Array.from({length: 21}, (_, i) => {
+      const fall = (t * 0.9 + i * 0.13) % 1;
+      return <mesh key={i} geometry={strandGeo} material={i % 3 ? M.strandPale : M.strand} castShadow
+        position={[0.55 + fall * 1.5, 2.15 - fall * 0.85, -0.72 + i * 0.075]} rotation={[0, 0, -0.25 - fall * 0.3]} scale={[0.8, 0.8, 0.8]} />;
+    })}
+    <Gauge p={[-2.3, 3.3, 0.55]} s={1.0} r={[0, 0.4, 0]} />
+    <C m={M.steelPlain} p={[2.45, 2.6, -0.9]} s={[0.13, 4.4, 0.13]} />
+    <mesh geometry={torG} material={M.redPaint} position={[2.45, 3.6, -0.62]} scale={[0.25, 0.25, 0.5]} />
+  </group>;
+};
+const Wavy: React.FC<{t: number}> = ({t}) => {
+  const M = mats();
+  return <group position={[50, 0, 0]}>
+    <Frame w={5.0} h={3.9} /><Sign text="WAVY BELT" p={[0, 4.45, -0.55]} s={1.05} bg="#7a3c08" />
+    {[[-1.7, 2.9], [0, 3.25], [1.7, 2.9]].map(([x, y], i) =>
+      <group key={i} position={[x, y, -0.2]} rotation={[0, 0, t * (i % 2 ? -2.4 : 2.4)]}>
+        <mesh geometry={cylG} material={M.steel} rotation={[Math.PI / 2, 0, 0]} scale={[0.52, 2.0, 0.52]} castShadow />
+        {Array.from({length: 10}, (_, j) => <B key={j} m={M.steelDark}
+          p={[Math.cos(j * 0.628) * 0.55, Math.sin(j * 0.628) * 0.55, 0]} s={[0.14, 0.14, 2.02]} r={[0, 0, j * 0.628]} />)}
+      </group>)}
+    {Array.from({length: 26}, (_, i) =>
+      <mesh key={i} geometry={strandGeo} material={i % 3 ? M.strand : M.strandPale} castShadow
+        position={[-0.4 + ((t * 0.55 + i * 0.17) % 1.1), 1.28 + (i % 5) * 0.075 + Math.sin(t * 5 + i) * 0.015, -0.78 + (i % 13) * 0.13]} />)}
+    {Array.from({length: 10}, (_, i) =>
+      <mesh key={'fg' + i} geometry={strandGeo} material={M.strandPale} castShadow
+        position={[0.3 + ((t * 0.55 + i * 0.23) % 0.9), 1.62 + (i % 3) * 0.09, 0.95]} scale={[1.15, 1.1, 1.1]} />)}
+    <Motor p={[2.75, 3.5, -0.9]} /><Gauge p={[-2.5, 2.7, 0.4]} s={0.95} r={[0, 0.4, 0]} />
+  </group>;
+};
+const Steamer: React.FC<{t: number}> = ({t}) => {
+  const M = mats();
+  return <group position={[60, 0, 0]}>
+    <Sign text="STEAM" p={[0, 5.15, -0.4]} s={1.1} bg="#0e4d64" />
+    <B m={M.steel} p={[0, 3.35, -0.55]} s={[5.2, 2.5, 2.6]} />
+    <B m={M.iron} p={[0, 2.35, 0.78]} s={[4.3, 1.65, 0.12]} />
+    <B m={M.steelDark} p={[0, 4.72, -0.55]} s={[5.45, 0.28, 2.85]} />
+    {[-2.45, 2.45].map((x) => <B key={x} m={M.bluePaint} p={[x, 1.05, -0.4]} s={[0.4, 2.1, 0.4]} />)}
+    <B m={M.hazard} p={[0, 1.42, 0.82]} s={[4.35, 0.3, 0.05]} />
+    {Array.from({length: 14}, (_, i) =>
+      <mesh key={i} geometry={strandGeo} material={i % 2 ? M.strandPale : M.strand} castShadow
+        position={[-0.5 + ((t * 0.55 + i * 0.19) % 1.0), 1.32 + (i % 4) * 0.08, -0.55 + (i % 7) * 0.18]} />)}
+    <Steam t={t} p={[-1.4, 2.5, 0.9]} n={11} big={1.5} />
+    <Steam t={t + 0.7} p={[1.3, 2.5, 0.9]} n={11} big={1.5} />
+    <C m={M.steelPlain} p={[-2.1, 5.6, -0.8]} s={[0.34, 2.0, 0.34]} />
+    <C m={M.steelPlain} p={[2.1, 5.6, -0.8]} s={[0.34, 2.0, 0.34]} />
+    <C m={M.redPaint} p={[0, 4.95, -0.8]} s={[0.13, 4.4, 0.13]} r={[0, 0, Math.PI / 2]} />
+    <Gauge p={[2.05, 3.7, 0.85]} s={1.15} />
+    <mesh geometry={torG} material={M.redPaint} position={[-2.05, 3.7, 0.85]} scale={[0.3, 0.3, 0.5]} />
+  </group>;
+};
+const Mold: React.FC<{t: number}> = ({t}) => {
+  const M = mats(); const press = 3.15 + Math.sin(t * 2.6) * 0.42;
+  return <group position={[70, 0, 0]}>
+    <Frame w={4.6} h={4.7} /><Sign text="CAKE MOLD" p={[0, 5.25, -0.55]} s={1.05} />
+    <Motor p={[0, 4.55, -0.9]} />
+    {[-0.8, 0.8].map((x) => <C key={x} m={M.steelPlain} p={[x, 3.95, -0.2]} s={[0.11, 1.5, 0.11]} />)}
+    <B m={M.steelDark} p={[0, press, -0.2]} s={[2.5, 0.42, 1.9]} />
+    <B m={M.iron} p={[0, press - 0.3, -0.2]} s={[2.05, 0.2, 1.55]} />
+    {[-1.05, 1.05].map((x) => <B key={x} m={M.hazard} p={[x, press, 0.77]} s={[0.4, 0.42, 0.04]} />)}
+    {Array.from({length: 12}, (_, i) =>
+      <mesh key={i} geometry={strandGeo} material={i % 2 ? M.strand : M.strandPale} castShadow
+        position={[0, 1.34 + (i % 4) * 0.09, -0.5 + (i % 6) * 0.2]} scale={[0.62, 0.7, 0.7]} />)}
+    <Cake p={[2.15, 1.38, 0.15]} s={0.95} r={[0, -0.25, 0]} />
+    <Cake p={[-2.3, 1.38, -0.25]} s={0.9} r={[0, 0.3, 0]} />
+    <Gauge p={[-2.3, 3.6, 0.45]} s={1.0} r={[0, 0.4, 0]} />
+    <Steam t={t} p={[0, 1.85, 0.3]} n={7} big={0.9} />
+  </group>;
+};
+const SachetStation: React.FC<{t: number}> = ({t}) => {
+  const M = mats(); const fan = t * 9;
+  return <group position={[80, 0, 0]}>
+    <Frame w={5.0} h={4.5} /><Sign text="TASTEMAKER" p={[0, 5.05, -0.55]} s={1.1} bg="#8f130b" />
+    <group position={[-1.9, 3.6, -0.7]}>
+      <mesh geometry={torG} material={M.steelDark} scale={[0.85, 0.85, 0.7]} />
+      <group rotation={[0, 0, fan]}>{[0, 1, 2, 3].map((i) =>
+        <B key={i} m={M.steelPlain} p={[Math.cos(i * 1.571) * 0.42, Math.sin(i * 1.571) * 0.42, 0]} s={[0.72, 0.3, 0.05]} r={[0, 0, i * 1.571 + 0.5]} />)}
+      </group><C m={M.iron} p={[0, 0, 0.08]} s={[0.2, 0.16, 0.2]} r={[Math.PI / 2, 0, 0]} />
+    </group>
+    <mesh geometry={new THREE.ConeGeometry(1.05, 1.25, 4)} material={M.steel} position={[1.25, 4.15, -0.3]} rotation={[Math.PI, Math.PI / 4, 0]} castShadow />
+    <B m={M.steelDark} p={[1.25, 3.35, -0.3]} s={[0.55, 0.75, 0.55]} />
+    {Array.from({length: 5}, (_, i) => {
+      const k = (t * 0.55 + i / 5) % 1;
+      return <Sachet key={i} p={[1.25, 3.0 - k * 1.45, 0.25]} s={0.95} r={[k * 0.7, 0.2, k * 0.5]} />;
+    })}
+    <Cake p={[-0.65, 1.4, 0.2]} s={1.05} r={[0, -0.2, 0]} />
+    <Sachet p={[0.75, 1.62, 0.45]} s={1.15} r={[-0.25, -0.2, 0.12]} />
+    <Cake p={[2.45, 1.38, -0.3]} s={0.9} r={[0, 0.25, 0]} />
+    <Sachet p={[-2.45, 1.58, 0.35]} s={1.0} r={[0, 0.3, -0.1]} />
+    <Gauge p={[2.5, 3.7, 0.35]} s={0.95} r={[0, -0.35, 0]} />
+  </group>;
+};
+const Seal: React.FC<{t: number}> = ({t}) => {
+  const M = mats(); const jaw = Math.abs(Math.sin(t * 2.2)) * 0.55;
+  return <group position={[90, 0, 0]}>
+    <Frame w={4.8} h={4.6} /><Sign text="SEAL" p={[0, 5.15, -0.55]} s={1.05} bg="#7a3c08" />
+    <Motor p={[0, 4.5, -0.9]} />
+    <B m={M.steelDark} p={[0, 3.35 - jaw, -0.1]} s={[2.3, 0.34, 0.75]} />
+    <B m={M.redPaint} p={[0, 3.12 - jaw, -0.1]} s={[2.3, 0.14, 0.75]} />
+    <B m={M.steelDark} p={[0, 1.32, -0.1]} s={[2.3, 0.3, 0.75]} />
+    <Packet p={[0, 2.05, 0.05]} s={1.35} r={[0, -0.12, 0]} />
+    <Packet p={[-2.5, 1.78, -0.3]} s={1.05} r={[0, 0.25, 0]} />
+    <Packet p={[2.55, 1.78, -0.25]} s={1.05} r={[0, -0.3, 0]} />
+    <Steam t={t} p={[0, 2.95, 0.3]} n={6} big={0.7} />
+    <Gauge p={[-2.4, 3.8, 0.4]} s={1.0} r={[0, 0.4, 0]} />
+    {[-1.5, 1.5].map((x) => <C key={x} m={M.steelPlain} p={[x, 2.5, -0.75]} s={[0.09, 2.6, 0.09]} />)}
+  </group>;
+};
+const Safar: React.FC<{t: number}> = ({t}) => {
+  const M = mats();
+  return <group position={[100, 0, 0]}>
+    <Sign text="FACTORY TO DUKAAN" p={[0, 5.2, -1.6]} s={1.25} bg="#123a5c" />
+    {[-2.6, 0, 2.6].map((x, i) => <group key={x} position={[x, 0, -2.6]}>
+      <B m={M.wood} p={[0, 1.9, 0]} s={[2.3, 3.8, 0.35]} />
+      {[0.85, 1.9, 2.95].map((y) => <group key={y}>
+        <B m={M.wood} p={[0, y, 0.35]} s={[2.3, 0.12, 0.75]} />
+        {[-0.7, 0, 0.7].map((dx) => <Packet key={dx} p={[dx, y + 0.48, 0.38]} s={0.62} r={[0, (i + dx) * 0.12, 0]} />)}
+      </group>)}
+    </group>)}
+    <Packet p={[-0.9 + Math.sin(t * 0.8) * 0.25, 1.95, 0.35]} s={1.45} r={[0, -0.22, -0.03]} />
+    <Cake p={[1.55, 1.45, 0.3]} s={1.05} r={[0.08, -0.4, 0]} />
+    <Steam t={t} p={[1.55, 1.95, 0.3]} n={7} big={0.85} />
+    <group position={[-2.9, 3.9, -0.6]}>
+      <C m={M.iron} p={[0, 0, 0]} s={[0.72, 0.14, 0.72]} r={[Math.PI / 2, 0, 0]} />
+      <mesh geometry={new THREE.CircleGeometry(0.66, 36)} material={M.gauge} position={[0, 0, 0.08]} />
+    </group>
+  </group>;
+};
+const Home: React.FC<{t: number}> = ({t}) => {
+  const M = mats();
+  return <group position={[110, 0, 0]}>
+    <B m={M.wood} p={[0, 1.02, 0.1]} s={[7.2, 0.18, 3.0]} />
+    {[-2.4, 0, 2.4].map((x) => <group key={x} position={[x, 0, 0.1]}>
+      <B m={M.bluePaint} p={[0, 0.46, 0]} s={[2.15, 0.92, 2.5]} />
+      <B m={M.steelPlain} p={[0, 0.62, 1.28]} s={[0.7, 0.07, 0.05]} /></group>)}
+    <B m={M.ceramic} p={[0, 3.1, -1.85]} s={[7.2, 4.2, 0.18]} />
+    {[-2.2, 2.2].map((x) => <group key={x} position={[x, 3.7, -1.7]}>
+      <B m={M.glass} p={[0, 0, 0]} s={[1.7, 1.9, 0.06]} />
+      <B m={M.wood} p={[0, 0, 0.05]} s={[1.82, 0.1, 0.06]} /><B m={M.wood} p={[0, -0.95, 0.05]} s={[1.82, 0.1, 0.06]} />
+      <B m={M.wood} p={[0, 0, 0.05]} s={[0.09, 1.95, 0.06]} /></group>)}
+    <group position={[-2.15, 1.11, -0.25]}>
+      <B m={M.iron} p={[0, 0.09, 0]} s={[1.7, 0.18, 1.7]} />
+      <mesh geometry={torG} material={M.redPaint} position={[0, 0.2, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[0.52, 0.52, 0.8]} />
+      <C m={M.steel} p={[0, 0.62, 0]} s={[0.82, 0.85, 0.82]} />
+      <mesh geometry={new THREE.CircleGeometry(0.76, 36)} material={M.soup} position={[0, 1.06, 0]} rotation={[-Math.PI / 2, 0, 0]} />
+      {[0, 1, 2, 3].map((row) => <mesh key={row} geometry={strandGeo} material={M.strandPale}
+        position={[0, 1.12 + row * 0.04, -0.36 + row * 0.24]} scale={[0.46, 0.55, 0.55]} />)}
+      <Steam t={t} p={[0, 1.35, 0]} n={10} big={1.15} />
+    </group>
+    <Bowl p={[0.35, 1.48, 0.55]} s={1.18} soupy />
+    <Bowl p={[2.35, 1.48, 0.45]} s={1.18} soupy={false} />
+    <Steam t={t + 0.4} p={[0.35, 2.05, 0.55]} n={7} big={0.8} />
+    <Packet p={[-0.85, 1.72, -0.75]} s={1.0} r={[0, 0.35, 0]} />
+    <Sachet p={[1.35, 2.75 + Math.sin(t * 2.4) * 0.08, 0.75]} s={1.05} r={[0.5, -0.3, 0.45]} />
+    {Array.from({length: 26}, (_, i) => {
+      const k = (t * 0.8 + i / 26) % 1;
+      return <S key={i} m={M.masala} p={[1.15 + (i * 29 % 50) / 100, 2.55 - k * 0.75, 0.65 + (i * 17 % 30) / 100]} s={0.028} />;
+    })}
+    <pointLight position={[0, 4.4, 3.2]} intensity={40} distance={13} color="#ffd9a0" />
+  </group>;
+};
+const EndStation: React.FC<{t: number}> = ({t}) => {
+  const M = mats();
+  return <group position={[120, 0, 0]}>
+    <B m={M.wood} p={[0, 1.02, 0.1]} s={[7.0, 0.18, 3.0]} />
+    {[-2.3, 0, 2.3].map((x) => <B key={x} m={M.bluePaint} p={[x, 0.46, 0.1]} s={[2.1, 0.92, 2.5]} />)}
+    <group position={[-1.55, 2.25, 0.15]} rotation={[0.18, -0.25 + Math.sin(t * 0.9) * 0.08, 0]}>
+      <mesh geometry={cylG} material={M.biscuit} rotation={[Math.PI / 2, 0, 0]} scale={[1.18, 0.3, 1.18]} castShadow />
+      {Array.from({length: 13}, (_, i) => {
+        const a = i * 2.4, rad = 0.25 + (i % 4) * 0.22;
+        return <C key={i} m={M.choc} p={[Math.cos(a) * rad, Math.sin(a) * rad, 0.16]} s={[0.085, 0.06, 0.085]} r={[Math.PI / 2, 0, 0]} />;
+      })}
+    </group>
+    <C m={M.ceramic} p={[-1.55, 1.18, 0.15]} s={[1.45, 0.1, 1.45]} />
+    <Packet p={[1.55, 2.0, -0.35]} s={1.5} r={[0, -0.28, -0.03]} />
+    <Cake p={[0.15, 1.42, 0.65]} s={1.05} r={[0.08, -0.35, 0]} />
+    <Steam t={t} p={[0.15, 1.9, 0.65]} n={8} big={0.9} />
+    <Sign text="KAISE BANTA HAI?!" p={[0, 4.85, -1.2]} s={1.35} bg="#8f130b" />
+    <pointLight position={[0, 4.2, 3.2]} intensity={38} distance={13} color="#ffd9a0" />
+  </group>;
+};
+
+// ---------- camera ----------
+type Key = [number, number, V3, V3, V3, V3];
+const KEYS: Key[] = [
+  [0, 2.65, [3.4, 2.8, 8.2], [2.3, 2.4, 6.4], [0.1, 1.75, 0], [0.0, 1.7, 0]],
+  [2.65, 5.888, [-4.0, 3.0, 8.0], [-3.0, 2.6, 6.4], [0.4, 1.85, -0.2], [0.3, 1.8, -0.2]],
+  [5.888, 8.506, [15.0, 4.7, 9.6], [13.9, 4.3, 8.0], [10, 2.6, 0], [10, 2.55, 0]],
+  [8.506, 11.516, [25.6, 3.9, 10.0], [24.5, 3.5, 8.4], [20.5, 2.3, 0.1], [20.5, 2.25, 0.1]],
+  [11.516, 14.86, [45.2, 4.1, 9.8], [44.1, 3.7, 8.2], [40.3, 2.35, 0.1], [40.3, 2.3, 0.1]],
+  [14.86, 18.239, [44.8, 3.8, 9.6], [45.9, 3.45, 8.0], [50, 2.2, 0], [50, 2.15, 0]],
+  [18.239, 20.731, [54.6, 3.1, 7.6], [53.8, 2.85, 6.2], [50.2, 1.7, 0.3], [50.2, 1.65, 0.3]],
+  [20.731, 23.247, [65.4, 4.3, 10.2], [64.3, 3.95, 8.6], [60, 2.7, 0], [60, 2.65, 0]],
+  [23.247, 26.197, [64.8, 4.0, 9.8], [65.9, 3.65, 8.2], [70, 2.5, 0], [70, 2.45, 0]],
+  [26.197, 29.469, [34.7, 4.8, 7.8], [33.9, 4.25, 6.3], [30, 1.82, 0], [30, 1.8, 0]],
+  [29.469, 32.485, [25.6, 4.5, 7.6], [26.4, 4.05, 6.2], [30, 1.85, 0], [30, 1.82, 0]],
+  [32.485, 35.508, [85.2, 4.1, 9.8], [84.1, 3.75, 8.2], [80, 2.45, 0], [80, 2.4, 0]],
+  [35.508, 38.455, [75.2, 3.7, 8.8], [76.1, 3.4, 7.4], [80.4, 2.25, 0.1], [80.4, 2.2, 0.1]],
+  [38.455, 41.106, [95.2, 4.0, 9.6], [94.1, 3.65, 8.0], [90, 2.45, 0], [90, 2.4, 0]],
+  [41.106, 44.211, [94.8, 3.8, 9.8], [95.9, 3.5, 8.2], [100, 2.5, -0.4], [100, 2.45, -0.4]],
+  [44.211, 47.445, [115.2, 3.9, 9.4], [114.1, 3.55, 7.9], [110, 2.15, 0.1], [110, 2.1, 0.1]],
+  [47.445, 49.953, [114.4, 3.3, 8.0], [113.6, 3.05, 6.7], [111.3, 1.85, 0.4], [111.3, 1.8, 0.4]],
+  [49.953, 52.409, [105.6, 3.7, 9.0], [106.5, 3.4, 7.6], [110, 2.1, 0.2], [110, 2.05, 0.2]],
+  [52.409, 55.35, [124.8, 3.9, 9.2], [123.8, 3.55, 7.7], [119.6, 2.4, 0.1], [119.6, 2.35, 0.1]],
+  [55.35, 58.0, [115.4, 3.8, 9.4], [116.3, 3.5, 7.9], [120.4, 2.35, 0], [120.4, 2.3, 0]],
+];
+const smooth = (k: number) => k * k * (3 - 2 * k);
+const Rig: React.FC<{t: number}> = ({t}) => {
+  const {camera, scene, gl} = useThree();
+  useMemo(() => {
+    const pm = new THREE.PMREMGenerator(gl);
+    scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+    gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1.0;
+  }, []);
+  const key = KEYS.find((k) => t >= k[0] && t < k[1]) ?? KEYS[KEYS.length - 1];
+  const raw = Math.min(1, Math.max(0, (t - key[0]) / (key[1] - key[0])));
+  // smooth push with slight overshoot settle
+  const k = smooth(raw) + Math.sin(raw * Math.PI) * 0.045 * (1 - raw);
+  const lerp = (a: V3, b: V3): V3 => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+  const p = lerp(key[2], key[3]), l = lerp(key[4], key[5]);
+  camera.position.set(p[0] + Math.sin(t * 0.9) * 0.05, p[1] + Math.sin(t * 1.25) * 0.035, p[2]);
+  camera.lookAt(l[0], l[1], l[2]);
+  (camera as THREE.PerspectiveCamera).fov = 42;
+  camera.updateProjectionMatrix();
+  return null;
+};
+const Lights: React.FC<{t: number}> = ({t}) => {
+  const key = KEYS.find((k) => t >= k[0] && t < k[1]) ?? KEYS[KEYS.length - 1];
+  const cx = key[4][0];
+  const target = useMemo(() => new THREE.Object3D(), []);
+  target.position.set(cx, 1.2, 0);
+  return <>
+    <primitive object={target} />
+    <hemisphereLight args={['#ffe8c8', '#2e3438', 0.42]} />
+    <directionalLight position={[cx + 6, 11, 7]} target={target} intensity={2.7} color="#ffe7c2" castShadow
+      shadow-mapSize={[2048, 2048]} shadow-camera-left={-8} shadow-camera-right={8}
+      shadow-camera-top={8} shadow-camera-bottom={-8} shadow-camera-near={2} shadow-camera-far={34}
+      shadow-bias={-0.0004} shadow-normalBias={0.03} />
+    <directionalLight position={[cx - 7, 5, -4]} intensity={0.85} color="#a8cdea" />
+    <pointLight position={[cx, 6.6, 2.5]} intensity={54} distance={20} color="#ffdfae" />
+  </>;
+};
+
+const KEYWORDS = new Set(['maggi','raaz','cake','factory','maida','dough','rollers','sheet','strands','waves','bhaap','chaukor','kamaal','tel','fry','dedh','frying','nami','packet','tastemaker','sachet','seal','dukaan','bees','tees','minute','ghar','paani','masala','soupy','dry','comment','dost','biscuit','chhed','shocking','subscribe']);
+export const Pure3DFull: React.FC = () => {
+  const frame = useCurrentFrame();
+  const t = frame / 30;
+  const word = WORDS.find((w) => t >= w[1] && t < w[2]);
+  return <AbsoluteFill style={{backgroundColor: '#10151a'}}>
+    <ThreeCanvas width={1080} height={1920} shadows gl={{antialias: true}} camera={{fov: 42, near: 0.1, far: 160}}>
+      <color attach="background" args={['#1d262e']} />
+      <fog attach="fog" args={['#1d262e', 30, 78]} />
+      <Rig t={t} /><Lights t={t} />
+      <Factory t={t} /><HookStation t={t} /><Mixer t={t} /><Rollers t={t} /><Cutter t={t} /><Wavy t={t} /><Steamer t={t} /><Mold t={t} /><Fryer t={t} /><SachetStation t={t} /><Seal t={t} /><Safar t={t} /><Home t={t} /><EndStation t={t} />
+    </ThreeCanvas>
+    {/* warm grade + vignette */}
+    <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(255,176,66,0.10) 0%, transparent 32%, transparent 72%, rgba(20,10,0,0.20) 100%)', pointerEvents: 'none'}} />
+    <AbsoluteFill style={{background: 'radial-gradient(ellipse at center, transparent 54%, rgba(0,0,0,0.5) 100%)', pointerEvents: 'none'}} />
+    {t < 2.65 && <div style={{position: 'absolute', top: 130, width: '100%', textAlign: 'center',
+      fontFamily: "'Archivo Black', sans-serif", fontSize: 84, color: '#ffd21f', letterSpacing: 1,
+      textShadow: '0 4px 18px rgba(0,0,0,0.8), 0 2px 0 rgba(0,0,0,0.65)'}}>2 MINUTE KAISE?!</div>}
+    {t >= 41.106 && t < 44.211 && <div style={{position: 'absolute', top: 140, width: '100%', textAlign: 'center',
+      fontFamily: "'Archivo Black', sans-serif", fontSize: 76, color: '#ffd21f',
+      textShadow: '0 4px 18px rgba(0,0,0,0.85)'}}>20-30 MIN vs 2 MIN!</div>}
+    {t >= 47.445 && t < 49.953 && <div style={{position: 'absolute', top: 140, width: '100%', textAlign: 'center',
+      fontFamily: "'Archivo Black', sans-serif", fontSize: 84, color: '#ffd21f',
+      textShadow: '0 4px 18px rgba(0,0,0,0.85)'}}>SOUPY YA DRY?</div>}
+    {t >= 52.409 && t < 55.35 && <div style={{position: 'absolute', top: 140, width: '100%', textAlign: 'center',
+      fontFamily: "'Archivo Black', sans-serif", fontSize: 72, color: '#ffd21f',
+      textShadow: '0 4px 18px rgba(0,0,0,0.85)'}}>KAL: BISCUIT CHHED?</div>}
+    {t >= 55.35 && <div style={{position: 'absolute', top: 150, width: '100%', textAlign: 'center'}}>
+      <span style={{fontFamily: "'Archivo Black', sans-serif", fontSize: 64, color: '#ffffff',
+        backgroundColor: '#c1271b', borderRadius: 999, padding: '18px 54px',
+        boxShadow: '0 8px 28px rgba(0,0,0,0.55)'}}>SUBSCRIBE</span></div>}
+    {word && <div style={{position: 'absolute', bottom: 295, width: '100%', textAlign: 'center',
+      fontFamily: "'Archivo Black', sans-serif", fontSize: 98, letterSpacing: 0.5,
+      color: KEYWORDS.has(word[0].toLowerCase().replace(/[^a-z-]/g, '')) ? '#ffd21f' : '#ffffff',
+      textShadow: '0 5px 20px rgba(0,0,0,0.9), 0 3px 0 rgba(0,0,0,0.75)'}}>{word[0]}</div>}
+  </AbsoluteFill>;
+};
+export const PURE3DFULL_FRAMES = 1738;

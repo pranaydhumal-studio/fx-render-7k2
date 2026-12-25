@@ -2,10 +2,12 @@
 import {Composition} from 'remotion';
 import {Video, TOTAL} from './engine/render/Video';
 import {Pure3D, PURE3D_FRAMES} from './pure3d/Pure3D';
+import {Pure3DFull, PURE3DFULL_FRAMES} from './pure3d/Pure3DFull';
 export const Root = () => (<>
   <Composition id="Video" component={Video} durationInFrames={TOTAL} fps={30} width={1080} height={1920} />
   <Composition id="Preview" component={Video} durationInFrames={TOTAL} fps={30} width={540} height={960} />
   <Composition id="VideoWide" component={Video} durationInFrames={TOTAL} fps={30} width={1920} height={1080} />
   <Composition id="PreviewWide" component={Video} durationInFrames={TOTAL} fps={30} width={960} height={540} />
   <Composition id="Pure3D" component={Pure3D} durationInFrames={PURE3D_FRAMES} fps={30} width={720} height={1280} />
+  <Composition id="Pure3DFull" component={Pure3DFull} durationInFrames={PURE3DFULL_FRAMES} fps={30} width={1080} height={1920} />
 </>);
