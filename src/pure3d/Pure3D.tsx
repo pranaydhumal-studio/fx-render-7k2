@@ -45,8 +45,8 @@ const beltTex = () => canvasTex(256, 128, (g) => {
   g.fillStyle = 'rgba(255,255,255,0.06)'; g.fillRect(0, 8, 256, 5); g.fillRect(0, 112, 256, 5);
 }, 30, 1);
 const cakeTex = () => canvasTex(512, 384, (g) => {
-  g.fillStyle = '#e9b84a'; g.fillRect(0, 0, 512, 384);
-  for (let r = 0; r < 9; r++) { g.strokeStyle = r % 2 ? '#c98f2b' : '#f7d774'; g.lineWidth = 15; g.beginPath();
+  g.fillStyle = '#dd9f33'; g.fillRect(0, 0, 512, 384);
+  for (let r = 0; r < 9; r++) { g.strokeStyle = r % 2 ? '#b57a1e' : '#f2c14e'; g.lineWidth = 15; g.beginPath();
     for (let x = 0; x <= 512; x += 8) { const y = 24 + r * 42 + Math.sin(x / 34 + r) * 13; x === 0 ? g.moveTo(x, y) : g.lineTo(x, y); } g.stroke(); }
 });
 const packetTex = () => canvasTex(512, 384, (g) => {
@@ -70,15 +70,15 @@ let MAT: Record<string, THREE.Material> | null = null;
 function mats() {
   if (MAT) return MAT;
   MAT = {
-    steel: std({color: '#c7ccd2', metalness: 0.92, roughness: 0.32, envMapIntensity: 1.25}),
+    steel: std({color: '#aeb6bf', metalness: 0.92, roughness: 0.32, envMapIntensity: 1.25}),
     steelDark: std({color: '#6b727a', metalness: 0.9, roughness: 0.45, envMapIntensity: 1.0}),
     iron: std({color: '#33383f', metalness: 0.75, roughness: 0.55}),
     redPaint: std({color: '#b3352a', metalness: 0.25, roughness: 0.42, envMapIntensity: 0.8}),
     bluePaint: std({color: '#24507e', metalness: 0.25, roughness: 0.45, envMapIntensity: 0.8}),
     yellowPaint: std({color: '#e8b93c', metalness: 0.2, roughness: 0.5}),
-    dough: std({color: '#f0dcb2', roughness: 0.92}),
-    sheet: std({color: '#f7e7bd', roughness: 0.85, side: THREE.DoubleSide}),
-    strand: std({color: '#f2cd6e', roughness: 0.7}),
+    dough: std({color: '#e6c98f', roughness: 0.92}),
+    sheet: std({color: '#eed49e', roughness: 0.85, side: THREE.DoubleSide}),
+    strand: std({color: '#e8ae3e', roughness: 0.7}),
     flour: std({color: '#fbf6ea', roughness: 1}),
     oil: std({color: '#d97e16', roughness: 0.12, metalness: 0.05, emissive: '#5a2c00', emissiveIntensity: 0.55, envMapIntensity: 1.4}),
     bubble: std({color: '#ffcf7a', roughness: 0.15, transparent: true, opacity: 0.85, emissive: '#7a4400', emissiveIntensity: 0.5}),
@@ -128,7 +128,7 @@ const Steam: React.FC<{t: number; p: V3; n?: number; big?: number}> = ({t, p, n 
     const k = (t * 0.22 + i / n) % 1;
     return <sprite key={i} position={[(i % 3 - 1) * 0.45 + Math.sin(t * 1.3 + i * 2) * 0.14, k * 1.5 * big, (i % 2 - 0.5) * 0.4]}
       scale={[(0.5 + k * 0.9) * big, (0.5 + k * 0.9) * big, 1]}>
-      <spriteMaterial map={tex} transparent opacity={0.4 * (1 - k)} depthWrite={false} /></sprite>;
+      <spriteMaterial map={tex} transparent opacity={0.55 * (1 - k)} depthWrite={false} /></sprite>;
   })}</group>;
 };
 
@@ -185,8 +185,8 @@ const Factory: React.FC<{t: number}> = ({t}) => {
 const HookStation: React.FC<{t: number}> = ({t}) => {
   const M = mats();
   return <group>
-    <Cake p={[-0.35, 1.62, 0.15]} s={1.35} r={[0.1, -0.35 + t * 0.1, 0.03 * Math.sin(t * 2)]} />
-    <Packet p={[1.75, 1.95, -0.55]} s={1.35} r={[0, -0.3, -0.04]} />
+    <Cake p={[-0.55, 1.52, 0.15]} s={1.08} r={[0.1, -0.35 + t * 0.1, 0.03 * Math.sin(t * 2)]} />
+    <Packet p={[1.65, 1.85, -0.55]} s={1.15} r={[0, -0.3, -0.04]} />
     <Cake p={[-2.6 + (t * 0.55 % 1.6), 1.34, -0.25]} s={0.9} r={[0, 0.2, 0]} />
     <Steam t={t} p={[-0.35, 2.15, 0.15]} big={0.9} />
     {[-1.9, 2.9].map((x) => <group key={x} position={[x, 0, -1.7]}>
@@ -284,8 +284,8 @@ const Fryer: React.FC<{t: number}> = ({t}) => {
     {Array.from({length: 9}, (_, i) => -2.2 + i * 0.55).map((x) =>
       <B key={x} m={M.steelDark} p={[x, 1.86, 0]} s={[0.045, 0.045, 2.7]} />)}
     {[-1.2, -0.6, 0, 0.6, 1.2].map((z) => <B key={z} m={M.steelDark} p={[0, 1.86, z]} s={[4.9, 0.045, 0.045]} />)}
-    <Cake p={[-1.35 + Math.sin(t * 0.7) * 0.15, 2.02 + Math.sin(t * 3.1) * 0.035, -0.35]} s={1.15} r={[0.04, 0.25, 0.03 * Math.sin(t * 2.4)]} />
-    <Cake p={[1.35 + Math.cos(t * 0.6) * 0.15, 2.02 + Math.cos(t * 2.7) * 0.035, 0.4]} s={1.15} r={[-0.03, -0.2, 0.03 * Math.cos(t * 2.1)]} />
+    <Cake p={[-1.35 + Math.sin(t * 0.7) * 0.15, 2.02 + Math.sin(t * 3.1) * 0.035, -0.35]} s={0.88} r={[0.04, 0.25, 0.03 * Math.sin(t * 2.4)]} />
+    <Cake p={[1.35 + Math.cos(t * 0.6) * 0.15, 2.02 + Math.cos(t * 2.7) * 0.035, 0.4]} s={0.88} r={[-0.03, -0.2, 0.03 * Math.cos(t * 2.1)]} />
     {/* bubbles */}
     {Array.from({length: 64}, (_, i) => {
       const x = -2.35 + (i * 73 % 470) / 100, z = -1.25 + (i * 41 % 250) / 100;
@@ -294,7 +294,7 @@ const Fryer: React.FC<{t: number}> = ({t}) => {
     })}
     <Steam t={t} p={[0, 2.35, 0]} n={9} big={1.5} />
     {/* hood + chimney */}
-    <mesh geometry={new THREE.ConeGeometry(2.9, 1.5, 4)} material={M.steelDark} position={[0, 4.6, 0]} rotation={[0, Math.PI / 4, 0]} scale={[1.25, 1, 0.8]} castShadow />
+    <mesh geometry={new THREE.ConeGeometry(2.9, 1.5, 4)} material={M.steelDark} position={[0, 5.35, 0]} rotation={[0, Math.PI / 4, 0]} scale={[1.05, 0.85, 0.7]} castShadow />
     <C m={M.steel} p={[0, 6.3, 0]} s={[0.55, 2.2, 0.55]} />
     {[-2.55, 2.55].map((x) => <B key={x} m={M.iron} p={[x, 2.9, -1.35]} s={[0.22, 3.4, 0.22]} />)}
     <pointLight position={[0, 2.6, 1.6]} intensity={26} distance={9} color="#ffb35c" />
@@ -311,11 +311,11 @@ const Fryer: React.FC<{t: number}> = ({t}) => {
 // ---------- camera ----------
 type Key = [number, number, V3, V3, V3, V3];
 const KEYS: Key[] = [
-  [0, 2.65, [3.1, 2.5, 6.4], [2.0, 2.1, 4.6], [-0.2, 1.7, 0], [-0.3, 1.65, 0]],
-  [2.65, 5.888, [-3.4, 2.7, 6.2], [-2.4, 2.3, 4.7], [0.3, 1.8, -0.2], [0.1, 1.75, -0.2]],
-  [5.888, 8.506, [14.6, 4.3, 7.6], [13.6, 3.9, 6.1], [10, 2.5, 0], [10, 2.45, 0]],
-  [8.506, 11.516, [24.7, 3.6, 7.8], [23.7, 3.2, 6.3], [20, 2.2, 0.1], [20, 2.15, 0.1]],
-  [11.516, 15.1, [35.0, 4.0, 7.8], [33.9, 3.5, 6.2], [30, 1.9, 0], [30, 1.85, 0]],
+  [0, 2.65, [3.6, 2.9, 8.6], [2.6, 2.5, 6.9], [0.1, 1.75, 0], [0.0, 1.7, 0]],
+  [2.65, 5.888, [-4.2, 3.1, 8.4], [-3.2, 2.7, 6.8], [0.4, 1.85, -0.2], [0.3, 1.8, -0.2]],
+  [5.888, 8.506, [15.4, 4.9, 10.2], [14.4, 4.5, 8.6], [10, 2.6, 0], [10, 2.55, 0]],
+  [8.506, 11.516, [25.6, 4.1, 10.4], [24.6, 3.7, 8.8], [20, 2.3, 0.1], [20, 2.25, 0.1]],
+  [11.516, 15.1, [35.6, 5.0, 10.2], [34.6, 4.6, 8.6], [30, 1.95, 0], [30, 1.9, 0]],
 ];
 const smooth = (k: number) => k * k * (3 - 2 * k);
 const Rig: React.FC<{t: number}> = ({t}) => {
@@ -323,7 +323,7 @@ const Rig: React.FC<{t: number}> = ({t}) => {
   useMemo(() => {
     const pm = new THREE.PMREMGenerator(gl);
     scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
-    gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1.12;
+    gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1.02;
   }, []);
   const key = KEYS.find((k) => t >= k[0] && t < k[1]) ?? KEYS[KEYS.length - 1];
   const k = smooth(Math.min(1, Math.max(0, (t - key[0]) / (key[1] - key[0]))));
@@ -368,7 +368,7 @@ export const Pure3D: React.FC = () => {
       fontFamily: "'Archivo Black', sans-serif", fontSize: 54, color: '#ffd21f', letterSpacing: 1,
       textShadow: '0 4px 18px rgba(0,0,0,0.75), 0 2px 0 rgba(0,0,0,0.6)'}}>2 MINUTE KAISE?!</div>}
     {word && <div style={{position: 'absolute', bottom: 205, width: '100%', textAlign: 'center',
-      fontFamily: "'Archivo Black', sans-serif", fontSize: 58, color: '#ffffff', letterSpacing: 0.5,
+      fontFamily: "'Archivo Black', sans-serif", fontSize: 66, color: '#ffffff', letterSpacing: 0.5,
       textShadow: '0 4px 16px rgba(0,0,0,0.85), 0 2px 0 rgba(0,0,0,0.65)'}}>{word[0]}</div>}
   </AbsoluteFill>;
 };
