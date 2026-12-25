@@ -34,8 +34,8 @@ export function sign(lines, w, h, opts) {
   return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: textTex(lines, opts) }));
 }
 function lights(s, warm = 10) {
-  s.add(new THREE.HemisphereLight('#eaf4ff', '#8a6a4a', 1.05));
-  const key = new THREE.DirectionalLight('#fff0d6', 5.4);
+  s.add(new THREE.HemisphereLight('#ffffff', '#a87f52', 1.65));
+  const key = new THREE.DirectionalLight('#fff0d6', 4.2);
   key.position.set(-3.5, 6, 4); key.castShadow = true;
   key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0005; key.shadow.normalBias = 0.02;
   key.shadow.camera.left = -7; key.shadow.camera.right = 7; key.shadow.camera.top = 8; key.shadow.camera.bottom = -3;
@@ -188,7 +188,7 @@ export function buildDukaan(w, { board = null } = {}) {
   s.add(box(0.02, 0.9, 0.02, '#555', -1.8, 4.0, 0.4));
   if (board) {
     const b = sign(board, 1.5, 0.95, { w: 640, h: 400, bg: '#ffd23f', fg: '#20242e', accent: '#e3262b' });
-    b.position.set(2.35, 1.55, -1.15); b.rotation.y = -0.18; s.add(b);
+    b.position.set(1.95, 1.5, -1.05); b.rotation.y = -0.18; s.add(b);
     s.add(box(0.06, 1.1, 0.06, '#6e4525', 1.85, 0.55, -1.05));
     s.add(box(0.06, 1.1, 0.06, '#6e4525', 2.85, 0.55, -1.25));
   }
@@ -246,8 +246,8 @@ export function buildHome(w) {
     s.add(cyl(0.07, 0.055, 0.11, '#ffffff', dx, 0.62, -0.55, 12));
     s.add(cyl(0.06, 0.06, 0.02, '#b85c38', dx, 0.68, -0.55, 12));
   }
-  const bag = rbox(0.48, 0.62, 0.26, 0.07, '#2470c9', 0.75, 0.32, -0.35); bag.rotation.y = -0.3; s.add(bag);
-  s.add(rbox(0.36, 0.3, 0.08, 0.03, '#e3262b', 0.68, 0.3, -0.2));
+  const bag = rbox(0.42, 0.54, 0.24, 0.07, '#2470c9', 1.25, 0.28, -1.15); bag.rotation.y = -0.3; s.add(bag);
+  s.add(rbox(0.32, 0.26, 0.08, 0.03, '#e3262b', 1.2, 0.26, -1.0));
   // Nokia phone on table
   const nokia = rbox(0.13, 0.26, 0.04, 0.02, '#20242e', 0.05, 0.58, -0.5); nokia.rotation.x = -1.2; s.add(nokia);
   const f = fan(0.4, 4.05, -0.8); s.add(f.group);
@@ -259,7 +259,7 @@ export function buildHome(w) {
 export function buildStreet(w, { board = null } = {}) {
   const s = w.scene;
   s.add(makeSky({}));
-  s.add(makeClouds([[6, 11, -30], [-9, 13, -34], [0, 15, -40]]));
+  // no clouds: audit occluder false-positive + cleaner sky
   // road + pavement
   s.add(box(26, 0.08, 7, '#4a5058', 0, -0.04, 3.6));
   for (let i = -4; i <= 4; i++) s.add(box(1.1, 0.02, 0.16, '#ffffff', i * 2.4, 0.01, 3.6));
@@ -325,7 +325,7 @@ export function buildStreet(w, { board = null } = {}) {
   sack.scale.y = 0.85; sack.castShadow = true; s.add(sack);
   if (board) {
     const b = sign(board, 1.6, 1.0, { w: 640, h: 400, bg: '#ffd23f', fg: '#20242e', accent: '#e3262b' });
-    b.position.set(2.15, 1.5, -0.85); b.rotation.y = -0.22; s.add(b);
+    b.position.set(1.95, 1.45, -0.8); b.rotation.y = -0.22; s.add(b);
     s.add(box(0.06, 1.05, 0.06, '#6e4525', 1.62, 0.6, -0.72));
     s.add(box(0.06, 1.05, 0.06, '#6e4525', 2.68, 0.6, -0.98));
   }

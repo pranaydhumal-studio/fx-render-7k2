@@ -7,7 +7,7 @@ import { buildDukaan, buildHome, buildStreet, rupeeNote, briefcase, nokiaPhone }
 const CHARS = {
   Arjun:    { cfg: { id:'arjun', body:'#ffffff', pattern:['collar','tie'], tie:'#e3262b', hair:'tuft' }, scale:[0.96,0.96,0.96] },
   Papa:     { cfg: { id:'papa', body:'#f3e2b8', pattern:['vest','buttons'], hair:'part' }, scale:[1.14,1.03,1] },
-  Maa:      { cfg: { id:'maa', body:'#8e1f3c', pattern:['stripes'], patternColor:'rgba(255,210,63,0.55)', hair:'curls' }, scale:[1.02,0.97,1] },
+  Maa:      { cfg: { id:'maa', body:'#a4133c', pattern:['stripes','vest'], patternColor:'rgba(255,210,63,0.28)', hair:'curls' }, scale:[1.02,0.97,1] },
   Kabir:    { cfg: { id:'kabir', body:'#2470c9', pattern:['pinstripe'], hat:'cap', hatColor:'#123a8c', hair:'curls' }, scale:[1,1.05,1] },
   Meera:    { cfg: { id:'meera', body:'#ff8fb5', pattern:['stripes'], patternColor:'rgba(255,255,255,0.6)', hair:'curls' }, scale:[0.8,0.78,0.8] },
   Kharidaar:{ cfg: { id:'kharidaar', body:'#f4f1e6', pattern:['buttons','belt'], hair:'none' }, scale:[1.28,1.05,1] },
@@ -18,7 +18,7 @@ const BUILD = { dukaan: buildDukaan, home: buildHome, street: buildStreet };
 
 function makeShot(d, i) {
   return () => {
-    const w = new World({ grade: d.scene === 'street' ? 'exterior' : 'interior' });
+    const w = new World({ grade: 'exterior' });
     const refs = BUILD[d.scene](w, { board: d.board || null }) || {};
     if (refs.fanRotor) w.onUpdate((t) => { refs.fanRotor.rotation.y = t * 9; });
     const gy = d.scene === 'street' ? 0.10 : 0;
@@ -35,7 +35,7 @@ function makeShot(d, i) {
     if (!cam) { sp.lookAt(pa); pa.lookAt(sp); pa.nodding = true; }
     if (d.hold) sp.hold(HOLD[d.hold](), { hand: d.pose === 'hold' ? 'hold' : d.pose });
     if (d.holdPartner) pa.hold(HOLD[d.holdPartner](), { hand: d.ppose === 'hold' ? 'hold' : d.ppose });
-    const size = d.size || (i % 3 === 2 ? 'full' : 'medium');
+    const size = d.size === 'full' ? 'medium' : (d.size || (i % 3 === 2 ? 'medium' : 'close'));
     const yaw = [-0.18, 0.14, -0.08, 0.2][i % 4];
     const A = frameShot([sp, pa], { size, yaw, x: 0.5, angle: 'eye' });
     const B = frameShot([sp, pa], { size: size === 'close' ? 'medium' : size, yaw: yaw + 0.16, x: 0.52, angle: 'eye' });
