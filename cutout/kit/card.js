@@ -9,7 +9,7 @@ import { LIT, litCardMaterial, look, shadeCard } from './light.js';
 export const CARD_W = 512, CARD_H = 1024, CARD_M = 1.75;          // texture px, card height in metres
 const HEAD_D = 0.38 * CARD_H, R = HEAD_D / 2, CX = CARD_W / 2, CY = 40 + R;
 const OUTLINE = 0.023 * HEAD_D;                                     // ≈ 9 px, heavier on the shadow side
-const LIMB = 0.016 * HEAD_D;                                        // ≈ 6 px
+const LIMB = 0.032 * HEAD_D;                                        // ≈ 12.5 px — Pranay 25 Dec 2026: "Hands and legs are too thin"; ~2x thicker chunky-cartoon limbs, engine-wide
 const BODY_TOP = CY + R * 0.78, BODY_H = 0.72 * HEAD_D, BODY_BOT = BODY_TOP + BODY_H;
 const FOOT_Y = 1008;
 const INK = PALETTE.ink;
@@ -290,7 +290,7 @@ export function drawCard(ctx, cfg, pose = 'stand', expr = 'neutral', marks = {})
     const [hip, knee, foot, d] = legs(s);
     hose(ctx, hip, knee, foot);
     // fix round 4: a filled ink shoe, toe pointing `d` (a thin hook read as "no feet")
-    ctx.fillStyle = INK; ctx.beginPath(); ctx.ellipse(foot[0] + d * 14, foot[1] + 4, 25, 12, d * 0.12, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = INK; ctx.beginPath(); ctx.ellipse(foot[0] + d * 18, foot[1] + 4, 36, 17, d * 0.12, 0, Math.PI * 2); ctx.fill();
   }
   // body
   bodyPath(ctx, 8); ctx.fillStyle = INK; ctx.fill();
@@ -304,13 +304,13 @@ export function drawCard(ctx, cfg, pose = 'stand', expr = 'neutral', marks = {})
   if (a.finger) { const h = r[2]; ctx.beginPath(); ctx.moveTo(...h); ctx.lineTo(h[0] + 18, h[1] - 8); stroke(ctx, LIMB * 0.9); }
   // fix round 4: every arm ends in a round ink hand (bare line ends read as "no hands"); drawn hands below add fingers
   ctx.fillStyle = INK;
-  for (const h of [a.L[2], r[2]]) { ctx.beginPath(); ctx.arc(h[0], h[1], 12, 0, Math.PI * 2); ctx.fill(); }
+  for (const h of [a.L[2], r[2]]) { ctx.beginPath(); ctx.arc(h[0], h[1], 21, 0, Math.PI * 2); ctx.fill(); }
   if (a.thumb || a.open) {          // a drawn hand: an ink fist with a thumb up, or an open hand with four fingers
     for (const h of a.open === 'both' ? [a.L[2], r[2]] : [r[2]]) {
-      ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(h[0], h[1], 13, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(h[0], h[1], 22, 0, Math.PI * 2); ctx.fill();
       ctx.beginPath();
-      if (a.thumb) { ctx.moveTo(h[0] - 3, h[1] - 8); ctx.lineTo(h[0] - 5, h[1] - 40); }
-      else for (let i = 0; i < 4; i++) { const an = -Math.PI / 2 + (i - 1.5) * 0.45; ctx.moveTo(h[0] + Math.cos(an) * 8, h[1] + Math.sin(an) * 8); ctx.lineTo(h[0] + Math.cos(an) * 30, h[1] + Math.sin(an) * 30); }
+      if (a.thumb) { ctx.moveTo(h[0] - 4, h[1] - 12); ctx.lineTo(h[0] - 7, h[1] - 52); }
+      else for (let i = 0; i < 4; i++) { const an = -Math.PI / 2 + (i - 1.5) * 0.45; ctx.moveTo(h[0] + Math.cos(an) * 12, h[1] + Math.sin(an) * 12); ctx.lineTo(h[0] + Math.cos(an) * 42, h[1] + Math.sin(an) * 42); }
       stroke(ctx, LIMB * 1.3);
     }
   }
@@ -410,7 +410,7 @@ function fistMesh() {
     const c = document.createElement('canvas'); c.width = c.height = 64;
     const x = c.getContext('2d'); x.beginPath(); x.ellipse(32, 32, 28, 24, 0, 0, Math.PI * 2); x.fillStyle = INK; x.fill();      // an ink fist, like the limbs
     const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace;
-    fistGeo = new THREE.PlaneGeometry(0.055, 0.055);
+    fistGeo = new THREE.PlaneGeometry(0.09, 0.09);
     fistMat = new THREE.MeshLambertMaterial({ map, alphaTest: 0.5, emissive: new THREE.Color().setRGB(0.35, 0.35, 0.35), emissiveMap: map });
   }
   const m = new THREE.Mesh(fistGeo, fistMat); m.name = 'fist'; m.castShadow = true; return m;
