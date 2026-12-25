@@ -579,7 +579,7 @@ const Mold: React.FC<{t: number}> = ({t}) => {
 const SachetStation: React.FC<{t: number}> = ({t}) => {
   const M = mats(); const fan = t * 9;
   return <group position={[80, 0, 0]}>
-    <Frame w={5.0} h={4.5} /><Sign text="TASTEMAKER" p={[0, 4.68, -0.55]} s={1.1} bg="#8f130b" />
+    <Frame w={5.0} h={4.5} /><Sign text="TASTEMAKER" p={[0.75, 4.52, -0.55]} s={1.1} bg="#8f130b" />
     <group position={[-1.9, 3.6, -0.7]}>
       <mesh geometry={torG} material={M.steelDark} scale={[0.85, 0.85, 0.7]} />
       <group rotation={[0, 0, fan]}>{[0, 1, 2, 3].map((i) =>
