@@ -88,10 +88,10 @@ def mat(name, color, metal=0.0, rough=0.5, noise_scale=0, bump=0.0,
             nt.links.new(bp.outputs['Normal'], bsdf.inputs['Normal'])
     return m
 
-STEEL   = mat('steel', (0.62,0.65,0.68), metal=0.95, rough=0.32, noise_scale=14, bump=0.25, stretch=(1,14,1), color2=(0.45,0.48,0.52))
+STEEL   = mat('steel', (0.8,0.82,0.85), metal=0.88, rough=0.3, noise_scale=14, bump=0.25, stretch=(1,14,1), color2=(0.58,0.6,0.64))
 STEEL_D = mat('steel_dark', (0.30,0.32,0.35), metal=0.9, rough=0.45, noise_scale=10, bump=0.3, color2=(0.2,0.21,0.23))
 CHROME  = mat('chrome', (0.85,0.87,0.9), metal=1.0, rough=0.12)
-DOUGH   = mat('dough', (0.93,0.85,0.66), rough=0.62, subsurface=0.35, noise_scale=9, bump=0.5, color2=(0.85,0.74,0.5))
+DOUGH   = mat('dough', (0.94,0.86,0.68), rough=0.66, subsurface=0.35, noise_scale=4.5, bump=0.9, color2=(0.82,0.7,0.46))
 STRAND  = mat('strand', (0.95,0.78,0.42), rough=0.45, subsurface=0.25, noise_scale=18, bump=0.35, color2=(0.85,0.62,0.28))
 CAKE    = mat('cake', (0.92,0.64,0.22), rough=0.5, subsurface=0.2, noise_scale=22, bump=0.8, color2=(0.68,0.42,0.14))
 OIL     = mat('oil', (0.85,0.42,0.02), rough=0.06, clearcoat=1.0, noise_scale=6, bump=0.6, color2=(0.98,0.6,0.06))
@@ -193,8 +193,17 @@ bg = next(n for n in world.node_tree.nodes if n.type == 'BACKGROUND')
 bg.inputs['Color'].default_value = (0.10, 0.13, 0.17, 1)
 bg.inputs['Strength'].default_value = 0.3
 
+def softbox(cx):
+    m = mat('softbox', (1,1,1), emission=(1,0.96,0.9), emission_strength=4)
+    for loc, rot, dims in [((cx, -4.5, 5.4), (math.radians(50),0,0), (6,2.2,0.05)),
+                           ((cx-5.2, -1.5, 3.2), (0,math.radians(65),0), (0.05,3.4,2.2)),
+                           ((cx+5.2, -1.5, 3.2), (0,math.radians(-65),0), (0.05,3.4,2.2))]:
+        o = box('softbox', loc, dims, m, bevel=0, rot=rot)
+        o.visible_camera = False
+        o.visible_shadow = False
+
 # ================= SHOT A: rollers =================
-room(0); lights(0)
+room(0); lights(0); softbox(0)
 # machine frame
 for sx in (-1.95, 1.95):
     box('frame', (sx, 0, 1.55), (0.34, 1.15, 3.1), RED, bevel=0.04)
@@ -227,8 +236,8 @@ def gear(cx, cy_, cz, radius):
 gear1 = gear(2.22, 0.12, 2.28, 0.34)
 gear2 = gear(2.22, 0.12, 1.38, 0.34)
 # dough lump feeding from top-back + incoming thick slab
-sphere('dough_lump', (-0.7, 0.75, 3.05), (0.85, 0.6, 0.42), DOUGH)
-sphere('dough_lump2', (0.55, 0.8, 3.0), (0.7, 0.55, 0.38), DOUGH)
+sphere('dough_lump', (-0.7, 0.7, 3.28), (0.95, 0.65, 0.5), DOUGH)
+sphere('dough_lump2', (0.6, 0.75, 3.22), (0.8, 0.6, 0.45), DOUGH)
 box('dough_in', (0, 0.52, 2.62), (3.1, 0.85, 0.34), DOUGH, bevel=0.12, rot=(math.radians(28), 0, 0))
 # outgoing thin sheet curving down to belt (subdivided plane shaped by hand)
 bpy.ops.mesh.primitive_grid_add(x_subdivisions=24, y_subdivisions=24, size=1,
@@ -243,9 +252,9 @@ for v in sheet.data.vertices:
 sol = sheet.modifiers.new('sol', 'SOLIDIFY'); sol.thickness = 0.035
 finish(sheet, DOUGH, smooth=True)
 # cutter bar where sheet becomes strands
-box('cutter', (0, -0.78, 0.86), (3.3, 0.16, 0.16), STEEL_D, bevel=0.03)
+box('cutter', (0, -0.98, 0.82), (3.3, 0.16, 0.16), STEEL_D, bevel=0.03)
 for i in range(17):
-    box('blade', (-1.5 + i*0.1875, -0.78, 0.72), (0.03, 0.12, 0.16), CHROME, bevel=0.005)
+    box('blade', (-1.5 + i*0.1875, -0.98, 0.68), (0.03, 0.12, 0.16), CHROME, bevel=0.005)
 # belt
 box('belt', (0, -0.55, 0.52), (3.7, 2.5, 0.14), BELT, bevel=0.03)
 for sx in (-1.92, 1.92):
@@ -272,7 +281,7 @@ dust = curve_obj('flour_dust', dust_splines, 0.008,
 
 # ================= SHOT B: fryer =================
 BX = 14.0
-room(BX); lights(BX, key_energy=620)
+room(BX); lights(BX, key_energy=620); softbox(BX)
 # tank
 box('tank_body', (BX, 0, 0.62), (4.1, 2.7, 1.24), STEEL, bevel=0.05)
 box('tank_rim_f', (BX, -1.38, 1.28), (4.3, 0.16, 0.12), STEEL_D, bevel=0.02)
@@ -282,16 +291,18 @@ box('tank_rim_r', (BX+2.12, 0, 1.28), (0.16, 2.9, 0.12), STEEL_D, bevel=0.02)
 box('tank_panel', (BX, -1.37, 0.62), (2.2, 0.04, 0.7), STEEL_D, bevel=0.02)
 box('hot_plate', (BX, -1.4, 0.78), (1.15, 0.03, 0.3), YELLOW, bevel=0.01)
 for i, gx in enumerate((-0.7, 0.0, 0.7)):  # gauges
-    cyl_z('gauge', (BX+gx, -1.42, 0.42), 0.13, 0.05, CHROME)
-    # rotate gauge to face camera
+    cyl_z('gauge', (BX+gx, -1.42, 0.42), 0.13, 0.05, STEEL_D)
+    g = bpy.context.active_object; g.rotation_euler = (math.pi/2, 0, 0)
+    cyl_z('gauge_face', (BX+gx, -1.45, 0.42), 0.105, 0.02,
+          mat('gauge_face', (0.96,0.95,0.9), rough=0.35))
     g = bpy.context.active_object; g.rotation_euler = (math.pi/2, 0, 0)
 for sx in (-1.8, 1.8):
     for sy in (-1.1, 1.1):
         box('tankleg', (BX+sx, sy, 0.06), (0.16, 0.16, 0.14), STEEL_D, bevel=0.01)
 # exhaust hood
-box('hood', (BX, 0.55, 3.55), (4.4, 2.0, 0.5), STEEL, bevel=0.06)
-box('hood_lip', (BX, -0.42, 3.32), (4.4, 0.14, 0.34), STEEL_D, bevel=0.02)
-cyl_z('duct', (BX, 0.9, 4.35), 0.42, 1.3, STEEL)
+box('hood', (BX, 0.55, 3.9), (4.4, 2.0, 0.5), STEEL, bevel=0.06)
+box('hood_lip', (BX, -0.42, 3.67), (4.4, 0.14, 0.34), STEEL_D, bevel=0.02)
+cyl_z('duct', (BX, 0.9, 4.7), 0.42, 1.3, STEEL)
 # oil surface (subdivided, displaced by noise texture in shader bump; slight mesh ripple)
 bpy.ops.mesh.primitive_grid_add(x_subdivisions=48, y_subdivisions=32, size=1,
                                 location=(BX, 0, 1.24))
