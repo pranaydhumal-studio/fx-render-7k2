@@ -1,0 +1,51 @@
+name: cutout-render
+on:
+  workflow_dispatch:
+    inputs:
+      total_frames:
+        description: "Total frames at 30fps"
+        default: "2066"
+        required: true
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        chunk: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install deps and Chrome headless shell
+        working-directory: cutout
+        run: |
+          npm install --no-audit --no-fund
+          npx @puppeteer/browsers install chrome-headless-shell@158.0.8127.107 --path .chrome
+          ls .chrome
+      - name: Render chunk 1080x1920
+        working-directory: cutout
+        env:
+          TOTAL: ${{ inputs.total_frames }}
+          CHUNK: ${{ matrix.chunk }}
+        run: |
+          CHROME=$(find .chrome -name chrome-headless-shell -type f | head -1)
+          echo "chrome: $CHROME"
+          python3 - <<'PY'
+          import os, subprocess, sys
+          total=int(os.environ['TOTAL']); chunk=int(os.environ['CHUNK']); n=20
+          size=(total+n-1)//n; a=chunk*size; b=min(total-1,a+size-1)
+          print('chunk',chunk,'frames',a,'-',b,flush=True)
+          if a>b: sys.exit(0)
+          env=dict(os.environ); env['CHROME']=os.path.abspath(subprocess.check_output(['bash','-c','find .chrome -name chrome-headless-shell -type f | head -1'],text=True).strip())
+          r=subprocess.run(['node','tools/render.mjs','videos/why-nasa-floods-every-shuttle','--video','--blur','off','--workers','2','--frames',f'{a}-{b}','--out',f'chunk-{chunk}.mp4'],env=env)
+          sys.exit(r.returncode)
+          PY
+          ffprobe -v error -show_entries stream=width,height,nb_frames -of csv=p=0 chunk-${{ matrix.chunk }}.mp4 || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cutout-chunk-${{ matrix.chunk }}
+          path: cutout/chunk-${{ matrix.chunk }}.mp4
+          retention-days: 3
