@@ -251,7 +251,7 @@ const Steam: React.FC<{t: number; p: V3; n?: number; big?: number}> = ({t, p, n 
     const k = (t * 0.24 + i / n) % 1;
     return <sprite key={i} position={[(i % 3 - 1) * 0.5 + Math.sin(t * 1.4 + i * 2) * 0.16, k * 1.7 * big, (i % 2 - 0.5) * 0.45]}
       scale={[(0.55 + k * 1.05) * big, (0.55 + k * 1.05) * big, 1]}>
-      <spriteMaterial map={tex} transparent opacity={0.68 * (1 - k)} depthWrite={false} /></sprite>;
+      <spriteMaterial map={tex} transparent opacity={0.92 * (1 - k)} depthWrite={false} /></sprite>;
   })}</group>;
 };
 const Gauge: React.FC<{p: V3; s?: number; r?: V3}> = ({p, s = 1, r}) => {
@@ -671,8 +671,8 @@ const EndStation: React.FC<{t: number}> = ({t}) => {
   return <group position={[120, 0, 0]}>
     <B m={M.wood} p={[0, 1.02, 0.1]} s={[7.0, 0.18, 3.0]} />
     {[-2.3, 0, 2.3].map((x) => <B key={x} m={M.bluePaint} p={[x, 0.46, 0.1]} s={[2.1, 0.92, 2.5]} />)}
-    <BiscuitDisc p={[-1.55, 2.2, 0.2]} s={1.18} r={[1.12, -0.2 + Math.sin(t * 0.9) * 0.07, 0]} />
-    <C m={M.ceramic} p={[-1.55, 1.18, 0.2]} s={[1.45, 0.1, 1.45]} />
+    <BiscuitDisc p={[-1.25, 2.2, 0.2]} s={1.12} r={[1.12, -0.2 + Math.sin(t * 0.9) * 0.07, 0]} />
+    <C m={M.ceramic} p={[-1.25, 1.18, 0.2]} s={[1.45, 0.1, 1.45]} />
     <Packet p={[0.75, 2.0, -0.35]} s={1.45} r={[0, -0.28, -0.03]} />
     <ChipsPacket p={[2.55, 1.95, 0.15]} s={1.25} r={[0, -0.35, 0.03]} />
     <group position={[-0.15, 1.11, 0.75]}>
@@ -802,7 +802,7 @@ const KEYS: Key[] = [
   [47.801, 50.521, [104.8, 3.8, 9.8], [105.9, 3.5, 8.2], [110, 2.5, -0.2], [110, 2.45, -0.2]],
   [50.521, 52.988, [125.2, 3.65, 8.55], [124.1, 3.3, 6.95], [120, 2.1, 0], [120, 2.05, 0]],
   [52.988, 55.86, [124.7, 4.35, 6.55], [123.9, 3.8, 5.05], [121.6, 2.0, 0.1], [121.6, 1.98, 0.1]],
-  [55.86, 58.04, [115.2, 3.85, 9.6], [116.2, 3.55, 8.3], [120.3, 2.35, 0], [120.3, 2.3, 0]],
+  [55.86, 58.04, [115.2, 3.85, 9.6], [116.2, 3.55, 8.3], [119.9, 2.35, 0], [119.9, 2.3, 0]],
 ];
 const smooth = (k: number) => k * k * (3 - 2 * k);
 const Rig: React.FC<{t: number}> = ({t}) => {
