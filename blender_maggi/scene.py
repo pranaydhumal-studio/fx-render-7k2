@@ -34,7 +34,7 @@ try:
     sc.view_settings.look = 'Medium Contrast'
 except Exception:
     sc.view_settings.view_transform = 'Filmic'
-sc.view_settings.exposure = 0.15
+sc.view_settings.exposure = -0.35
 
 # ---------- materials ----------
 def principled(mat):
@@ -50,7 +50,8 @@ def mat(name, color, metal=0.0, rough=0.5, noise_scale=0, bump=0.0,
         clearcoat=0.0, color2=None, stretch=(1,1,1)):
     m = bpy.data.materials.new(name); m.use_nodes = True
     bsdf = principled(m)
-    set_in(bsdf, ['Base Color'], (*color, 1))
+    lin = lambda c: tuple(v ** 2.2 for v in c)
+    set_in(bsdf, ['Base Color'], (*lin(color), 1))
     set_in(bsdf, ['Metallic'], metal)
     set_in(bsdf, ['Roughness'], rough)
     set_in(bsdf, ['Alpha'], alpha)
@@ -75,8 +76,8 @@ def mat(name, color, metal=0.0, rough=0.5, noise_scale=0, bump=0.0,
         nt.links.new(mp.outputs['Vector'], nz.inputs['Vector'])
         if color2:
             ramp = nt.nodes.new('ShaderNodeValToRGB')
-            ramp.color_ramp.elements[0].color = (*color, 1)
-            ramp.color_ramp.elements[1].color = (*color2, 1)
+            ramp.color_ramp.elements[0].color = (*lin(color), 1)
+            ramp.color_ramp.elements[1].color = (*lin(color2), 1)
             nt.links.new(nz.outputs['Fac'], ramp.inputs['Fac'])
             nt.links.new(ramp.outputs['Color'], bsdf.inputs['Base Color'])
         if bump:
@@ -92,16 +93,16 @@ STEEL_D = mat('steel_dark', (0.30,0.32,0.35), metal=0.9, rough=0.45, noise_scale
 CHROME  = mat('chrome', (0.85,0.87,0.9), metal=1.0, rough=0.12)
 DOUGH   = mat('dough', (0.93,0.85,0.66), rough=0.62, subsurface=0.35, noise_scale=9, bump=0.5, color2=(0.85,0.74,0.5))
 STRAND  = mat('strand', (0.95,0.78,0.42), rough=0.45, subsurface=0.25, noise_scale=18, bump=0.35, color2=(0.85,0.62,0.28))
-CAKE    = mat('cake', (0.88,0.62,0.25), rough=0.5, subsurface=0.2, noise_scale=22, bump=0.8, color2=(0.68,0.42,0.14))
-OIL     = mat('oil', (0.72,0.34,0.03), rough=0.06, clearcoat=1.0, noise_scale=6, bump=0.6, color2=(0.9,0.52,0.08))
+CAKE    = mat('cake', (0.92,0.64,0.22), rough=0.5, subsurface=0.2, noise_scale=22, bump=0.8, color2=(0.68,0.42,0.14))
+OIL     = mat('oil', (0.85,0.42,0.02), rough=0.06, clearcoat=1.0, noise_scale=6, bump=0.6, color2=(0.98,0.6,0.06))
 FOAM    = mat('foam', (0.98,0.88,0.62), rough=0.35, subsurface=0.4, noise_scale=30, bump=0.6)
 BELT    = mat('belt', (0.07,0.08,0.09), rough=0.85, noise_scale=26, bump=0.5, color2=(0.14,0.15,0.16))
 FLOOR   = mat('floor', (0.16,0.17,0.19), rough=0.55, noise_scale=5, bump=0.4, color2=(0.1,0.11,0.12))
 WALL    = mat('wall', (0.36,0.42,0.46), rough=0.8, noise_scale=4, bump=0.3, color2=(0.28,0.33,0.37))
 YELLOW  = mat('safety_yellow', (0.95,0.72,0.05), rough=0.5, noise_scale=8, bump=0.3, color2=(0.8,0.58,0.04))
 RED     = mat('machine_red', (0.62,0.08,0.05), rough=0.4, clearcoat=0.5, noise_scale=8, bump=0.25, color2=(0.45,0.05,0.04))
-GLASSW  = mat('window', (0.65,0.8,0.9), rough=0.2, emission=(0.55,0.72,0.85), emission_strength=1.6)
-LAMP    = mat('lamp', (1,0.9,0.75), emission=(1,0.85,0.6), emission_strength=6)
+GLASSW  = mat('window', (0.65,0.8,0.9), rough=0.2, emission=(0.55,0.72,0.85), emission_strength=0.9)
+LAMP    = mat('lamp', (1,0.9,0.75), emission=(1,0.85,0.6), emission_strength=3)
 
 # ---------- geometry helpers ----------
 def finish(obj, material=None, bevel=0.0, smooth=False):
@@ -173,7 +174,7 @@ def room(cx, warm=True):
     cyl_z('barrel', (cx-3.6, 1.6, 0.55), 0.42, 1.1, RED)
     cyl_z('barrel2', (cx+3.7, 1.4, 0.55), 0.42, 1.1, YELLOW)
 
-def lights(cx, key_color=(1, 0.88, 0.72), key_energy=900):
+def lights(cx, key_color=(1, 0.88, 0.72), key_energy=520):
     def area(name, loc, energy, size, color, target):
         ld = bpy.data.lights.new(name, 'AREA'); ld.energy = energy
         ld.shape = 'RECTANGLE'; ld.size = size; ld.size_y = size*0.5; ld.color = color
@@ -182,15 +183,15 @@ def lights(cx, key_color=(1, 0.88, 0.72), key_energy=900):
         o.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
         return o
     area('key', (cx-2.6, -3.4, 5.2), key_energy, 3.2, key_color, (cx, 0, 1.2))
-    area('fill', (cx+3.2, -3.0, 3.4), 320, 2.6, (0.75, 0.85, 1.0), (cx, 0, 1.2))
-    area('rim', (cx+0.6, 3.0, 4.6), 650, 2.4, (1, 0.95, 0.85), (cx, 0, 1.4))
-    area('top', (cx, -0.4, 5.6), 420, 3.6, (1, 0.94, 0.84), (cx, 0, 1.0))
+    area('fill', (cx+3.2, -3.0, 3.4), 170, 2.6, (0.75, 0.85, 1.0), (cx, 0, 1.2))
+    area('rim', (cx+0.6, 3.0, 4.6), 380, 2.4, (1, 0.95, 0.85), (cx, 0, 1.4))
+    area('top', (cx, -0.4, 5.6), 220, 3.6, (1, 0.94, 0.84), (cx, 0, 1.0))
 
 # world
 world = bpy.data.worlds.new('W'); sc.world = world; world.use_nodes = True
 bg = next(n for n in world.node_tree.nodes if n.type == 'BACKGROUND')
 bg.inputs['Color'].default_value = (0.10, 0.13, 0.17, 1)
-bg.inputs['Strength'].default_value = 0.55
+bg.inputs['Strength'].default_value = 0.3
 
 # ================= SHOT A: rollers =================
 room(0); lights(0)
@@ -271,7 +272,7 @@ dust = curve_obj('flour_dust', dust_splines, 0.008,
 
 # ================= SHOT B: fryer =================
 BX = 14.0
-room(BX); lights(BX, key_energy=1050)
+room(BX); lights(BX, key_energy=620)
 # tank
 box('tank_body', (BX, 0, 0.62), (4.1, 2.7, 1.24), STEEL, bevel=0.05)
 box('tank_rim_f', (BX, -1.38, 1.28), (4.3, 0.16, 0.12), STEEL_D, bevel=0.02)
@@ -346,7 +347,27 @@ cakes = [noodle_cake(BX-1.15, -0.45, 1.27, 0.25),
          noodle_cake(BX+0.25, 0.35, 1.27, -0.18),
          noodle_cake(BX+1.35, -0.55, 1.27, 0.5)]
 # steam billboards
-steam_mat = mat('steam', (0.96, 0.97, 0.98), rough=1, alpha=0.16)
+steam_mat = bpy.data.materials.new('steam'); steam_mat.use_nodes = True
+try: steam_mat.blend_method = 'BLEND'
+except Exception: pass
+_nt = steam_mat.node_tree
+_bs = principled(steam_mat)
+set_in(_bs, ['Base Color'], (0.9, 0.92, 0.94, 1)); set_in(_bs, ['Roughness'], 1.0)
+_tc = _nt.nodes.new('ShaderNodeTexCoord')
+_vm = _nt.nodes.new('ShaderNodeVectorMath'); _vm.operation = 'DISTANCE'
+_vm.inputs[1].default_value = (0.5, 0.5, 0.0)
+_nz = _nt.nodes.new('ShaderNodeTexNoise'); _nz.inputs['Scale'].default_value = 3.5
+_nz.inputs['Detail'].default_value = 4.0
+_mr = _nt.nodes.new('ShaderNodeMapRange')
+_mr.inputs['From Min'].default_value = 0.05; _mr.inputs['From Max'].default_value = 0.52
+_mr.inputs['To Min'].default_value = 0.34; _mr.inputs['To Max'].default_value = 0.0
+_mt = _nt.nodes.new('ShaderNodeMath'); _mt.operation = 'MULTIPLY'
+_nt.links.new(_tc.outputs['UV'], _vm.inputs[0])
+_nt.links.new(_tc.outputs['UV'], _nz.inputs['Vector'])
+_nt.links.new(_vm.outputs['Value'], _mr.inputs['Value'])
+_nt.links.new(_mr.outputs['Result'], _mt.inputs[0])
+_nt.links.new(_nz.outputs['Fac'], _mt.inputs[1])
+_nt.links.new(_mt.outputs['Value'], _bs.inputs['Alpha'])
 steams = []
 for i in range(7):
     bpy.ops.mesh.primitive_plane_add(size=1, location=(BX + random.uniform(-1.6,1.6),
@@ -391,7 +412,7 @@ for i, p in enumerate(steams):
     set_interp(p)
 
 # camera with cut at 188
-cam_data = bpy.data.cameras.new('cam'); cam_data.lens = 36
+cam_data = bpy.data.cameras.new('cam'); cam_data.lens = 31
 cam_data.dof.use_dof = True; cam_data.dof.aperture_fstop = 3.2
 cam = bpy.data.objects.new('cam', cam_data); sc.collection.objects.link(cam)
 sc.camera = cam
@@ -403,12 +424,12 @@ def cam_key(frame, loc, target, focus_dist):
     cam.keyframe_insert('rotation_euler', frame=frame)
     cam_data.dof.focus_distance = focus_dist
     cam_data.keyframe_insert('dof.focus_distance', frame=frame)
-cam_key(1,   (-0.5, -6.6, 2.9), (0, 0.1, 1.65), 6.8)
-cam_key(94,  (0.15, -5.5, 2.55), (0, 0.0, 1.55), 5.7)
-cam_key(187, (0.55, -4.7, 2.3), (0, -0.1, 1.45), 4.9)
-cam_key(188, (BX-0.7, -6.3, 3.6), (BX, 0.1, 1.25), 6.9)
-cam_key(276, (BX+0.1, -5.2, 3.15), (BX, 0.0, 1.2), 5.8)
-cam_key(365, (BX+0.6, -4.35, 2.8), (BX, -0.1, 1.18), 4.9)
+cam_key(1,   (-0.9, -8.6, 3.3), (0, 0.1, 1.55), 8.8)
+cam_key(94,  (-0.2, -7.4, 3.0), (0, 0.0, 1.5), 7.6)
+cam_key(187, (0.45, -6.3, 2.75), (0, -0.1, 1.42), 6.5)
+cam_key(188, (BX-1.0, -8.2, 4.1), (BX, 0.1, 1.2), 8.6)
+cam_key(276, (BX-0.2, -6.9, 3.6), (BX, 0.0, 1.18), 7.3)
+cam_key(365, (BX+0.5, -5.8, 3.25), (BX, -0.1, 1.15), 6.1)
 # constant interpolation on the 187 key so cut is instant
 for fc in cam.animation_data.action.fcurves:
     for kp in fc.keyframe_points:
