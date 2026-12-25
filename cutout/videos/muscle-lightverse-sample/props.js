@@ -58,11 +58,11 @@ export function dumbbell(scale = 1) {
 export function bench(angleDeg = 30) {
   const g = new THREE.Group();
   const a = angleDeg * Math.PI / 180;
-  const pad = rbox(0.34, 1.25, 0.09, 0.03, '#c81e2b', 0, 0, 0);
+  const pad = rbox(0.36, 1.02, 0.09, 0.03, '#39415a', 0, 0, 0);
   pad.position.set(0, 0.45 + Math.sin(a) * 0.55, -Math.cos(a) * 0.1);
   pad.rotation.x = -(Math.PI / 2 - a);
   g.add(pad);
-  const seat = rbox(0.34, 0.09, 0.42, 0.03, '#c81e2b', 0, 0.44, 0.32); g.add(seat);
+  const seat = rbox(0.36, 0.09, 0.42, 0.03, '#39415a', 0, 0.44, 0.32); g.add(seat);
   for (const sx of [-1, 1]) {
     g.add(box(0.06, 0.44, 0.06, '#2b303c', sx * 0.14, 0.22, 0.48));
     g.add(box(0.06, 0.44, 0.06, '#2b303c', sx * 0.14, 0.22, 0.14));
@@ -79,10 +79,10 @@ export function buildGym(w) {
   const tiles = [];
   for (let ix = -5; ix < 5; ix++) for (let iz = -4; iz < 5; iz++)
     tiles.push(place(new THREE.BoxGeometry(0.98, 0.06, 0.98), [ix + 0.5, -0.03, iz + 0.5]));
-  const floor = new THREE.Mesh(merge(tiles), M('#2e3442')); floor.receiveShadow = true; s.add(floor);
+  const floor = new THREE.Mesh(merge(tiles), M('#454f68')); floor.receiveShadow = true; s.add(floor);
   const stripe = box(10, 0.065, 0.14, '#ffd23f', 0, -0.028, 1.65); s.add(stripe);
   s.add(box(11, 4.8, 0.3, '#dfe7f2', 0, 2.4, -3.1));            // back wall
-  s.add(box(11, 1.05, 0.34, '#14181f', 0, 0.52, -3.08));        // dark wainscot
+  s.add(box(11, 1.05, 0.34, '#232a3d', 0, 0.52, -3.08));        // dark wainscot
   s.add(box(0.3, 4.8, 9, '#cdd8ea', -3.9, 2.4, 0.4));
   s.add(box(0.3, 4.8, 9, '#cdd8ea', 3.9, 2.4, 0.4));
   s.add(box(11, 0.25, 9, '#f4f7fc', 0, 4.85, 0.4));             // ceiling
@@ -90,7 +90,7 @@ export function buildGym(w) {
     const p = box(1.5, 0.06, 0.5, '#ffffff', lx, 4.7, -0.6); s.add(p);
   }
   const board = sign(['MUSCLE MISTAKES', 'FIX THE MISTAKE. GROW THE MUSCLE.'], 3.1, 0.72, { w: 1024, h: 240 });
-  board.position.set(0, 3.95, -2.92); s.add(board);
+  board.position.set(0, 3.55, -2.92); s.add(board);
   // mirror wall left with frame + shine streaks
   s.add(box(1.9, 2.2, 0.06, '#8fb6c9', -2.55, 1.95, -2.93));
   s.add(box(2.02, 0.08, 0.08, '#14181f', -2.55, 3.08, -2.92));
@@ -127,9 +127,9 @@ export function buildGym(w) {
   s.add(sq);
   // posters
   const p1 = sign(['NO PAIN', 'NO GAIN'], 0.8, 1.0, { w: 448, h: 544, bg: '#ffd23f', fg: '#14181f', accent: '#c81e2b' });
-  p1.position.set(1.55, 2.5, -2.92); s.add(p1);
+  p1.position.set(1.35, 2.35, -2.92); s.add(p1);
   const p2 = sign(['UPPER', 'CHEST DAY'], 0.8, 1.0, { w: 448, h: 544, bg: '#c81e2b', fg: '#ffffff', accent: '#ffd23f' });
-  p2.position.set(-1.35, 2.55, -2.92); s.add(p2);
+  p2.position.set(-1.15, 2.4, -2.92); s.add(p2);
   // kettlebell + plates on floor, water bottle, towel on bench-side
   const kb = new THREE.Group(); kb.position.set(-1.7, 0, 0.55);
   const bell = new THREE.Mesh(new THREE.SphereGeometry(0.17, 20, 16), M('#14181f')); bell.position.y = 0.16; bell.castShadow = true; kb.add(bell);

@@ -4,13 +4,13 @@ import * as THREE from 'three';
 import { Card, film, keyedCamera, World } from 'cutout';
 import { bench, buildGym, dumbbell } from './props.js';
 
-const GYM = { id: 'gymguy', body: '#c98a5a', skin: '#c98a5a', pattern: ['gym'], hair: 'gym', shoe: '#ffffff', turn: 0.15 };
+const GYM = { id: 'gymguy', body: '#dda06b', skin: '#dda06b', pattern: ['gym'], hair: 'gym', shoe: '#ffffff', turn: 0.15 };
 
 function standing(pose, expr, x = 0, z = -0.4) {
   const w = new World({ grade: 'interior' });
   buildGym(w);
   const card = w.addCard(new Card(GYM, { pose, expr, name: 'gymguy', marks: { turn: 0.15 } })).at(x, 0, z);
-  card.group.scale.set(1.12, 1.12, 1.12);
+  card.group.scale.set(1.38, 1.08, 1.12);
   return { w, card };
 }
 function pressShot(angleDeg, reps, expr) {
@@ -18,18 +18,18 @@ function pressShot(angleDeg, reps, expr) {
   buildGym(w);
   const b = bench(angleDeg); b.position.set(0, 0, -0.15); w.scene.add(b);
   const holder = new THREE.Group();
-  holder.position.set(0, 0.52, 0.28);
+  holder.position.set(0, 0.55, angleDeg === 0 ? 0.5 : 0.36);
   holder.rotation.x = -((90 - angleDeg) * Math.PI / 180);
   w.scene.add(holder);
   const card = w.addCard(new Card(GYM, { pose: 'pressDown', expr, name: 'gymguy', marks: { turn: 0.1 } }));
   card.at(0, 0, 0.02);
   holder.remove(card.group); // addCard put it in scene; move under holder
   w.scene.remove(card.group); holder.add(card.group);
-  const dbs = [-1, 1].map((sd) => { const d = dumbbell(1.15); d.position.set(sd * 0.28, 1.0, 0.16); holder.add(d); return d; });
+  const dbs = [-1, 1].map((sd) => { const d = dumbbell(0.95); d.position.set(sd * 0.37, 1.0, 0.3); holder.add(d); return d; });
   w.onUpdate((t) => {
     const u = 0.5 - 0.5 * Math.cos(t * reps * Math.PI * 2); // 0 down .. 1 up
-    const y = 1.0 + u * 0.44, x = 0.28 + u * 0.05;
-    dbs[0].position.set(-x, y, 0.16); dbs[1].position.set(x, y, 0.16);
+    const y = 1.02 + u * 0.42, x = 0.37 + u * 0.04;
+    dbs[0].position.set(-x, y, 0.3); dbs[1].position.set(x, y, 0.3);
     card.set(u > 0.72 ? 'pressUp' : u > 0.34 ? 'pressMid' : 'pressDown', expr, { turn: 0.1 });
   });
   return w;

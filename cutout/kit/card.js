@@ -74,7 +74,7 @@ Object.assign(ARMS, {
   pressUp:   { L: [[CX - 74, BODY_TOP + 70], [CX - 168, BODY_TOP - 30], [CX - 188, CY - 52]] },
   pressMid:  { L: [[CX - 74, BODY_TOP + 74], [CX - 196, BODY_TOP + 66], [CX - 178, BODY_TOP - 6]] },
   pressDown: { L: [[CX - 74, BODY_TOP + 78], [CX - 192, BODY_TOP + 152], [CX - 152, BODY_TOP + 58]] },
-  flex:      { L: [[CX - 74, BODY_TOP + 70], [CX - 198, BODY_TOP + 52], [CX - 186, CY - 26]] },
+  flex:      { L: [[CX - 74, BODY_TOP + 70], [CX - 205, BODY_TOP + 96], [CX - 192, CY + 6]] },
   pointChest:{ L: [[CX - 74, BODY_TOP + 78], [CX - 134, BODY_TOP + 160], [CX - 112, BODY_TOP + 250]], R: [[CX + 74, BODY_TOP + 80], [CX + 168, BODY_TOP + 168], [CX + 44, BODY_TOP + 92]], finger: true },
 });
 const mirror = (p) => [CARD_W - p[0], p[1]];
@@ -235,7 +235,7 @@ function drawBodyPattern(ctx, cfg) {
   if (p.includes('gym')) {
     // target muscle solid red: upper chest (both pecs, top band only)
     ctx.fillStyle = '#e3262b';
-    for (const sd of [-1, 1]) { ctx.beginPath(); ctx.ellipse(CX + sd * 52, BODY_TOP + 52, 54, 40, sd * 0.25, 0, Math.PI * 2); ctx.fill(); }
+    for (const sd of [-1, 1]) { ctx.beginPath(); ctx.ellipse(CX + sd * 56, BODY_TOP + 74, 66, 54, sd * 0.25, 0, Math.PI * 2); ctx.fill(); }
     ctx.beginPath(); ctx.moveTo(CX, BODY_TOP + 18); ctx.lineTo(CX, BODY_TOP + 96); stroke(ctx, 5, 'rgba(26,26,31,0.55)');
     // abs lines below the red zone
     ctx.beginPath(); ctx.moveTo(CX, BODY_TOP + 110); ctx.lineTo(CX, BODY_BOT - 118); stroke(ctx, 4, 'rgba(26,26,31,0.4)');
