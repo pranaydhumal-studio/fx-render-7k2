@@ -108,9 +108,9 @@ export function buildBank(w, { screen = ['HELLO, MILO.'], lightsOut = false, bla
   s.add(box(0.3, 4.4, 9, lightsOut ? '#2c3947' : '#7aa3c4', 3.6, 2.2, 0.5));
   // BANK sign (uncropped, above ATM)
   const bank = sign(['CITY BANK'], 1.9, 0.42, { w: 768, h: 160, bg: '#16283a', fg: '#ffd23f', accent: '#ffd23f' });
-  bank.position.set(-0.35, 3.3, -2.66); s.add(bank);
+  bank.position.set(-0.35, 3.3, -2.56); s.add(bank);
   const sub = sign(['OPEN 24 HOURS'], 1.25, 0.26, { w: 640, h: 128, bg: '#ffffff', fg: '#16283a', accent: '#e3262b' });
-  sub.position.set(-1.5, 2.72, -2.66); s.add(sub);
+  sub.position.set(-1.5, 2.72, -2.56); s.add(sub);
   // windows left with city buildings outside
   for (let i = 0; i < 2; i++) {
     const z = -1.7 + i * 2.0;
@@ -143,7 +143,7 @@ export function buildBank(w, { screen = ['HELLO, MILO.'], lightsOut = false, bla
   s.add(box(0.16, 0.035, 0.03, '#16283a', 2.42, 2.9, -2.62));
   // poster: rates
   const poster = sign(['SAVE', '5% APY'], 0.72, 0.98, { w: 384, h: 512, bg: '#fff6e0', fg: '#16283a', accent: '#e3262b' });
-  poster.position.set(-1.62, 1.8, -2.66); s.add(poster);
+  poster.position.set(-1.62, 1.8, -2.56);
   // desk right background with monitor + chair
   s.add(rbox(1.7, 0.09, 0.75, 0.03, '#8a5a34', 2.45, 0.78, -1.15));
   s.add(box(0.09, 0.75, 0.65, '#6e4525', 1.7, 0.38, -1.15));
