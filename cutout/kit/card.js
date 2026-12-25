@@ -107,8 +107,10 @@ function drawEyes(ctx, type, ex, ey, turn) {
     const x = ex + s * dx;
     ctx.save();
     if (type === 'oval' || type === 'half') {
-      ctx.fillStyle = INK; ctx.beginPath(); ctx.ellipse(x, ey, w, h, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x - w * 0.3 + turn * w * 0.25, ey - h * 0.42, w * 0.36, 0, Math.PI * 2); ctx.fill();
+      // LightEngine eye-line (Pranay 25 Dec 2026): white eye + pupil shifted by `turn` so gaze direction reads on screen
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(x, ey, w * 1.35, h, 0, 0, Math.PI * 2); ctx.fill(); stroke(ctx, 6);
+      ctx.fillStyle = INK; ctx.beginPath(); ctx.ellipse(x + turn * w * 0.62, ey + h * 0.05, w * 0.62, h * 0.72, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x + turn * w * 0.62 - w * 0.2, ey - h * 0.3, w * 0.2, 0, Math.PI * 2); ctx.fill();
       if (type === 'half') {          // heavy lid over the top half
         ctx.fillStyle = PALETTE.head; ctx.fillRect(x - w * 1.6, ey - h * 1.5, w * 3.2, h * 1.45);
         ctx.beginPath(); ctx.moveTo(x - w * 1.35, ey - h * 0.02); ctx.lineTo(x + w * 1.35, ey - h * 0.1); stroke(ctx, 8);
@@ -119,8 +121,8 @@ function drawEyes(ctx, type, ex, ey, turn) {
       ctx.beginPath(); ctx.moveTo(x - w * 1.2, ey); ctx.quadraticCurveTo(x, ey + h * 0.35, x + w * 1.2, ey); stroke(ctx, 8);
     } else if (type === 'wide') {
       ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(x, ey, w * 1.75, h * 1.25, 0, 0, Math.PI * 2); ctx.fill(); stroke(ctx, 6);
-      ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(x + turn * w * 0.5, ey + h * 0.1, w * 0.55, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x + turn * w * 0.5 - w * 0.2, ey - h * 0.08, w * 0.18, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(x + turn * w * 0.95, ey + h * 0.1, w * 0.55, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x + turn * w * 0.95 - w * 0.2, ey - h * 0.08, w * 0.18, 0, Math.PI * 2); ctx.fill();
     }
     ctx.restore();
   }
@@ -320,7 +322,7 @@ export function drawCard(ctx, cfg, pose = 'stand', expr = 'neutral', marks = {})
   headPath(ctx); ctx.fillStyle = PALETTE.head; ctx.fill();
   if (cfg.hair === 'part' && !marks.singed) drawHair(ctx, cfg, false);
   // face
-  const fx = CX + turn * R * 0.12, ey = CY - R * 0.02;
+  const fx = CX + turn * R * 0.21, ey = CY - R * 0.02;   // eye-line: whole face shifts toward gaze target
   if (e.cheeks) {
     ctx.fillStyle = PALETTE.cheek; ctx.globalAlpha = 0.55;
     for (const s of [-1, 1]) { ctx.beginPath(); ctx.ellipse(fx + s * R * 0.48, CY + R * 0.28, R * 0.13, R * 0.08, 0, 0, Math.PI * 2); ctx.fill(); }
@@ -502,13 +504,21 @@ export class Card {
     m.decompose(o.position, o.quaternion, o.scale);
     return o;
   }
+  /**
+   * LightEngine eye-line (Pranay 25 Dec 2026: "characters ek dusre ke taraf dekh ke baat bhi nahi kar rahe"):
+   * lookAt(otherCard | [x,y,z] | null, strength) — body/head turn toward the target (blended with camera-facing
+   * so the flat card stays readable), lean toward them; pair with marks.turn for pupil direction.
+   * Set card.nodding = true for the listener: small head nods while the other speaks.
+   */
+  lookAt(target, strength = 0.55) { this.gazeTarget = target; this.gazeStrength = strength; return this; }
   /** Face swaps on a timeline: list of { t, pose?, expr?, marks? }. */
   swaps(list) { this.timeline = list.slice().sort((a, b) => a.t - b.t); return this; }
   update(t) {
     let cur = null; for (const k of this.timeline) if (k.t <= t) cur = k;
     if (cur) this.set(cur.pose ?? this.pose, cur.expr ?? this.expr, cur.marks ?? this.marks);
     const m = this.motion, ph = m.phase;
-    this.pivot.rotation.z = m.lean + m.rock * Math.sin((t * m.rockHz + ph) * Math.PI * 2);
+    this.pivot.rotation.z = m.lean + (this.gazeLean || 0) + m.rock * Math.sin((t * m.rockHz + ph) * Math.PI * 2);
+    this.pivot.rotation.x = this.nodding ? 0.055 * Math.max(0, Math.sin((t * 1.35 + ph) * Math.PI * 2)) : 0;   // listener nod
     let y = m.bob * (0.5 + 0.5 * Math.sin((t * m.bobHz + ph) * Math.PI * 2));
     if (m.hop) { const u = ((t - m.hop.t0) % m.hop.every) / m.hop.dur; if (t >= m.hop.t0 && u >= 0 && u <= 1) y += m.hop.h * 4 * u * (1 - u); }
     this.pivot.position.y = y;
@@ -521,7 +531,17 @@ export class Card {
     // angles show a whole person, not a squashed sliver
     const hy = p.y + CARD_M * 0.77, el = Math.atan2(_v.y - hy, Math.hypot(_v.x - p.x, _v.z - p.z));
     const tilt = Math.max(0, el - 0.25);
-    this.group.rotation.set(-tilt, Math.atan2(_v.x - p.x, _v.z - p.z), 0, 'YXZ');     // lean back: the face turns up to the lens
+    let yaw = Math.atan2(_v.x - p.x, _v.z - p.z);
+    this.gazeLean = 0;
+    if (this.gazeTarget) {                       // eye-line: turn body/head toward partner, keep 3/4 face to camera
+      const tp = Array.isArray(this.gazeTarget) ? { x: this.gazeTarget[0], z: this.gazeTarget[2] } : this.gazeTarget.group.position;
+      let diff = Math.atan2(tp.x - p.x, tp.z - p.z) - yaw;
+      diff = Math.atan2(Math.sin(diff), Math.cos(diff));
+      const turnAmt = Math.max(-0.62, Math.min(0.62, diff)) * (this.gazeStrength ?? 0.55);
+      yaw += turnAmt;
+      this.gazeLean = -Math.sign(diff) * 0.045;  // lean in toward the partner
+    }
+    this.group.rotation.set(-tilt, yaw, 0, 'YXZ');     // lean back: the face turns up to the lens
   }
   /**
    * Fix round 4: paper people read white from any side. A card turned away from the sun (seen through a windshield,
