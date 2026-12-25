@@ -12,7 +12,7 @@ const END = 42.364;
 
 function shot({ screen, lightsOut = false, blackCard = false, billOut = 0,
   milo = ['stand', 'neutral'], guard = ['stand', 'neutral'],
-  miloPos = [-0.35, 0, -0.55], guardPos = [-1.08, 0, -0.78],
+  miloPos = [-0.58, 0, -0.55], guardPos = [-1.28, 0, -0.78],
   size = 'medium', yaw = -0.15, x = 0.46, angle = 'eye', holdBill = false,
   swapsM = [], swapsG = [], camTo = null, shakeMilo = false }) {
   return () => {
@@ -65,7 +65,7 @@ const DEFS = [
   // 11 $900 that's my rent
   shot({ screen: ['$900', 'YOUR RENT'], milo: ['raise', 'shout'], guard: ['point', 'angry'], size: 'close', yaw: 0.28, x: 0.52 }),
   // 12 guard grabbed arm, that's the trap
-  shot({ screen: ['TRUST ME', 'MILO'], milo: ['lean', 'surprised'], guard: ['push', 'angry'], guardPos: [-0.95, 0, -0.62], yaw: 0.1, x: 0.48 }),
+  shot({ screen: ['TRUST ME', 'MILO'], milo: ['lean', 'surprised'], guard: ['push', 'angry'], guardPos: [-1.15, 0, -0.62], yaw: 0.1, x: 0.48 }),
   // 13 held last hundred shaking
   shot({ screen: ['LAST $100', 'KEEP IT?'], milo: ['hold', 'stunned'], guard: ['stand', 'neutral'], holdBill: true, shakeMilo: true, size: 'close', yaw: -0.25, x: 0.46 }),
   // 14 OR PRESS TWICE
@@ -76,7 +76,7 @@ const DEFS = [
   shot({ screen: ['GIVE BACK', '$900'], lightsOut: true, milo: ['hold', 'surprised'], guard: ['hips', 'angry'], holdBill: true, yaw: 0.2, x: 0.5 }),
   // 17 vote — both face camera, screen asks
   shot({ screen: ['YOUR VOTE', 'DECIDES'], lightsOut: true, milo: ['point', 'surprised'], guard: ['point', 'neutral'],
-    miloPos: [-0.3, 0, -0.45], guardPos: [-1.02, 0, -0.62], size: 'medium', yaw: 0, x: 0.5 }),
+    miloPos: [-0.52, 0, -0.45], guardPos: [-1.22, 0, -0.62], size: 'medium', yaw: 0, x: 0.5 }),
 ];
 
 const shots = DEFS.map((build, i) => ({

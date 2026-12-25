@@ -110,7 +110,7 @@ export function buildBank(w, { screen = ['HELLO, MILO.'], lightsOut = false, bla
   const bank = sign(['CITY BANK'], 1.9, 0.42, { w: 768, h: 160, bg: '#16283a', fg: '#ffd23f', accent: '#ffd23f' });
   bank.position.set(-0.35, 3.3, -2.66); s.add(bank);
   const sub = sign(['OPEN 24 HOURS'], 1.25, 0.26, { w: 640, h: 128, bg: '#ffffff', fg: '#16283a', accent: '#e3262b' });
-  sub.position.set(-1.75, 2.72, -2.66); s.add(sub);
+  sub.position.set(-1.5, 2.72, -2.66); s.add(sub);
   // windows left with city buildings outside
   for (let i = 0; i < 2; i++) {
     const z = -1.7 + i * 2.0;
@@ -122,7 +122,7 @@ export function buildBank(w, { screen = ['HELLO, MILO.'], lightsOut = false, bla
       s.add(box(0.5, 1.2 + (b % 3) * 0.7, 0.42, ['#5b7fa6', '#7d9cbd', '#49698c', '#93b2cf'][b], -4.6 - (b % 2) * 0.5, 0.9 + (b % 3) * 0.35, z - 0.55 + b * 0.36));
   }
   // pillars with gold bands
-  for (const x of [-2.5, 2.5]) {
+  for (const x of [-3.05, 3.05]) {
     const p = new THREE.Mesh(place(new THREE.CylinderGeometry(0.24, 0.28, 4.4, 14), [x, 2.2, -2.2]), M(lightsOut ? '#4a5a6a' : '#e8f1f8'));
     p.castShadow = true; p.receiveShadow = true; s.add(p);
     const band = new THREE.Mesh(place(new THREE.CylinderGeometry(0.27, 0.27, 0.22, 14), [x, 3.1, -2.2]), M('#ffd23f'));
@@ -143,7 +143,7 @@ export function buildBank(w, { screen = ['HELLO, MILO.'], lightsOut = false, bla
   s.add(box(0.16, 0.035, 0.03, '#16283a', 2.42, 2.9, -2.62));
   // poster: rates
   const poster = sign(['SAVE', '5% APY'], 0.72, 0.98, { w: 384, h: 512, bg: '#fff6e0', fg: '#16283a', accent: '#e3262b' });
-  poster.position.set(-1.95, 1.8, -2.66); s.add(poster);
+  poster.position.set(-1.62, 1.8, -2.66); s.add(poster);
   // desk right background with monitor + chair
   s.add(rbox(1.7, 0.09, 0.75, 0.03, '#8a5a34', 2.45, 0.78, -1.15));
   s.add(box(0.09, 0.75, 0.65, '#6e4525', 1.7, 0.38, -1.15));
