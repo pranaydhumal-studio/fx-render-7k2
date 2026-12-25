@@ -84,7 +84,7 @@ export function makeATM(screen = ['HELLO, MILO.'], { blackCard = false, billOut 
 export function moneyBill() {
   const g = new THREE.Group();
   const b = sign(['$100'], 0.42, 0.2, { w: 384, h: 184, bg: '#3f9e4d', fg: '#eaffea', accent: '#eaffea' });
-  g.add(b); g.userData.grips = { hold: [0, 0, 0] };
+  g.add(b); g.userData.grips = [[-0.19, 0], [0.19, 0]];
   return g;
 }
 
