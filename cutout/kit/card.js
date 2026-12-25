@@ -9,7 +9,7 @@ import { LIT, litCardMaterial, look, shadeCard } from './light.js';
 export const CARD_W = 512, CARD_H = 1024, CARD_M = 1.75;          // texture px, card height in metres
 const HEAD_D = 0.38 * CARD_H, R = HEAD_D / 2, CX = CARD_W / 2, CY = 40 + R;
 const OUTLINE = 0.023 * HEAD_D;                                     // ≈ 9 px, heavier on the shadow side
-const LIMB = 0.032 * HEAD_D;                                        // ≈ 12.5 px — Pranay 25 Dec 2026: "Hands and legs are too thin"; ~2x thicker chunky-cartoon limbs, engine-wide
+const LIMB = 0.042 * HEAD_D;                                        // ≈ 16 px — Pranay 25 Dec 2026: "Hands and legs are too thin"; chunky-cartoon limbs (~2.6x old stick), engine-wide (LightEngine)
 const BODY_TOP = CY + R * 0.78, BODY_H = 0.72 * HEAD_D, BODY_BOT = BODY_TOP + BODY_H;
 const FOOT_Y = 1008;
 const INK = PALETTE.ink;
