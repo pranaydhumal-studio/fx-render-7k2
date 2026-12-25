@@ -540,7 +540,9 @@ const Steamer: React.FC<{t: number}> = ({t}) => {
     <Sign text="STEAM" p={[0, 5.15, -0.4]} s={1.1} bg="#0e4d64" />
     <B m={M.steel} p={[0, 3.35, -0.55]} s={[5.2, 2.5, 2.6]} />
     <B m={M.iron} p={[0, 2.62, 0.78]} s={[4.3, 1.15, 0.12]} />
-    <B m={M.soup} p={[0, 2.62, 0.85]} s={[3.9, 0.85, 0.04]} />
+    <B m={M.iron} p={[0, 2.62, 0.85]} s={[3.9, 0.85, 0.04]} />
+    {[2.38, 2.62, 2.86].map((y) => <B key={y} m={M.steelPlain} p={[0, y, 0.89]} s={[3.9, 0.07, 0.03]} />)}
+    <B m={M.soup} p={[0, 2.24, 0.89]} s={[3.9, 0.12, 0.03]} />
     <B m={M.steelDark} p={[0, 4.72, -0.55]} s={[5.45, 0.28, 2.85]} />
     {[-2.45, 2.45].map((x) => <B key={x} m={M.bluePaint} p={[x, 1.05, -0.4]} s={[0.4, 2.1, 0.4]} />)}
     <B m={M.hazard} p={[0, 1.42, 0.82]} s={[4.35, 0.3, 0.05]} />
@@ -577,7 +579,7 @@ const Mold: React.FC<{t: number}> = ({t}) => {
 const SachetStation: React.FC<{t: number}> = ({t}) => {
   const M = mats(); const fan = t * 9;
   return <group position={[80, 0, 0]}>
-    <Frame w={5.0} h={4.5} /><Sign text="TASTEMAKER" p={[0, 5.05, -0.55]} s={1.1} bg="#8f130b" />
+    <Frame w={5.0} h={4.5} /><Sign text="TASTEMAKER" p={[0, 4.68, -0.55]} s={1.1} bg="#8f130b" />
     <group position={[-1.9, 3.6, -0.7]}>
       <mesh geometry={torG} material={M.steelDark} scale={[0.85, 0.85, 0.7]} />
       <group rotation={[0, 0, fan]}>{[0, 1, 2, 3].map((i) =>
@@ -688,7 +690,7 @@ const EndStation: React.FC<{t: number}> = ({t}) => {
     <Packet p={[1.55, 2.0, -0.35]} s={1.5} r={[0, -0.28, -0.03]} />
     <Cake p={[0.15, 1.42, 0.65]} s={1.05} r={[0.08, -0.35, 0]} />
     <Steam t={t} p={[0.15, 1.9, 0.65]} n={8} big={0.9} />
-    <Sign text="KAISE BANTA HAI?!" p={[-0.2, 4.85, -1.2]} s={1.08} bg="#8f130b" />
+    <Sign text="KAISE BANTA HAI?!" p={[0.25, 4.85, -1.2]} s={0.98} bg="#8f130b" />
     <pointLight position={[0, 4.2, 3.2]} intensity={38} distance={13} color="#ffd9a0" />
   </group>;
 };
