@@ -25,14 +25,14 @@ function canvasTex(w: number, h: number, draw: (g: CanvasRenderingContext2D, r: 
 const floorTex = () => canvasTex(512, 512, (g, r) => {
   g.fillStyle = '#2f363d'; g.fillRect(0, 0, 512, 512);
   for (let i = 0; i < 2600; i++) { const v = 90 + r() * 110; g.fillStyle = `rgba(${v},${v + 8},${v + 16},0.13)`; g.fillRect(r() * 512, r() * 512, 2.5, 2.5); }
-  for (let i = 0; i < 26; i++) { g.fillStyle = 'rgba(255,214,150,0.05)'; g.beginPath(); g.ellipse(r() * 512, r() * 512, 30 + r() * 70, 8 + r() * 16, r() * 3, 0, 7); g.fill(); }
+  for (let i = 0; i < 26; i++) { g.fillStyle = 'rgba(255,214,150,0.025)'; g.beginPath(); g.ellipse(r() * 512, r() * 512, 30 + r() * 70, 8 + r() * 16, r() * 3, 0, 7); g.fill(); }
   g.strokeStyle = '#171d22'; g.lineWidth = 7;
   for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(i * 128, 0); g.lineTo(i * 128, 512); g.stroke(); g.beginPath(); g.moveTo(0, i * 128); g.lineTo(512, i * 128); g.stroke(); }
   g.strokeStyle = 'rgba(255,255,255,0.14)'; g.lineWidth = 2;
   for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(i * 128 + 4, 0); g.lineTo(i * 128 + 4, 512); g.stroke(); }
 }, 24, 8, 11);
 const wallTex = () => canvasTex(1024, 512, (g, r) => {
-  const grad = g.createLinearGradient(0, 0, 0, 512); grad.addColorStop(0, '#66798a'); grad.addColorStop(0.6, '#46545f'); grad.addColorStop(1, '#2e3a42');
+  const grad = g.createLinearGradient(0, 0, 0, 512); grad.addColorStop(0, '#54687a'); grad.addColorStop(0.6, '#3a4954'); grad.addColorStop(1, '#26313a');
   g.fillStyle = grad; g.fillRect(0, 0, 1024, 512);
   for (let i = 0; i < 1600; i++) { g.fillStyle = `rgba(255,255,255,${r() * 0.05})`; g.fillRect(r() * 1024, r() * 512, 3, 3); }
   g.strokeStyle = 'rgba(16,24,30,0.6)'; g.lineWidth = 4;
@@ -54,7 +54,7 @@ const beltTex = () => canvasTex(256, 128, (g, r) => {
   g.fillStyle = 'rgba(255,255,255,0.10)'; g.fillRect(0, 6, 256, 4); g.fillRect(0, 116, 256, 4);
 }, 30, 1, 13);
 const steelTex = () => canvasTex(512, 512, (g, r) => {
-  const grad = g.createLinearGradient(0, 0, 512, 0); grad.addColorStop(0, '#9aa4ae'); grad.addColorStop(0.35, '#c9d1d9'); grad.addColorStop(0.6, '#a7b0b9'); grad.addColorStop(1, '#c2cad2');
+  const grad = g.createLinearGradient(0, 0, 512, 0); grad.addColorStop(0, '#a3abb4'); grad.addColorStop(0.35, '#bcc4cc'); grad.addColorStop(0.6, '#aab2ba'); grad.addColorStop(1, '#b6bec6');
   g.fillStyle = grad; g.fillRect(0, 0, 512, 512);
   for (let i = 0; i < 900; i++) { const x = r() * 512; g.strokeStyle = `rgba(${r() > 0.5 ? '255,255,255' : '70,80,90'},${0.03 + r() * 0.07})`; g.lineWidth = 1; g.beginPath(); g.moveTo(x, 0); g.lineTo(x + (r() - 0.5) * 8, 512); g.stroke(); }
   g.strokeStyle = 'rgba(50,58,66,0.65)'; g.lineWidth = 5; g.strokeRect(4, 4, 504, 504);
@@ -145,7 +145,7 @@ function mats() {
   if (MAT) return MAT;
   const steelT = steelTex(), doughT = doughTex(), cakeT = cakeTex(), oilT = oilTex();
   MAT = {
-    steel: std({map: steelT, bumpMap: steelT, bumpScale: 0.035, metalness: 0.88, roughness: 0.3, envMapIntensity: 1.45}),
+    steel: std({map: steelT, bumpMap: steelT, bumpScale: 0.012, metalness: 0.88, roughness: 0.3, envMapIntensity: 1.45}),
     steelPlain: std({color: '#b9c1ca', metalness: 0.92, roughness: 0.24, envMapIntensity: 1.5}),
     steelDark: std({color: '#5f676f', metalness: 0.9, roughness: 0.42, envMapIntensity: 1.1}),
     iron: std({color: '#2b3036', metalness: 0.78, roughness: 0.5}),
@@ -155,13 +155,13 @@ function mats() {
     hazard: std({map: hazardTex(), roughness: 0.6}),
     gauge: std({map: gaugeTex(), roughness: 0.35, envMapIntensity: 0.8}),
     hotOil: std({map: hotOilTex(), roughness: 0.5}),
-    dough: std({map: doughT, bumpMap: doughT, bumpScale: 0.05, roughness: 0.94}),
+    dough: std({map: doughT, color: '#d9b878', bumpMap: doughT, bumpScale: 0.05, roughness: 0.94}),
     sheet: std({map: doughT, bumpMap: doughT, bumpScale: 0.03, color: '#f2d894', roughness: 0.82, side: THREE.DoubleSide}),
-    strand: new THREE.MeshPhysicalMaterial({color: '#dd941f', roughness: 0.38, clearcoat: 0.55, clearcoatRoughness: 0.4, envMapIntensity: 1.1}),
-    strandPale: new THREE.MeshPhysicalMaterial({color: '#eebd62', roughness: 0.45, clearcoat: 0.4, envMapIntensity: 1.0}),
+    strand: new THREE.MeshPhysicalMaterial({color: '#c97e14', roughness: 0.52, clearcoat: 0.25, clearcoatRoughness: 0.4, envMapIntensity: 1.1}),
+    strandPale: new THREE.MeshPhysicalMaterial({color: '#dda63e', roughness: 0.55, clearcoat: 0.2, envMapIntensity: 1.0}),
     flour: std({color: '#fdf8ec', roughness: 1}),
-    oil: new THREE.MeshPhysicalMaterial({map: oilT, color: '#e08a18', bumpMap: oilT, bumpScale: 0.04, roughness: 0.16, metalness: 0,
-      clearcoat: 0.6, clearcoatRoughness: 0.2, emissive: '#7a3c00', emissiveIntensity: 1.05, envMapIntensity: 1.15}),
+    oil: new THREE.MeshPhysicalMaterial({map: oilT, color: '#d97c10', bumpMap: oilT, bumpScale: 0.04, roughness: 0.16, metalness: 0,
+      clearcoat: 0.6, clearcoatRoughness: 0.2, emissive: '#7a3c00', emissiveIntensity: 1.25, envMapIntensity: 0.9}),
     bubble: std({color: '#ffb84d', roughness: 0.1, transparent: true, opacity: 0.85, emissive: '#a85c00', emissiveIntensity: 0.9, envMapIntensity: 1.6}),
     foam: std({color: '#fff3d6', roughness: 0.35, transparent: true, opacity: 0.8, emissive: '#b87a20', emissiveIntensity: 0.35}),
     cake: std({map: cakeT, bumpMap: cakeT, bumpScale: 0.06, roughness: 0.62, envMapIntensity: 0.7}),
@@ -311,7 +311,7 @@ const Mixer: React.FC<{t: number}> = ({t}) => {
         p={[Math.cos(i * 1.05) * 0.88, 0.18 + 0.09 * Math.sin(t * 5 + i * 2), Math.sin(i * 1.05) * 0.88]}
         s={[0.55, 0.32, 0.55]} />)}
       {[0, 1, 2].map((i) => <S key={'fl' + i} m={M.flour}
-        p={[Math.cos(i * 2.1 + 0.6) * 0.6, 0.42, Math.sin(i * 2.1 + 0.6) * 0.6]} s={[0.42, 0.13, 0.42]} />)}
+        p={[Math.cos(i * 2.1 + 0.6) * 0.6, 0.4, Math.sin(i * 2.1 + 0.6) * 0.6]} s={[0.3, 0.09, 0.3]} />)}
     </group>
     {[-2.0, 2.0].map((x) => <B key={x} m={M.bluePaint} p={[x, 2.5, -0.5]} s={[0.34, 5.0, 0.34]} />)}
     <B m={M.bluePaint} p={[0, 5.05, -0.5]} s={[4.4, 0.4, 0.5]} />
@@ -407,11 +407,7 @@ const Fryer: React.FC<{t: number}> = ({t}) => {
     {cakes.map(([x, z, ry], i) => {
       const bob = Math.sin(t * (2.6 + i * 0.5) + i * 2.1) * 0.055;
       return <group key={i}>
-        <Cake p={[x + Math.sin(t * 0.6 + i) * 0.12, 2.04 + bob, z]} s={0.8} r={[0.04 * Math.sin(t * 2 + i), ry, 0.035 * Math.cos(t * 2.3 + i)]} />
-        <mesh geometry={torG} material={M.foam} position={[x, 1.86 + bob * 0.4, z]}
-          rotation={[Math.PI / 2, 0, 0]} scale={[1.02 + Math.sin(t * 3.4 + i * 2) * 0.07, 0.78, 0.32]} />
-        <mesh geometry={torG} material={M.bubble} position={[x, 1.85, z]}
-          rotation={[Math.PI / 2, 0, 0]} scale={[1.3 + Math.sin(t * 2.2 + i * 3) * 0.1, 1.0, 0.22]} />
+        <Cake p={[x + Math.sin(t * 0.6 + i) * 0.12, 2.04 + bob, z]} s={0.68} r={[0.04 * Math.sin(t * 2 + i), ry, 0.035 * Math.cos(t * 2.3 + i)]} />
       </group>;
     })}
     {/* dense animated bubbles */}
