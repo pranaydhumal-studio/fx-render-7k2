@@ -63,7 +63,7 @@ const DEFS = [
     const s = add(w, SETH, [-1.5, -0.55, -1.05], 'stand', 'neutral', 'seth');
     r.lookAt(WIN, 0.7); s.lookAt(r);
     s.swaps([{ t: 0.9, pose: 'raise', expr: 'stunned' }]);
-    camera(w, F([r], 'close', -0.1, 0.38, 'eye', 46), F([r, s], 'full', 0.05, 0.5, 'eye', 72), { tm: 0.45, dur: 1.5, seed: 52 });
+    camera(w, F([r], 'close', -0.1, 0.38, 'eye', 46), F([r, s], 'full', 0.05, 0.5, 'eye', 72), { tm: 0.35, dur: 1.15, seed: 52 });
     return w;
   }],
   // 3 ENTRY: Meera aisle se chal kar frame me aati hai, Raju+Seth uski taraf dekhte hain
@@ -98,7 +98,7 @@ const DEFS = [
     refs.hole.position.set(1.0, 0.82, -2.24);
     const m = add(w, MEERA_HOST, [-0.75, -0.55, -0.25], 'point', 'happy', 'meera');
     m.lookAt([1.0, 1.42, -2.35], 0.7);
-    camera(w, K([-0.5, 1.35, 3.6], [0.15, 1.05, -1.6], 62), K([-0.25, 1.45, 4.4], [0.2, 1.05, -1.7], 64), { tm: 0.5, dur: 1.2, seed: 55 });
+    camera(w, K([-0.35, 1.5, 3.9], [0.3, 1.1, -1.6], 62), K([-0.15, 1.55, 4.6], [0.3, 1.1, -1.7], 64), { tm: 0.5, dur: 1.2, seed: 55 });
     return w;
   }],
   // 6 ACTION + REVEAL: paratein alag hoti hain, crane-out par BAHAR/BEECH/ANDAR poora dikhta hai
@@ -118,7 +118,7 @@ const DEFS = [
     const m = add(w, MEERA_HOST, [-0.75, -0.55, -0.25], 'push', 'happy', 'meera');
     m.lookAt([1.0, 1.42, -2.35], 0.7);
     m.swaps([{ t: 1.9, pose: 'point', expr: 'happy' }]);
-    camera(w, K([-0.25, 1.45, 4.4], [0.2, 1.05, -1.7], 64), K([0.15, 1.7, 6.6], [0.15, 1.0, -1.8], 68), { tm: 0.4, dur: 1.8, seed: 56 });
+    camera(w, K([-0.15, 1.55, 4.6], [0.3, 1.1, -1.7], 64), K([0.2, 1.65, 5.9], [0.2, 1.05, -1.8], 68), { tm: 0.4, dur: 1.8, seed: 56 });
     return w;
   }],
   // 7 ENTRY: Chacha side se chal kar aata hai, Meera ki taraf sawaal
@@ -170,10 +170,10 @@ const DEFS = [
   [28.423, () => {
     const w = new World({ grade: 'exterior' });
     buildPlace(w, { place: 'runway', board: ['BAHAR WALI', 'PARAT'] });
-    const r = add(w, RAJU, [-1.35, -0.55, -0.7], 'point', 'happy', 'raju');
-    const c = add(w, CHACHA, [-0.25, -0.55, -0.85], 'thumb', 'happy', 'chacha');
+    const r = add(w, RAJU, [-0.85, -0.55, -0.35], 'point', 'happy', 'raju');
+    const c = add(w, CHACHA, [-2.0, -0.55, -0.55], 'thumb', 'happy', 'chacha');
     r.lookAt([2.5, 2.2, -3.5], 0.7); c.lookAt(r);
-    camera(w, K([4.9, 2.5, 1.6], [6.1, 2.1, -3.4], 44), K([0.0, 3.1, 13.5], [0.2, 1.15, -3.2], 68),
+    camera(w, K([4.9, 2.5, 1.6], [6.1, 2.1, -3.4], 44), K([0.4, 3.0, 12.8], [0.5, 1.15, -3.2], 68),
       { tm: 0.45, dur: 2.2, seed: 61, drift: [0.05, 0.01, -0.03] });
     return w;
   }],
