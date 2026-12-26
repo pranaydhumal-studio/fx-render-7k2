@@ -58,6 +58,10 @@ export function setFaceLight(tod: Tod, k = 0, sun?: THREE.Vector3) {
   FACE_U.fCastMul.value.copy(L(a.cast, b.cast)); FACE_U.fCastRimMul.value.copy(L(a.castRim, b.castRim));
   const s = a.shape; FACE_U.fShape.value.set(XV('fT0', s[0]), XV('fT1', s[1]), XV('fz', s[2]), XV('fbrim', s[3]));
   FACE_U.fCastK.value = XV('fcast', tod === 'workshop' ? 0.5 : 1); FACE_U.fChinK.value = XV('fchin', 0.75); FACE_U.fFormK.value = XV('fform', 0.7); FACE_U.fDirK.value = XV('fdir', 0.75); FACE_U.fDbg.value = XV('fdbg', 0);
+  // FLAT FACE, NO SHADOWS ANYWHERE (Pranay 26 Dec 16:45: "Shadow qui hai face par aur peeche nahi chaiye nikal do"):
+  // rim/cast/castRim forced to the lit colour, cast-shadow + chin falloff + hat-brim shadow forced off at root.
+  FACE_U.fRimMul.value.copy(FACE_U.fLitMul.value); FACE_U.fCastMul.value.copy(FACE_U.fLitMul.value); FACE_U.fCastRimMul.value.copy(FACE_U.fLitMul.value);
+  FACE_U.fCastK.value = 0; FACE_U.fChinK.value = 0; FACE_U.fShape.value.w = 0;
   if (tod === 'workshop') FACE_U.fLamp.value.set(...WORKSHOP_LAMP, 1); else FACE_U.fLamp.value.set(0, 0, 0, 0);
 }
 

@@ -737,7 +737,7 @@ const _v = new THREE.Vector3();
 const phaseOf = (name) => { let h = 2166136261; for (const ch of String(name)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0; return (h / 4294967296) * 6; };
 export class Card {
   /** cfg: { id, body, pattern[], tie, hat, hatColor, hair, turn } + cast extras { hairColor, hairTie, sash, glasses, beard, mustache, bindi, earrings } (kit/cast.js). */
-  constructor(cfg, { pose = 'stand', expr = 'neutral', marks = {}, name, contact = true } = {}) {
+  constructor(cfg, { pose = 'stand', expr = 'neutral', marks = {}, name, contact = false } = {}) {
     this.cfg = cfg; this.name = name || cfg.id;
     this.group = new THREE.Group();
     this.pivot = new THREE.Group(); this.group.add(this.pivot);
@@ -750,18 +750,18 @@ export class Card {
     if (this.lit) {
       // lit look: the card takes cast shadows (a sign's shadow across a face); a hidden proxy turned to face the sun casts
       // the card's own shadow, the whole figure laid on the ground away from the sun (shadeCard turns it every frame)
-      this.mesh.castShadow = false; this.mesh.receiveShadow = true;
+      this.mesh.castShadow = false; this.mesh.receiveShadow = false;   // NO shadows anywhere (Pranay 26 Dec 16:45)
       // three.js copies map, alphaTest and side from this material onto the depth material in the shadow pass, so it
       // carries the card's picture, the alpha cut and both sides (never drawn on screen: no colour, no depth)
       this.proxyMat = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, alphaTest: 0.5, side: THREE.DoubleSide });
       this.proxy = new THREE.Mesh(geo, this.proxyMat);
-      this.proxy.castShadow = true; this.proxy.customDepthMaterial = this.depthMat; this.proxy.name = 'card-shadow';
+      this.proxy.castShadow = false; this.proxy.visible = false; this.proxy.customDepthMaterial = this.depthMat; this.proxy.name = 'card-shadow';
       this.pivot.add(this.proxy);
       // part 3: a soft dark patch where the feet meet the ground (the cheap stand-in for ambient occlusion)
       if (contact) { this.contact = contactShadow(LIT.card.contactW, LIT.card.contactD, { strength: LIT.card.contactK }); this.group.add(this.contact); }
     } else {
       // flat look: paper people cast shadows but never take them
-      this.mesh.castShadow = true; this.mesh.receiveShadow = false;
+      this.mesh.castShadow = false; this.mesh.receiveShadow = false;
       this.mesh.customDepthMaterial = this.depthMat;
     }
     this.pivot.add(this.mesh);

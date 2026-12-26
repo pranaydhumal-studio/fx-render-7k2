@@ -24,7 +24,7 @@ const M = (pos, rotY = 0, s = 1) => new THREE.Matrix4().compose(new THREE.Vector
 export function addDaylight(scene, { dir = [-0.55, 0.72, 0.42], sun = 3.8, hemi = 0.32, color = PALETTE.sun, sky = PALETTE.hemiSky, ground = PALETTE.hemiGround } = {}) {
   const s = new THREE.DirectionalLight(color, sun);
   s.userData.dir = new THREE.Vector3(...dir).normalize();
-  s.castShadow = true; s.shadow.mapSize.set(2048, 2048);
+  s.castShadow = false;   // NO shadows anywhere (Pranay 26 Dec 16:45) s.shadow.mapSize.set(2048, 2048);
   s.shadow.bias = -0.0004; s.shadow.normalBias = 0.03;
   scene.add(s, s.target);
   const h = new THREE.HemisphereLight(sky, ground, hemi);

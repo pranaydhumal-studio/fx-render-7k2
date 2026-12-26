@@ -67,19 +67,9 @@ SHADOWMASK
 void main() {
   vec4 tex = texture2D(map, vUv);
   if (tex.a < 0.5) discard;
-  vec3 n = normalize(texture2D(normalMap, vUv).xyz * 2.0 - 1.0);
-  float s = smoothstep(ramp.x, ramp.y, dot(n, keyDir) * 0.5 + 0.5);
-  vec3 L = mix(shadowCol, keyCol, s);
-  float edge = pow(clamp(1.0 - n.z, 0.0, 1.0), 1.5);
-  L += rimCol * rimAmt * edge * (1.0 - s);
-  float lit = 1.0;
-  #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0
-    lit = getShadowMask();
-  #endif
-  // part 6: a cast shadow takes the card down to its own shade colour × castK (never darker than that), so a card standing in
-  // a fence's or a tower's shadow still reads, as in Blender, instead of going black
-  L = mix(min(L, castK * shadowCol), L, lit);
-  vec3 c = tex.rgb * pow(max(L, 0.0), vec3(2.2)) * gain;
+  // FLAT card (Pranay 26 Dec 16:45: "Shadow qui hai face par aur peeche nahi chaiye nikal do"):
+  // no dome shade-side, no lavender shadow colour, no rim, no cast shadow on the card — face is one clean flat colour.
+  vec3 c = tex.rgb * gain;
   gl_FragColor = vec4(c, 0.0);
   #include <fog_fragment>
 }`;
