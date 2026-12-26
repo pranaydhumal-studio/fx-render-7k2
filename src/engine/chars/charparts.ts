@@ -2,6 +2,7 @@
 // texture (cached by key) and mounted on an alpha-tested plane by rig.tsx. Units are metres; canvas drawings use a
 // y-DOWN frame whose origin is the part's pivot (anchor).
 import * as THREE from 'three';
+import {X} from '../look/look';
 export const INK = '#241726';
 
 // ---------- skeleton (metres, adult, before Look.scale) ----------
@@ -258,6 +259,7 @@ const fillInk = (g: G, col: string, w = OUT) => { g.fillStyle = col; g.fill(); i
 const SHADE = '#cfc3d6';                     // multiply colour of the single cel band (cool lilac, like the set's toon ramp)
 /** single cel band: multiply the crescent that is inside `path` but outside `path` shifted by (dx, dy) */
 function celBand(g: G, path: () => void, dx: number, dy: number, col = SHADE) {
+  if (X('noshadow')) return;  // noshadow: flat face/body, no grey cel shade (Pranay 26 Dec)
   g.save(); g.beginPath(); path(); g.clip();
   g.globalCompositeOperation = 'multiply'; g.beginPath(); path(); g.translate(dx, dy); path(); g.translate(-dx, -dy);
   g.fillStyle = col; g.fill('evenodd'); g.restore();

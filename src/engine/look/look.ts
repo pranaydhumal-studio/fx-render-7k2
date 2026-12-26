@@ -23,6 +23,11 @@ export type Tod = 'day' | 'golden' | 'workshop' | 'indoor';
 
 /** soft 5-step toon ramp (linear filtered): deep, slightly cool core shadow -> clean white. Replaces v3 `ramp` (0.47/0.75/1.0 nearest). */
 export const LOOK_RAMP = (() => {
+  // noshadow (Pranay 26 Dec: no shadow on face/background): flat bright ramp, no grey/violet shadow side
+  if (X('noshadow')) {
+    const d = new Uint8Array([232,230,228,255, 242,240,238,255, 250,249,247,255, 255,255,255,255, 255,255,255,255]);
+    const t = new THREE.DataTexture(d, 5, 1, THREE.RGBAFormat); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t;
+  }
   const d = new Uint8Array([
     74, 76, 102, 255,     // core shadow side: ~0.30 of the key, violet-blue bias
     128, 128, 150, 255,
