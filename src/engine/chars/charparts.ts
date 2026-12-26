@@ -35,7 +35,7 @@ type Outfit = 'suit' | 'vest' | 'overalls' | 'dress' | 'kid' | 'kurta' | 'saree'
 export type Look = {
   skin: string; hair: string; hairStyle: HairStyle; hat?: HatKind; hatCol?: string; hatBand?: string;
   outfit: Outfit; main: string; second: string; accent: string; pants?: string; apron?: boolean; dots?: string; lace?: boolean;
-  glasses?: boolean; mustache?: boolean; beard?: string; beardStyle?: 'full' | 'tau'; jacket?: string; bigArms?: boolean; scale?: number; headK?: number; wide?: number; shoe?: string;
+  glasses?: boolean; mustache?: boolean; beard?: string; beardStyle?: 'full' | 'tau'; dastar?: boolean; topi?: boolean; jacket?: string; bigArms?: boolean; scale?: number; headK?: number; wide?: number; shoe?: string;
 };
 // 1930s Oklahoma cast, palette kept to the set's oranges / teals / creams
 export const LOOKS: Record<Who, Look> = {
@@ -66,10 +66,10 @@ export const LOOKS: Record<Who, Look> = {
   arjun: {skin: '#b9825a', hair: '#16100c', hairStyle: 'kid', outfit: 'kid', main: '#f6f1e4', second: '#26324e', accent: '#c0392b', pants: '#26324e', scale: 0.82, headK: 1.08, shoe: '#241f26'},
   gramin6: {skin: '#9a6644', hair: '#3a3030', hairStyle: 'part', outfit: 'kurta', main: '#e8b0a0', second: '#e8b0a0', accent: '#8a3a5a', pants: '#efe8da', jacket: '#7a3b22', mustache: true, wide: 1.08, shoe: '#2a1d1a'},
   // ---- 20-library additions (26 Dec): Sardar Ji / Guddi / Chef ----
-  sardar: {skin: '#c98a5a', hair: '#17171c', hairStyle: 'part', hat: 'pagdi', hatCol: '#7a2436', hatBand: '#a83a4a', outfit: 'kurta', main: '#14666b', second: '#14666b', accent: '#ffd23f', pants: '#efe8da', mustache: true, beard: '#17171c', beardStyle: 'full', wide: 1.08, shoe: '#0d3a3e'},
-  kisan: {skin: '#8f5a33', hair: '#a89f92', hairStyle: 'part', hat: 'pagdi', hatCol: '#f0e2c4', hatBand: '#7a9a3d', outfit: 'kurta', main: '#7a9a3d', second: '#7a9a3d', accent: '#f0e2c4', pants: '#efe8da', mustache: true, beard: '#a89f92', beardStyle: 'tau', wide: 1.05, shoe: '#3a2410'},
+  sardar: {skin: '#c98a5a', hair: '#17171c', hairStyle: 'part', hat: 'cap', dastar: true, hatCol: '#7a2436', hatBand: '#a83a4a', outfit: 'kurta', main: '#14666b', second: '#14666b', accent: '#ffd23f', pants: '#efe8da', mustache: true, beard: '#17171c', beardStyle: 'full', wide: 1.08, shoe: '#0d3a3e'},
+  kisan: {skin: '#8f5a33', hair: '#a89f92', hairStyle: 'part', hat: 'cap', dastar: true, hatCol: '#f0e2c4', hatBand: '#7a9a3d', outfit: 'kurta', main: '#7a9a3d', second: '#7a9a3d', accent: '#f0e2c4', pants: '#efe8da', mustache: true, beard: '#a89f92', beardStyle: 'tau', wide: 1.05, shoe: '#3a2410'},
   guddi: {skin: '#e0aa76', hair: '#1e1612', hairStyle: 'bob', outfit: 'kid', main: '#3f7fbf', second: '#26324e', accent: '#e3262b', scale: 0.72, headK: 1.1, shoe: '#1a1a1f'},
-  chef: {skin: '#dda06b', hair: '#1a1a1f', hairStyle: 'part', hat: 'chefhat', hatCol: '#ffffff', hatBand: '#d8dde4', outfit: 'suit', main: '#f4f6f8', second: '#ffffff', accent: '#c0392b', pants: '#3a3a48', apron: true, mustache: true, shoe: '#1a1618'},
+  chef: {skin: '#dda06b', hair: '#1a1a1f', hairStyle: 'part', hat: 'cap', topi: true, hatCol: '#ffffff', hatBand: '#d8dde4', outfit: 'suit', main: '#f4f6f8', second: '#ffffff', accent: '#c0392b', pants: '#3a3a48', apron: true, mustache: true, shoe: '#1a1618'},
 };
 
 // ---------- SHAPE language per character (see review_shape/SHAPE_GUIDE.md) ----------
@@ -653,18 +653,33 @@ export function hatTex(who: Who, view: View): PartTex | null {
       g.beginPath(); g.arc(fx, by - 0.04, 0.014, 0, 7); fillInk(g, '#f2b234', 0.005);
     } else if (L.hat === 'cap') {
       // crown puffs forward over a pointed peak (side) / a shield-shaped peak (front)
-      const C = sd ? () => { g.moveTo(-rx * 1.06, by + 0.02); g.bezierCurveTo(-rx * 1.2, by - 0.2, rx * 1.0, by - 0.23, rx * 1.22, by - 0.01); g.quadraticCurveTo(0, by + 0.05, -rx * 1.06, by + 0.02); g.closePath(); }
-        : () => { g.moveTo(-rx * 1.08, by + 0.02); g.bezierCurveTo(-rx * 1.24, by - 0.17, rx * 1.1, by - 0.21, rx * 1.14, by - 0.0); g.quadraticCurveTo(0, by + 0.05, -rx * 1.08, by + 0.02); g.closePath(); };
+      // dastar/topi morph (Pranay 26 Dec: pagdi flat cap jaisi lagi): taller dome, no peak.
+      // NOTE: separate 'pagdi'/'chefhat' branches blacked the whole scene in cloud renders
+      // (isolated 26 Dec, cause unknown); dastar therefore rides the proven cap branch.
+      const tall = L.dastar ? 0.24 : L.topi ? 0.34 : 0;
+      const C = sd ? () => { g.moveTo(-rx * 1.06, by + 0.02); g.bezierCurveTo(-rx * 1.2, by - 0.2 - tall, rx * 1.0, by - 0.23 - tall, rx * 1.22, by - 0.01); g.quadraticCurveTo(0, by + 0.05, -rx * 1.06, by + 0.02); g.closePath(); }
+        : () => { g.moveTo(-rx * 1.08, by + 0.02); g.bezierCurveTo(-rx * 1.24, by - 0.17 - tall, rx * 1.1, by - 0.21 - tall, rx * 1.14, by - 0.0); g.quadraticCurveTo(0, by + 0.05, -rx * 1.08, by + 0.02); g.closePath(); };
       inkUnder(g, C, 0.6);
       g.beginPath(); C(); g.fillStyle = col; g.fill(); celBand(g, C, 0.04, 0.02, '#c8bccf');
       g.save(); g.beginPath(); C(); g.clip(); g.lineWidth = 0.004; g.strokeStyle = 'rgba(36,23,38,.35)';
-      for (const a of [-0.6, -0.2, 0.2, 0.6]) { g.beginPath(); g.moveTo(sd * rx * 0.1, by - 0.13); g.lineTo(a * rx * 1.4, by + 0.03); g.stroke(); } g.restore();
+      for (const a of [-0.6, -0.2, 0.2, 0.6]) { g.beginPath(); g.moveTo(sd * rx * 0.1, by - 0.13 - tall); g.lineTo(a * rx * 1.4, by + 0.03); g.stroke(); } g.restore();
+      if (L.dastar || L.topi) {
+        // wrap layers / topi band + front fold, drawn over the dome
+        brush(g, [-rx * 1.06, by + 0.01], [0, by - 0.08], [rx * 1.06, by - 0.01], 0.030, 0.044, 0.030, band);
+        brush(g, [-rx * 1.0, by - 0.14], [0, by - 0.24], [rx * 1.0, by - 0.17], 0.026, 0.038, 0.026, band);
+        if (L.dastar) {
+          brush(g, [-rx * 0.74, by - 0.29], [0, by - 0.38], [rx * 0.74, by - 0.32], 0.022, 0.032, 0.022, band);
+          brush(g, [0, by - 0.44], [rx * 0.04, by - 0.22], [0, by + 0.03], 0.006, 0.010, 0.006, 'rgba(36,23,38,.55)');
+        }
+      }
       g.beginPath(); C(); inkS(g);
-      g.beginPath(); g.arc(sd * rx * 0.1, by - 0.13, 0.016, 0, 7); fillInk(g, col, 0.006);
-      g.beginPath();
-      if (sd) { g.moveTo(rx * 0.2, by + 0.015); g.lineTo(rx * 1.5, by + 0.07); g.quadraticCurveTo(rx * 1.0, by + 0.075, rx * 0.25, by + 0.05); g.closePath(); }
-      else { g.moveTo(-rx * 0.8, by + 0.02); g.quadraticCurveTo(0, by - 0.005, rx * 0.8, by + 0.02); g.lineTo(rx * 0.66, by + 0.06); g.quadraticCurveTo(0, by + 0.09, -rx * 0.66, by + 0.06); g.closePath(); }
-      fillInk(g, col);
+      if (!L.dastar && !L.topi) {
+        g.beginPath(); g.arc(sd * rx * 0.1, by - 0.13, 0.016, 0, 7); fillInk(g, col, 0.006);
+        g.beginPath();
+        if (sd) { g.moveTo(rx * 0.2, by + 0.015); g.lineTo(rx * 1.5, by + 0.07); g.quadraticCurveTo(rx * 1.0, by + 0.075, rx * 0.25, by + 0.05); g.closePath(); }
+        else { g.moveTo(-rx * 0.8, by + 0.02); g.quadraticCurveTo(0, by - 0.005, rx * 0.8, by + 0.02); g.lineTo(rx * 0.66, by + 0.06); g.quadraticCurveTo(0, by + 0.09, -rx * 0.66, by + 0.06); g.closePath(); }
+        fillInk(g, col);
+      }
     } else if (L.hat === 'pagdi') {
       // Maroon dastar: ellipse dome (proven primitive; bezier-path versions blacked the scene)
       // wider than skull, wrap bands + front fold as brush strokes, band above brows.
