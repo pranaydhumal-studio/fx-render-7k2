@@ -37,6 +37,9 @@ export const HEAD_SHAPE_NAMES = Object.keys(HEAD_SHAPES);
 const shapeOf = (cfg = {}) => HEAD_SHAPES[cfg.headShape] || HEAD_SHAPES.round;
 /** Half-width of this skull at eye level, in px — for glasses temples, earrings, side locks. */
 const headHalfW = (cfg = {}) => Math.max(...Array.from({ length: 73 }, (_, i) => Math.abs(shapeOf(cfg).pt((i / 72) * Math.PI * 2)[0])));
+/** Half-width of this skull at height v (sin units, -1 crown .. +1 chin) — earrings sit ON the outline. */
+const headWidthAt = (cfg = {}, v = 0) => Math.max(10, ...Array.from({ length: 145 }, (_, i) => shapeOf(cfg).pt((i / 144) * Math.PI * 2))
+  .filter(([, y]) => Math.abs(y / R - v) < 0.07).map(([x]) => Math.abs(x)));
 function headPath(ctx, cfg = {}, grow = () => 0) {
   const sh = shapeOf(cfg);
   ctx.beginPath();
@@ -414,8 +417,8 @@ function drawFaceExtras(ctx, cfg, fx, ey, turn) {
   if (cfg.bindi) { ctx.fillStyle = cfg.bindi; ctx.beginPath(); ctx.arc(fx, ey - R * 0.34, 11, 0, Math.PI * 2); ctx.fill(); stroke(ctx, 3.5); }
   if (cfg.earrings) {
     for (const sd of [-1, 1]) {
-      ctx.fillStyle = cfg.earrings; ctx.beginPath(); ctx.arc(CX + sd * headHalfW(cfg) * 0.97, CY + R * 0.42, 13, 0, Math.PI * 2); ctx.fill(); stroke(ctx, 4.5);
-      ctx.beginPath(); ctx.arc(CX + sd * headHalfW(cfg) * 0.97, CY + R * 0.42 + 24, 8, 0, Math.PI * 2); ctx.fill(); stroke(ctx, 4);
+      ctx.fillStyle = cfg.earrings; ctx.beginPath(); ctx.arc(CX + sd * headWidthAt(cfg, 0.42), CY + R * 0.42, 13, 0, Math.PI * 2); ctx.fill(); stroke(ctx, 4.5);
+      ctx.beginPath(); ctx.arc(CX + sd * headWidthAt(cfg, 0.42), CY + R * 0.42 + 24, 8, 0, Math.PI * 2); ctx.fill(); stroke(ctx, 4);
     }
   }
 }
