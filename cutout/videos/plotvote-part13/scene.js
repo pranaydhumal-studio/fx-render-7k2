@@ -62,7 +62,7 @@ const DEFS = [
   shot({'milo': ['point', 'surprised'], 'guard': ['lean', 'neutral'], 'yaw': -0.3, 'x': 0.44, 'gaze': 'atm', 'miloPos': [0.0, 0, -0.7], 'billOut': 1, 'speak': 'milo', 'screen': ['IT KNOWS', 'EVERYTHING']}),
   shot({'milo': ['lean', 'neutral'], 'guard': ['point', 'neutral'], 'yaw': 0.15, 'x': 0.5, 'blackCard': true, 'gaze': 'atm', 'speak': 'guard', 'screen': ['CAMERA', 'GREEN']}),
   shot({'milo': ['point', 'shout'], 'guard': ['stunned', 'stunned'], 'size': 'close', 'yaw': 0.28, 'x': 0.52, 'blackCard': true, 'speak': 'milo', 'screen': ['ONE PERSON', 'YOU TRUST']}),
-  shot({'milo': ['shrug', 'surprised'], 'guard': ['raise', 'shout'], 'yaw': -0.1, 'x': 0.48, 'angle': 'low', 'speak': 'guard', 'screen': ['CHOOSE', 'WRONG\u2026']}),
+  shot({'milo': ['shrug', 'surprised'], 'guard': ['raise', 'shout'], 'yaw': -0.1, 'x': 0.48, 'speak': 'guard', 'screen': ['CHOOSE', 'WRONG\u2026']}),
   shot({'milo': ['point', 'surprised'], 'guard': ['point', 'neutral'], 'yaw': 0, 'x': 0.5, 'gaze': 'camera', 'miloPos': [-0.36, 0, -0.45], 'guardPos': [-1.36, 0, -0.62], 'speak': 'milo', 'screen': ['YOUR VOTE', 'DECIDES']}),
 ];
 
