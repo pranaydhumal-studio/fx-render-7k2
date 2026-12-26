@@ -32,6 +32,17 @@ const HEAD_SHAPES = {
   wide:     { face: { dx: 0.36, ey: -0.03, my: 0.38 }, pt: (a) => [Math.cos(a) * R * 1.19, Math.sin(a) * R * 0.85] },    // chauda, chhota
   pear:     { face: { dx: 0.33, ey: -0.04, my: 0.42 }, pt: (a) => { const c = Math.cos(a), v = Math.sin(a); return [c * R * (0.80 + 0.40 * (v + 1) / 2), v * R * 0.97]; } }, // upar patla, neeche chauda
   diamond:  { face: { dx: 0.30, ey: 0, my: 0.44 }, pt: (a) => { const c = Math.cos(a), v = Math.sin(a); return [c * R * (0.76 + 0.38 * (1 - v * v)), v * R * 1.09]; } }, // gaal chaade, maattha-thuddi patle
+  // ---- 10 more skulls for the 20-character library (Pranay 26 Dec 2026 16:41 IST: "20 characters banao")
+  heart:    { face: { dx: 0.32, ey: -0.06, my: 0.34 }, pt: (a) => { const c = Math.cos(a), v = Math.sin(a), d = Math.max(0, v); return [c * R * (1.08 - 0.62 * d * d), v * R * (v < 0 ? 0.94 : 1.12)]; } }, // chauda maattha, nokdaar chhoti thuddi
+  trapezoid:{ face: { dx: 0.30, ey: -0.02, my: 0.42 }, pt: (a) => { const c = Math.cos(a), v = Math.sin(a); return [Math.sign(c) * Math.pow(Math.abs(c), 0.72) * R * (0.82 + 0.30 * (v + 1) / 2), Math.sign(v) * Math.pow(Math.abs(v), 0.8) * R * 0.98]; } }, // upar patla, chauda chaukor jabda
+  shield:   { face: { dx: 0.31, ey: -0.04, my: 0.40 }, pt: (a) => { const c = Math.cos(a), v = Math.sin(a); return [c * R * (v < -0.2 ? 1.02 : 1.02 - 0.42 * Math.pow((v + 0.2) / 1.2, 2)), v * R * (v < 0 ? 0.88 : 1.08)]; } }, // chapta upar, neeche dhalan
+  barrel:   { face: { dx: 0.33, ey: 0, my: 0.40 }, pt: (a) => { const c = Math.cos(a), v = Math.sin(a); return [Math.sign(c) * Math.pow(Math.abs(c), 0.55) * R * (0.94 + 0.14 * (1 - v * v)), Math.sign(v) * Math.pow(Math.abs(v), 0.72) * R * 0.92]; } }, // beech me phoola, chapta upar-neeche
+  teardrop: { face: { dx: 0.28, ey: 0.06, my: 0.46 }, pt: (a) => { const c = Math.cos(a), v = Math.sin(a); return [c * R * (0.62 + 0.48 * (v + 1) / 2), v * R * 1.10]; } }, // patla upar, gol bhara neeche
+  angular:  { face: { dx: 0.30, ey: -0.02, my: 0.42 }, pt: (a) => { const c = Math.cos(a), v = Math.sin(a); return [Math.sign(c) * Math.pow(Math.abs(c), 0.45) * R * (0.98 - 0.18 * Math.abs(v)), Math.sign(v) * Math.pow(Math.abs(v), 0.55) * R * 1.02]; } }, // kone-daar hexagon jaisa
+  dome:     { face: { dx: 0.34, ey: 0.02, my: 0.40 }, pt: (a) => { const c = Math.cos(a), v = Math.sin(a); return [c * R * 1.10, v < 0 ? v * R * 1.02 : Math.pow(v, 0.6) * R * 0.80]; } }, // bada gol gumbad, chapti thuddi
+  capsule:  { face: { dx: 0.26, ey: 0, my: 0.48 }, pt: (a) => { const c = Math.cos(a), v = Math.sin(a); return [Math.sign(c) * Math.pow(Math.abs(c), 0.62) * R * 0.84, v * R * 1.16]; } }, // lamba, seedhe kinare
+  wedge:    { face: { dx: 0.30, ey: -0.08, my: 0.32 }, pt: (a) => { const c = Math.cos(a), v = Math.sin(a); return [c * R * (1.14 - 0.55 * (v + 1) / 2), v * R * 0.96]; } }, // upar bahut chauda, neeche sankra
+  bulb:     { face: { dx: 0.30, ey: 0.04, my: 0.44 }, pt: (a) => { const c = Math.cos(a), v = Math.sin(a); return [c * R * (0.74 + 0.44 * Math.exp(-Math.pow(v - 0.35, 2) / 0.18)), v * R * 1.04]; } }, // neeche gol gaal, patla maattha
 };
 export const HEAD_SHAPE_NAMES = Object.keys(HEAD_SHAPES);
 const shapeOf = (cfg = {}) => HEAD_SHAPES[cfg.headShape] || HEAD_SHAPES.round;
