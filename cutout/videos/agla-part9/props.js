@@ -96,7 +96,7 @@ export function makeCounter(screen = ['NAAM', 'KISI AUR KA']) {
   // file stack on counter left
   for (let i = 0; i < 3; i++) g.add(rbox(0.42, 0.055, 0.32, 0.015, ['#e67e22', '#3f9a5c', '#34479a'][i], -0.72, 1.14 + i * 0.06, -0.18));
   // uniform shirt on hanger stand, right of counter (recognisable: collar, sleeves, buttons, pocket)
-  const stand = new THREE.Group(); stand.position.set(1.28, 0, -0.25);
+  const stand = new THREE.Group(); stand.position.set(0.98, 0, -0.1);
   const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.95, 10), M('#5f3d22'));
   pole.position.y = 0.98; pole.castShadow = true; stand.add(pole);
   stand.add(box(0.55, 0.06, 0.4, '#5f3d22', 0, 0.03, 0));
@@ -108,7 +108,7 @@ export function makeCounter(screen = ['NAAM', 'KISI AUR KA']) {
   tag.position.set(0, 0.92, 0.05); stand.add(tag);
   g.add(stand);
   const sh = contactShadow(2.2, 1.2); sh.position.set(0.2, 0.02, 0.1); g.add(sh);
-  g.position.set(0.72, 0, -1.55);
+  g.position.set(0.58, 0, -1.55); g.scale.setScalar(0.94);
   return g;
 }
 export function receiptPaper() {
@@ -138,7 +138,7 @@ export function buildOffice(w, { screen = ['NAAM', 'KISI AUR KA'] } = {}) {
   s.add(box(0.3, 4.4, 9, lightsOut ? '#2c3947' : '#7aa3c4', 3.6, 2.2, 0.5));
   // BANK sign (uncropped, above ATM)
   const bank = sign(['OFFICE'], 1.9, 0.42, { w: 768, h: 160, bg: '#16283a', fg: '#ffd23f', accent: '#ffd23f' });
-  bank.position.set(-0.35, 3.3, -2.56); s.add(bank);
+  bank.position.set(-0.75, 3.3, -2.56); s.add(bank);
   const sub = sign(['DUTY KAL 9 BAJE'], 1.25, 0.26, { w: 640, h: 128, bg: '#ffffff', fg: '#16283a', accent: '#e3262b' });
   sub.position.set(-1.5, 2.72, -2.56); s.add(sub);
   // windows left with city buildings outside
