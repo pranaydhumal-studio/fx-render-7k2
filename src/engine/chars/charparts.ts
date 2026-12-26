@@ -27,15 +27,15 @@ const LIMB = '#3a2a2c';                 // stick limbs (reference: dark sticks +
 const LIMB_INK = 0.0105;                // limb/hand/foot outline (was 9 mm)
 
 export type Who = 'goldman' | 'woman' | 'man' | 'grandma' | 'youngman' | 'youngwoman' | 'shopper' | 'shopper2' | 'kid' | 'magee' | 'preacher' | 'rancher' | 'cop'
-  | 'gymbro' | 'lalbihari' | 'chacha' | 'babu' | 'patni' | 'gramin1' | 'gramin2' | 'gramin3' | 'gramin4' | 'gramin5' | 'gramin6' | 'arjun';
+  | 'gymbro' | 'lalbihari' | 'chacha' | 'babu' | 'patni' | 'gramin1' | 'gramin2' | 'gramin3' | 'gramin4' | 'gramin5' | 'gramin6' | 'arjun' | 'sardar' | 'guddi' | 'chef';
 export type View = 'front' | 'side' | 'back';
 type HairStyle = 'part' | 'bob' | 'bun' | 'slick' | 'kid' | 'wave';
-type HatKind = 'fedora' | 'cloche' | 'cap' | 'boater';
+type HatKind = 'fedora' | 'cloche' | 'cap' | 'boater' | 'pagdi' | 'chefhat';
 type Outfit = 'suit' | 'vest' | 'overalls' | 'dress' | 'kid' | 'kurta' | 'saree';
 export type Look = {
   skin: string; hair: string; hairStyle: HairStyle; hat?: HatKind; hatCol?: string; hatBand?: string;
   outfit: Outfit; main: string; second: string; accent: string; pants?: string; apron?: boolean; dots?: string; lace?: boolean;
-  glasses?: boolean; mustache?: boolean; jacket?: string; bigArms?: boolean; scale?: number; headK?: number; wide?: number; shoe?: string;
+  glasses?: boolean; mustache?: boolean; beard?: string; jacket?: string; bigArms?: boolean; scale?: number; headK?: number; wide?: number; shoe?: string;
 };
 // 1930s Oklahoma cast, palette kept to the set's oranges / teals / creams
 export const LOOKS: Record<Who, Look> = {
@@ -65,6 +65,10 @@ export const LOOKS: Record<Who, Look> = {
   gymbro: {skin: '#c98a5e', hair: '#16100c', hairStyle: 'slick', outfit: 'vest', main: '#ffd21f', second: '#f6f1e4', accent: '#ffd21f', pants: '#1c1c22', bigArms: true, wide: 1.12, shoe: '#f6f1e4'},
   arjun: {skin: '#b9825a', hair: '#16100c', hairStyle: 'kid', outfit: 'kid', main: '#f6f1e4', second: '#26324e', accent: '#c0392b', pants: '#26324e', scale: 0.82, headK: 1.08, shoe: '#241f26'},
   gramin6: {skin: '#9a6644', hair: '#3a3030', hairStyle: 'part', outfit: 'kurta', main: '#e8b0a0', second: '#e8b0a0', accent: '#8a3a5a', pants: '#efe8da', jacket: '#7a3b22', mustache: true, wide: 1.08, shoe: '#2a1d1a'},
+  // ---- 20-library additions (26 Dec): Sardar Ji / Guddi / Chef ----
+  sardar: {skin: '#c98a5a', hair: '#17171c', hairStyle: 'part', hat: 'pagdi', hatCol: '#7a2436', hatBand: '#a83a4a', outfit: 'kurta', main: '#14666b', second: '#14666b', accent: '#ffd23f', pants: '#efe8da', mustache: true, beard: '#17171c', wide: 1.08, shoe: '#0d3a3e'},
+  guddi: {skin: '#e0aa76', hair: '#1e1612', hairStyle: 'bob', outfit: 'kid', main: '#3f7fbf', second: '#26324e', accent: '#e3262b', scale: 0.72, headK: 1.1, shoe: '#1a1a1f'},
+  chef: {skin: '#dda06b', hair: '#1a1a1f', hairStyle: 'part', hat: 'chefhat', hatCol: '#ffffff', hatBand: '#d8dde4', outfit: 'suit', main: '#f4f6f8', second: '#ffffff', accent: '#c0392b', pants: '#3a3a48', apron: true, mustache: true, shoe: '#1a1618'},
 };
 
 // ---------- SHAPE language per character (see review_shape/SHAPE_GUIDE.md) ----------
@@ -98,6 +102,9 @@ export const SHAPES: Record<Who, Shape> = {   // FACES: all heads are balls now 
   gramin6:    {w: 1.05, h: 0.97, jaw: 0.12, sq: 2.4, sk: 0.03, lean: 0.0, tilt: 0.0},
   gymbro:     {w: 1.03, h: 0.98, jaw: 0.08, sq: 2.3, sk: 0.02, lean: 0.01, tilt: -0.06},
   arjun:      {w: 1.02, h: 0.98, jaw: -0.02, sq: 2.05, sk: 0.03, lean: -0.01, tilt: 0.0},
+  sardar:     {w: 0.99, h: 1.0, jaw: 0.1, sq: 2.15, sk: 0.0, lean: 0.01, tilt: 0.0},       // teardrop, full beard
+  guddi:      {w: 1.03, h: 0.96, jaw: -0.02, sq: 2.0, sk: 0.02, lean: -0.01, tilt: 0.0},  // dome school girl
+  chef:       {w: 0.98, h: 1.01, jaw: 0.04, sq: 2.25, sk: -0.02, lean: 0.0, tilt: 0.0},   // capsule
 };
 type Pt = [number, number];
 /** filled brush stroke along a quadratic curve p0-c-p1 with width w0 -> wm (middle) -> w1 (pointed or blunt ends) */
@@ -591,6 +598,17 @@ export function headTex(who: Who, view: View): PartTex {
     g.beginPath(); P(); inkS(g);
     if (view === 'front') hairFront(g, L, rx, ry);
     else hairSideBack(g, L, rx, ry, view);
+    if (L.beard && view !== 'back') { // full beard following jaw, mouth left clear
+      const bx = view === 'side' ? rx * 0.18 : 0;
+      g.beginPath();
+      g.moveTo(bx - rx * 0.92, -ry * 0.05);
+      g.bezierCurveTo(bx - rx * 0.98, ry * 0.55, bx - rx * 0.55, ry * 1.02, bx, ry * 1.04);
+      g.bezierCurveTo(bx + rx * 0.55, ry * 1.02, bx + rx * 0.98, ry * 0.55, bx + rx * 0.92, -ry * 0.05);
+      g.bezierCurveTo(bx + rx * 0.62, ry * 0.34, bx + rx * 0.34, ry * 0.42, bx, ry * 0.42);
+      g.bezierCurveTo(bx - rx * 0.34, ry * 0.42, bx - rx * 0.62, ry * 0.34, bx - rx * 0.92, -ry * 0.05);
+      g.closePath(); g.fillStyle = L.beard; g.fill();
+      g.beginPath(); ell(g, bx, ry * 0.60, rx * 0.30, ry * 0.17); g.fillStyle = FACE; g.fill(); // mouth window
+    }
     if (view === 'side') { g.beginPath(); ell(g, -rx * 0.18, ry * 0.12, 0.03 * k, 0.042 * k); fillInk(g, L.skin, 0.009); g.beginPath(); g.arc(-rx * 0.18, ry * 0.12, 0.016 * k, -1.2, 1.2); g.lineWidth = 0.005; g.stroke(); }
     if (view === 'back' && L.hairStyle !== 'bob' && L.hairStyle !== 'wave') for (const sx of [-1, 1]) { g.beginPath(); ell(g, sx * rx * 1.0, ry * 0.12, 0.028 * k, 0.04 * k); fillInk(g, FACE, 0.009); }   // FACES: ears = "back of the head" cue
     if (view === 'back') { g.beginPath(); g.moveTo(-0.05, ry * 0.86); g.quadraticCurveTo(0, ry * 0.68, 0.05, ry * 0.75); g.lineWidth = 0.005; g.strokeStyle = 'rgba(36,23,38,.4)'; g.stroke(); }
@@ -656,6 +674,35 @@ export function hatTex(who: Who, view: View): PartTex | null {
       if (sd) { g.moveTo(rx * 0.2, by + 0.015); g.lineTo(rx * 1.5, by + 0.07); g.quadraticCurveTo(rx * 1.0, by + 0.075, rx * 0.25, by + 0.05); g.closePath(); }
       else { g.moveTo(-rx * 0.8, by + 0.02); g.quadraticCurveTo(0, by - 0.005, rx * 0.8, by + 0.02); g.lineTo(rx * 0.66, by + 0.06); g.quadraticCurveTo(0, by + 0.09, -rx * 0.66, by + 0.06); g.closePath(); }
       fillInk(g, col);
+    } else if (L.hat === 'pagdi') {
+      // maroon dastar: wide dome with layered diagonal wraps, band above brows
+      const C = () => { g.moveTo(-rx * 1.08, by + 0.06);
+        g.bezierCurveTo(-rx * 1.18, by - 0.30, -rx * 0.45, by - 0.44, 0, by - 0.44);
+        g.bezierCurveTo(rx * 0.55, by - 0.44, rx * 1.18, by - 0.28, rx * 1.08, by + 0.06);
+        g.quadraticCurveTo(0, by + 0.13, -rx * 1.08, by + 0.06); g.closePath(); };
+      inkUnder(g, C, 0.6);
+      g.beginPath(); C(); g.fillStyle = col; g.fill();
+      g.save(); g.beginPath(); C(); g.clip();
+      g.strokeStyle = band; g.lineWidth = 0.045;
+      for (let i = -2; i < 4; i++) { g.beginPath(); g.moveTo(-rx * 1.2, by - 0.02 - i * 0.09);
+        g.quadraticCurveTo(0, by - 0.16 - i * 0.09, rx * 1.2, by - 0.06 - i * 0.09); g.stroke(); }
+      g.fillStyle = band; g.beginPath(); g.ellipse(rx * 0.18, by - 0.30, rx * 0.30, 0.075, -0.35, 0, 7); g.fill();
+      g.restore();
+      g.beginPath(); C(); inkS(g);
+    } else if (L.hat === 'chefhat') {
+      // tall white chef topi: band + puffy crown
+      const C = () => { g.moveTo(-rx * 0.82, by + 0.05); g.lineTo(-rx * 0.78, by - 0.30);
+        g.bezierCurveTo(-rx * 1.05, by - 0.52, -rx * 0.4, by - 0.66, 0, by - 0.64);
+        g.bezierCurveTo(rx * 0.45, by - 0.66, rx * 1.05, by - 0.50, rx * 0.78, by - 0.30);
+        g.lineTo(rx * 0.82, by + 0.05); g.quadraticCurveTo(0, by + 0.11, -rx * 0.82, by + 0.05); g.closePath(); };
+      inkUnder(g, C, 0.6);
+      g.beginPath(); C(); g.fillStyle = col; g.fill();
+      g.save(); g.beginPath(); C(); g.clip();
+      g.fillStyle = band; g.fillRect(-rx, by - 0.045, rx * 2, 0.075);
+      g.strokeStyle = 'rgba(36,23,38,.25)'; g.lineWidth = 0.006;
+      for (const a of [-0.5, -0.18, 0.18, 0.5]) { g.beginPath(); g.moveTo(a * rx, by - 0.30); g.lineTo(a * rx * 1.25, by - 0.58); g.stroke(); }
+      g.restore();
+      g.beginPath(); C(); inkS(g);
     }
   });
 }
