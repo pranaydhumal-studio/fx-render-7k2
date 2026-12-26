@@ -96,7 +96,7 @@ export function makeCounter(screen = ['NAAM', 'KISI AUR KA']) {
   // file stack on counter left
   for (let i = 0; i < 3; i++) g.add(rbox(0.42, 0.055, 0.32, 0.015, ['#e67e22', '#3f9a5c', '#34479a'][i], -0.72, 1.14 + i * 0.06, -0.18));
   // uniform shirt on hanger stand, right of counter (recognisable: collar, sleeves, buttons, pocket)
-  const stand = new THREE.Group(); stand.position.set(0.98, 0, -0.1);
+  const stand = new THREE.Group(); stand.position.set(0.88, 0, -0.05);
   const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.95, 10), M('#5f3d22'));
   pole.position.y = 0.98; pole.castShadow = true; stand.add(pole);
   stand.add(box(0.55, 0.06, 0.4, '#5f3d22', 0, 0.03, 0));
@@ -108,7 +108,7 @@ export function makeCounter(screen = ['NAAM', 'KISI AUR KA']) {
   tag.position.set(0, 0.92, 0.05); stand.add(tag);
   g.add(stand);
   const sh = contactShadow(2.2, 1.2); sh.position.set(0.2, 0.02, 0.1); g.add(sh);
-  g.position.set(0.58, 0, -1.55); g.scale.setScalar(0.94);
+  g.position.set(0.3, 0, -1.55); g.scale.setScalar(0.92);
   return g;
 }
 export function receiptPaper() {
@@ -173,7 +173,7 @@ export function buildOffice(w, { screen = ['NAAM', 'KISI AUR KA'] } = {}) {
   s.add(box(0.16, 0.035, 0.03, '#16283a', 2.42, 2.9, -2.62));
   // poster: rates
   const poster = sign(['RECEIPT', '₹500'], 0.72, 0.98, { w: 384, h: 512, bg: '#fff6e0', fg: '#16283a', accent: '#e3262b' });
-  poster.position.set(-1.62, 1.8, -2.56); s.add(poster);
+  poster.position.set(-1.35, 1.8, -2.56); s.add(poster);
   // desk right background with monitor + chair
   s.add(rbox(1.7, 0.09, 0.75, 0.03, '#8a5a34', 2.45, 0.78, -1.15));
   s.add(box(0.09, 0.75, 0.65, '#6e4525', 1.7, 0.38, -1.15));

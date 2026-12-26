@@ -11,7 +11,7 @@ const T = [0.0, 3.856, 6.973, 10.415, 13.78, 17.351, 21.285, 24.694, 28.785, 31.
 const END = 43.811;
 
 function shot({ screen, rohan = ['stand', 'neutral'], officer = ['stand', 'neutral'],
-  rohanPos = [-0.36, 0, -0.55], officerPos = [-1.08, 0, -0.78],
+  rohanPos = [-0.52, 0, -0.55], officerPos = [-1.22, 0, -0.78],
   size = 'medium', yaw = -0.15, x = 0.46, angle = 'eye', holdReceipt = false,
   swapsR = [], swapsO = [], speak = 'rohan', gaze = 'partner' }) {
   return () => {
@@ -56,7 +56,7 @@ const DEFS = [
   shot({ speak: 'rohan', screen: ['UNIFORM', '₹300'], rohan: ['shrug', 'surprised'], officer: ['hips', 'neutral'], yaw: -0.35, x: 0.4 }),
   shot({ speak: 'officer', screen: ['PEHLA DIN', 'AAKHRI?'], rohan: ['stunned', 'surprised'], officer: ['point', 'angry'], size: 'medium', yaw: 0.08, x: 0.48 }),
   shot({ speak: 'rohan', gaze: 'camera', screen: ['VOTE', 'KARO!'], rohan: ['point', 'surprised'], officer: ['point', 'neutral'],
-    rohanPos: [-0.32, 0, -0.45], officerPos: [-1.02, 0, -0.62], size: 'medium', yaw: 0, x: 0.5 }),
+    rohanPos: [-0.46, 0, -0.45], officerPos: [-1.16, 0, -0.62], size: 'medium', yaw: 0, x: 0.5 }),
 ];
 
 const shots = DEFS.map((build, i) => ({
