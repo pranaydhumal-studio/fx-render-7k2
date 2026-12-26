@@ -9,7 +9,7 @@ export const CAPS_SIZE = 118;
 export const OVERLAY = {
   badge: "?! HAIRAAN HUB",
   hud: "FEB = 28 DIN?!",
-  voteAt: 35.048,
+  voteAt: 36.896,
   vote: '+ FOLLOW KARO',
   bigFn: (t: number) => t < 2.2 ? {text: "FEBRUARY 28 KYUN?!", top: 250, size: 84, col: '#ffd21f', scale: 1, rot: -2} : null,
 };

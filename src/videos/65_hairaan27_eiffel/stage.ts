@@ -14,9 +14,9 @@ export function stage(f: number): Stage {
   const crowd = ['shopper2', 'kid', 'grandma', 'rancher'] as const;
   crowd.forEach((who, i) => Pp.push({who, p: [-4.2 + i * 2.6, 0, 6.9], act: i % 2 ? 'wave' : 'idle', expr: 'happy', bg: true, seed: i + 11}));
   const seth = (act: any, expr: any, gaze: any, talk = false, p: V3 = R) =>
-    Pp.push({who: 'youngman', seed: 21, p, ...seq(f, [[SS[sc], act, expr]]), gaze, talk});
+    Pp.push({who: 'kisan', seed: 21, p, ...seq(f, [[SS[sc], act, expr]]), gaze, talk});
   const meera = (act: any, expr: any, gaze: any, talk = false, p: V3 = P) =>
-    Pp.push({who: 'youngwoman', seed: 14, p, ...seq(f, [[SS[sc], act, expr]]), gaze, talk});
+    Pp.push({who: 'guddi', seed: 14, p, ...seq(f, [[SS[sc], act, expr]]), gaze, talk});
   const dada = (act: any, expr: any, gaze: any, talk = false) =>
     Pp.push({who: 'babu', seed: 17, p: B, ...seq(f, [[SS[sc], act, expr]]), gaze, talk});
   switch (sc) {
@@ -24,7 +24,7 @@ export function stage(f: number): Stage {
       const k = Math.min(1, Math.max(0, (f - 20) / 32));
       const x = 2.7 + (R[0] - 2.7) * k;
       meera('present', 'happy', B, f < 55);
-      Pp.push({who: 'youngman', seed: 21, p: [x, 0, 11.5], ...seq(f, [[0, 'walk', 'shock'], [57, 'point', 'shock']]), gaze: P, talk: f >= 57, dir: -1});
+      Pp.push({who: 'kisan', seed: 21, p: [x, 0, 11.5], ...seq(f, [[0, 'walk', 'shock'], [57, 'point', 'shock']]), gaze: P, talk: f >= 57, dir: -1});
       dada('present', 'happy', P); break; }
     case 's02confused': meera('shrug', 'surprised', R, true); seth('cross', 'shock', P); dada('idle', 'happy', P); break;
     case 's03hookcam': seth('point', 'shock', 'cam', true); meera('think', 'surprised', R); dada('idle', 'neutral', R); break;
