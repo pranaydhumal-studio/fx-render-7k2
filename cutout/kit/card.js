@@ -255,6 +255,25 @@ function drawBodyPattern(ctx, cfg) {
     ctx.fillStyle = '#ffd23f'; ctx.fillRect(0, BODY_BOT - 112, CARD_W, 14);
     ctx.beginPath(); ctx.moveTo(CX, BODY_BOT - 98); ctx.lineTo(CX, BODY_BOT); stroke(ctx, 5, 'rgba(255,255,255,0.35)');
   }
+  if (p.includes('sari')) {
+    // diagonal sari sash (pallu) with a gold border, shoulder to opposite hip
+    const sash = cfg.sash || '#ffd23f';
+    ctx.fillStyle = sash;
+    ctx.beginPath(); ctx.moveTo(CX - 118, BODY_TOP); ctx.lineTo(CX - 30, BODY_TOP);
+    ctx.lineTo(CX + 128, BODY_BOT - 130); ctx.lineTo(CX + 128, BODY_BOT - 40); ctx.lineTo(CX - 118, BODY_TOP + 190);
+    ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(CX - 30, BODY_TOP); ctx.lineTo(CX + 128, BODY_BOT - 130); stroke(ctx, 7, 'rgba(26,26,31,0.65)');
+    ctx.beginPath(); ctx.moveTo(CX - 52, BODY_TOP); ctx.lineTo(CX + 106, BODY_BOT - 130); stroke(ctx, 5, 'rgba(255,255,255,0.75)');
+    // small gold dots on the blouse side
+    ctx.fillStyle = 'rgba(255,210,63,0.85)';
+    for (const [dx, dy] of [[64, 70], [92, 130], [58, 190], [88, 250]]) { ctx.beginPath(); ctx.arc(CX + dx, BODY_TOP + dy, 7, 0, Math.PI * 2); ctx.fill(); }
+  }
+  if (p.includes('kurta')) {
+    // kurta placket: centre line + small buttons + chest pocket
+    ctx.beginPath(); ctx.moveTo(CX, BODY_TOP + 8); ctx.lineTo(CX, BODY_BOT - 60); stroke(ctx, 5, 'rgba(26,26,31,0.55)');
+    for (let i = 0; i < 4; i++) { ctx.fillStyle = cfg.sash || '#ffd23f'; ctx.beginPath(); ctx.arc(CX, BODY_TOP + 52 + i * 56, 8, 0, Math.PI * 2); ctx.fill(); stroke(ctx, 3.5); }
+    ctx.beginPath(); ctx.roundRect(CX + 44, BODY_TOP + 96, 52, 44, 8); stroke(ctx, 5, 'rgba(26,26,31,0.55)');
+  }
   if (p.includes('belt')) { ctx.fillStyle = INK; ctx.fillRect(0, BODY_BOT - 70, CARD_W, 16); ctx.fillStyle = PALETTE.hatYellow; ctx.fillRect(CX - 14, BODY_BOT - 74, 28, 24); }
   ctx.restore();
 }
@@ -280,13 +299,29 @@ function drawHair(ctx, cfg, singed) {
     ctx.moveTo(CX + 2, top + 4); ctx.quadraticCurveTo(CX + 4, top - 36, CX + 30, top - 30); stroke(ctx, 8);
   } else if (cfg.hair === 'part') {
     ctx.save(); headPath(ctx); ctx.clip();
-    ctx.fillStyle = PALETTE.hair; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(CARD_W, 0); ctx.lineTo(CARD_W, CY - R * 0.62);
+    ctx.fillStyle = cfg.hairColor || PALETTE.hair; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(CARD_W, 0); ctx.lineTo(CARD_W, CY - R * 0.62);
     for (let i = 0; i <= 10; i++) ctx.lineTo(CARD_W - (i / 10) * CARD_W, CY - R * 0.62 + Math.sin(i * 1.4) * 8 - (i > 6 ? 10 : 0));
     ctx.closePath(); ctx.fill();
     ctx.beginPath(); ctx.moveTo(CX - R * 0.35, top + 4); ctx.lineTo(CX - R * 0.25, CY - R * 0.66); stroke(ctx, 5, '#555');
     ctx.restore();
+  } else if (cfg.hair === 'bun' || cfg.hair === 'ponytail') {
+    // cast library (26 Dec 2026): ladies' hair — cap of hair + bun on top, or a side ponytail
+    const hc = cfg.hairColor || PALETTE.hair;
+    ctx.save(); headPath(ctx); ctx.clip();
+    ctx.fillStyle = hc; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(CARD_W, 0); ctx.lineTo(CARD_W, CY - R * 0.52);
+    for (let i = 0; i <= 10; i++) ctx.lineTo(CARD_W - (i / 10) * CARD_W, CY - R * 0.52 + Math.sin(i * 1.2) * 7);
+    ctx.closePath(); ctx.fill();
+    for (const sd of [-1, 1]) { ctx.beginPath(); ctx.ellipse(CX + sd * R * 0.92, CY + R * 0.12, R * 0.17, R * 0.52, sd * 0.12, 0, Math.PI * 2); ctx.fill(); } // side locks
+    ctx.restore();
+    if (cfg.hair === 'bun') {
+      ctx.fillStyle = hc; ctx.beginPath(); ctx.arc(CX + R * 0.42, CY - R * 0.98, R * 0.3, 0, Math.PI * 2); ctx.fill(); stroke(ctx, 6);
+      ctx.fillStyle = cfg.hairTie || '#e3262b'; ctx.beginPath(); ctx.arc(CX + R * 0.42, CY - R * 0.98, R * 0.11, 0, Math.PI * 2); ctx.fill(); stroke(ctx, 4);
+    } else {
+      ctx.fillStyle = hc; ctx.beginPath(); ctx.ellipse(CX + R * 1.02, CY + R * 0.28, R * 0.24, R * 0.72, -0.28, 0, Math.PI * 2); ctx.fill(); stroke(ctx, 6);
+      ctx.fillStyle = cfg.hairTie || '#ffd23f'; ctx.beginPath(); ctx.arc(CX + R * 0.88, CY - R * 0.34, R * 0.13, 0, Math.PI * 2); ctx.fill(); stroke(ctx, 4);
+    }
   } else if (cfg.hair === 'curls') {
-    ctx.fillStyle = PALETTE.hair;
+    ctx.fillStyle = cfg.hairColor || PALETTE.hair;
     for (let i = 0; i < 7; i++) { const a = Math.PI * (1.15 + (i / 6) * 0.7); ctx.beginPath(); ctx.arc(CX + Math.cos(a) * R * 0.97, CY + Math.sin(a) * R * 0.97, 24, 0, Math.PI * 2); ctx.fill(); }
   }
 }
@@ -308,6 +343,55 @@ function drawHat(ctx, cfg) {
     ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(CX, CY - R + 4, 9, 0, Math.PI * 2); ctx.fill(); stroke(ctx, 4);
   } else if (cfg.hat === 'hardhat') {
     ctx.beginPath(); ctx.ellipse(CX, line, R * 1.1, R * 0.1, 0, 0, Math.PI * 2); ctx.fillStyle = col; ctx.fill(); stroke(ctx, 7);
+  } else if (cfg.hat === 'pagdi') {
+    // cast library: wrapped turban bands over the skull top + a jewel, no brim
+    ctx.save(); headPath(ctx); ctx.clip();
+    const cols = [col, cfg.hatColor2 || '#ffd23f', col];
+    cols.forEach((c, i) => {
+      ctx.fillStyle = c; ctx.beginPath();
+      ctx.ellipse(CX, line + 6 - i * R * 0.17, R * (1.02 - i * 0.13), R * 0.2, i % 2 ? 0.1 : -0.1, 0, Math.PI * 2); ctx.fill(); stroke(ctx, 5);
+    });
+    ctx.restore();
+    ctx.fillStyle = '#16b3a8'; ctx.beginPath(); ctx.arc(CX, CY - R * 0.72, 13, 0, Math.PI * 2); ctx.fill(); stroke(ctx, 5);
+  }
+}
+
+// cast library extras (26 Dec 2026), all opt-in via cfg so existing characters are untouched:
+// glasses: 'round'|'square', beard: colour, mustache: colour, bindi: colour, earrings: colour
+function drawFaceExtras(ctx, cfg, fx, ey, turn) {
+  if (cfg.beard) {
+    ctx.beginPath();
+    ctx.moveTo(CX - R * 0.78, CY + R * 0.05);
+    ctx.quadraticCurveTo(CX - R * 0.72, CY + R * 0.95, CX, CY + R * 1.22);
+    ctx.quadraticCurveTo(CX + R * 0.72, CY + R * 0.95, CX + R * 0.78, CY + R * 0.05);
+    ctx.quadraticCurveTo(CX + R * 0.4, CY + R * 0.62, CX, CY + R * 0.66);
+    ctx.quadraticCurveTo(CX - R * 0.4, CY + R * 0.62, CX - R * 0.78, CY + R * 0.05);
+    ctx.closePath(); ctx.fillStyle = cfg.beard; ctx.fill(); stroke(ctx, 6);
+    ctx.strokeStyle = 'rgba(26,26,31,0.28)'; ctx.lineWidth = 4;
+    for (const dx of [-0.42, -0.18, 0.08, 0.34]) { ctx.beginPath(); ctx.moveTo(CX + R * dx, CY + R * 0.74); ctx.quadraticCurveTo(CX + R * (dx + 0.05), CY + R * 0.98, CX + R * dx, CY + R * 1.08); ctx.stroke(); }
+  }
+  if (cfg.mustache) {
+    ctx.fillStyle = cfg.mustache;
+    for (const sd of [-1, 1]) { ctx.beginPath(); ctx.ellipse(fx + sd * R * 0.17, CY + R * 0.4, R * 0.2, R * 0.075, sd * 0.35, 0, Math.PI * 2); ctx.fill(); stroke(ctx, 4); }
+  }
+  if (cfg.glasses) {
+    const dx = R * 0.3, gw = R * 0.34, gh = R * 0.3;
+    for (const sd of [-1, 1]) {
+      const x = fx + sd * dx;
+      ctx.beginPath();
+      if (cfg.glasses === 'square') ctx.roundRect(x - gw / 2, ey - gh / 2, gw, gh, 12);
+      else ctx.ellipse(x, ey, gw / 2, gh / 2, 0, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(180,225,255,0.22)'; ctx.fill(); stroke(ctx, 8, cfg.glassesColor || INK);
+      ctx.beginPath(); ctx.moveTo(x + sd * gw / 2, ey - gh * 0.18); ctx.lineTo(CX + sd * R * 0.98, ey - gh * 0.3); stroke(ctx, 7, cfg.glassesColor || INK);
+    }
+    ctx.beginPath(); ctx.moveTo(fx - dx + gw / 2, ey - gh * 0.12); ctx.quadraticCurveTo(fx, ey - gh * 0.3, fx + dx - gw / 2, ey - gh * 0.12); stroke(ctx, 8, cfg.glassesColor || INK);
+  }
+  if (cfg.bindi) { ctx.fillStyle = cfg.bindi; ctx.beginPath(); ctx.arc(fx, ey - R * 0.34, 11, 0, Math.PI * 2); ctx.fill(); stroke(ctx, 3.5); }
+  if (cfg.earrings) {
+    for (const sd of [-1, 1]) {
+      ctx.fillStyle = cfg.earrings; ctx.beginPath(); ctx.arc(CX + sd * R * 0.97, CY + R * 0.42, 13, 0, Math.PI * 2); ctx.fill(); stroke(ctx, 4.5);
+      ctx.beginPath(); ctx.arc(CX + sd * R * 0.97, CY + R * 0.42 + 24, 8, 0, Math.PI * 2); ctx.fill(); stroke(ctx, 4);
+    }
   }
 }
 
@@ -519,11 +603,16 @@ export function drawCard(ctx, cfg, pose = 'stand', expr = 'neutral', marks = {})
   drawBrows(ctx, e, fx, ey, cfg);
   drawNose(ctx, fx + turn * R * 0.08, CY + R * 0.2, turn);
   drawMouth(ctx, e.mouth, fx + turn * R * 0.05, CY + R * 0.46, turn);
+  if (cfg.beard || cfg.mustache || cfg.glasses || cfg.bindi) {
+    drawFaceExtras(ctx, cfg, fx, ey, turn);
+    if (cfg.beard) drawMouth(ctx, e.mouth, fx + turn * R * 0.05, CY + R * 0.46, turn); // mouth stays readable over the beard
+  }
   if (e.dazed) {                       // little dizzy swirl beside the head
     ctx.beginPath(); for (let i = 0; i < 40; i++) { const t = i / 39, an = t * Math.PI * 4, rr = 4 + t * 18; const x = CX + R * 0.88 + Math.cos(an) * rr, y = CY - R * 0.9 + Math.sin(an) * rr * 0.6; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } stroke(ctx, 4);
   }
   if (cfg.hair !== 'part' || marks.singed) drawHair(ctx, cfg, marks.singed);
   if (!marks.singed) drawHat(ctx, cfg);
+  if (cfg.earrings && !marks.singed) drawFaceExtras(ctx, { earrings: cfg.earrings }, fx, ey, turn);
 }
 
 // ---------------------------------------------------------------- puffy normal map from alpha
@@ -575,7 +664,7 @@ function normalFromAlpha(alpha, w, h, radius = LIT.card.dome, strength = LIT.car
 // ---------------------------------------------------------------- textures (cached)
 const texCache = new Map();
 export function cardTextures(cfg, pose, expr, marks = {}) {
-  const key = `${cfg.id}|${pose}|${expr}|${marks.soot ? 1 : 0}${marks.singed ? 1 : 0}|${marks.turn ?? cfg.turn ?? 0.4}`;
+  const key = `${cfg.id}|${JSON.stringify(cfg)}|${pose}|${expr}|${marks.soot ? 1 : 0}${marks.singed ? 1 : 0}|${marks.turn ?? cfg.turn ?? 0.4}`;
   if (texCache.has(key)) return texCache.get(key);
   const c = document.createElement('canvas'); c.width = CARD_W; c.height = CARD_H;
   const ctx = c.getContext('2d', { willReadFrequently: true });
@@ -608,7 +697,7 @@ function fistMesh() {
 const _v = new THREE.Vector3();
 const phaseOf = (name) => { let h = 2166136261; for (const ch of String(name)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0; return (h / 4294967296) * 6; };
 export class Card {
-  /** cfg: { id, body, pattern[], tie, hat, hatColor, hair, turn }. */
+  /** cfg: { id, body, pattern[], tie, hat, hatColor, hair, turn } + cast extras { hairColor, hairTie, sash, glasses, beard, mustache, bindi, earrings } (kit/cast.js). */
   constructor(cfg, { pose = 'stand', expr = 'neutral', marks = {}, name, contact = true } = {}) {
     this.cfg = cfg; this.name = name || cfg.id;
     this.group = new THREE.Group();

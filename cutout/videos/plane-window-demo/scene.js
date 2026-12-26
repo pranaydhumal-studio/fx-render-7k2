@@ -1,12 +1,9 @@
 // LightEngine demo2 "Hawai jahaz ki khidki me chhota chhed kyu hai?!" — NASA-style:
 // 14 shots, 5 places, every cut on a word, every shot a different camera move.
 // Captions burned later as big yellow-keyword ASS (caption:false here).
-import { Card, film, frameShot, keyedCamera, World } from 'cutout';
+import { Card, CHACHA, film, frameShot, keyedCamera, RAJU, World } from 'cutout'; // cast library (kit/cast.js)
 import { buildPlace } from './props.js';
 import WORDS from './words.js';
-
-const RAJU = { id: 'raju', body: '#e86a17', pattern: ['vest', 'collar'], hat: 'cap', hatColor: '#ffd23f', hair: 'tuft', turn: 0.4 };
-const CHACHA = { id: 'chacha', body: '#2e7d5b', pattern: ['pinstripe', 'belt'], hat: 'cap', hatColor: '#37404a', hair: 'part', turn: -0.35 };
 const END = 42.839;
 const WIN = [1.02, 1.1, -2.6]; // window / cross-section hero point
 
