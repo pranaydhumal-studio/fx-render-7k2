@@ -126,10 +126,10 @@ async function framesTo(times, dir, { blur, scale = 1, workers = 1 }) {
   return { files, ...r };
 }
 function sheet(files, out, cols = 6) {
-  const tile = 360, rows = Math.ceil(files.length / cols), ins = [], fc = [];
+  const tile = 480, tileH = 270, rows = Math.ceil(files.length / cols), ins = [], fc = [];
   files.forEach((f) => ins.push('-i', f));
-  files.forEach((_, i) => fc.push(`[${i}:v]scale=${tile}:${tile * 16 / 9}:flags=lanczos[s${i}]`));
-  const lay = files.map((_, i) => `${(i % cols) * tile}_${Math.floor(i / cols) * tile * 16 / 9}`).join('|');
+  files.forEach((_, i) => fc.push(`[${i}:v]scale=${tile}:${tileH}:flags=lanczos[s${i}]`));
+  const lay = files.map((_, i) => `${(i % cols) * tile}_${Math.floor(i / cols) * tileH}`).join('|');
   fc.push(`${files.map((_, i) => `[s${i}]`).join('')}xstack=inputs=${files.length}:layout=${lay}:fill=black[o]`);
   ff([...ins, '-filter_complex', fc.join(';'), '-map', '[o]', '-frames:v', '1', '-q:v', '3', out]);
 }
