@@ -98,7 +98,7 @@ const DEFS = [
     refs.hole.position.set(1.0, 0.82, -2.24);
     const m = add(w, MEERA_HOST, [-0.75, -0.55, -0.25], 'point', 'happy', 'meera');
     m.lookAt([1.0, 1.42, -2.35], 0.7);
-    camera(w, K([-0.35, 1.5, 3.9], [0.3, 1.1, -1.6], 62), K([-0.15, 1.55, 4.6], [0.3, 1.1, -1.7], 64), { tm: 0.5, dur: 1.2, seed: 55 });
+    camera(w, K([-0.55, 1.45, 4.1], [0.05, 1.2, -1.6], 62), K([-0.35, 1.5, 4.8], [0.05, 1.2, -1.7], 64), { tm: 0.5, dur: 1.2, seed: 55 });
     return w;
   }],
   // 6 ACTION + REVEAL: paratein alag hoti hain, crane-out par BAHAR/BEECH/ANDAR poora dikhta hai
@@ -118,7 +118,7 @@ const DEFS = [
     const m = add(w, MEERA_HOST, [-0.75, -0.55, -0.25], 'push', 'happy', 'meera');
     m.lookAt([1.0, 1.42, -2.35], 0.7);
     m.swaps([{ t: 1.9, pose: 'point', expr: 'happy' }]);
-    camera(w, K([-0.15, 1.55, 4.6], [0.3, 1.1, -1.7], 64), K([0.2, 1.65, 5.9], [0.2, 1.05, -1.8], 68), { tm: 0.4, dur: 1.8, seed: 56 });
+    camera(w, K([-0.35, 1.5, 4.8], [0.05, 1.2, -1.7], 64), K([0.1, 1.65, 5.9], [0.1, 1.1, -1.8], 68), { tm: 0.4, dur: 1.8, seed: 56 });
     return w;
   }],
   // 7 ENTRY: Chacha side se chal kar aata hai, Meera ki taraf sawaal
@@ -170,10 +170,10 @@ const DEFS = [
   [28.423, () => {
     const w = new World({ grade: 'exterior' });
     buildPlace(w, { place: 'runway', board: ['BAHAR WALI', 'PARAT'] });
-    const r = add(w, RAJU, [-0.85, -0.55, -0.35], 'point', 'happy', 'raju');
-    const c = add(w, CHACHA, [-2.0, -0.55, -0.55], 'thumb', 'happy', 'chacha');
+    const r = add(w, RAJU, [-0.7, -0.55, 0.55], 'point', 'happy', 'raju');
+    const c = add(w, CHACHA, [-1.95, -0.55, 0.35], 'thumb', 'happy', 'chacha');
     r.lookAt([2.5, 2.2, -3.5], 0.7); c.lookAt(r);
-    camera(w, K([4.9, 2.5, 1.6], [6.1, 2.1, -3.4], 44), K([0.4, 3.0, 12.8], [0.5, 1.15, -3.2], 68),
+    camera(w, K([4.9, 2.5, 1.6], [6.1, 2.1, -3.4], 44), K([0.4, 2.5, 12.2], [0.5, 0.65, -3.2], 68),
       { tm: 0.45, dur: 2.2, seed: 61, drift: [0.05, 0.01, -0.03] });
     return w;
   }],
