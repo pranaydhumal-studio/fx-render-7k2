@@ -227,3 +227,28 @@ export function buildOffice(w, { screen = ['NAAM', 'KISI AUR KA'] } = {}) {
   warm.position.set(-0.6, 3.6, 0.6); s.add(warm);
   return { redMat, key, hemi, glowPt };
 }
+
+export function registerBook() {
+  const g = new THREE.Group();
+  g.add(rbox(0.62, 0.44, 0.05, 0.02, '#7b1f2b', 0, 0, -0.02));
+  g.add(box(0.28, 0.38, 0.02, '#fff6e0', -0.15, 0, 0.02));
+  g.add(box(0.28, 0.38, 0.02, '#ffffff', 0.15, 0, 0.02));
+  for (let i = 0; i < 5; i++) {
+    g.add(box(0.22, 0.022, 0.012, '#8fb4d6', -0.15, 0.14 - i * 0.07, 0.04));
+    g.add(box(0.22, 0.022, 0.012, i === 3 ? '#e3262b' : '#8fb4d6', 0.15, 0.14 - i * 0.07, 0.04));
+  }
+  const t = sign(['REGISTER'], 0.44, 0.11, { w: 512, h: 128, bg: '#7b1f2b', fg: '#ffffff', accent: '#ffd23f' });
+  t.position.set(0, 0.27, 0.03); g.add(t);
+  const z = sign(['₹0'], 0.15, 0.11, { w: 192, h: 144, bg: '#ffffff', fg: '#e3262b', accent: '#e3262b' });
+  z.position.set(0.16, -0.1, 0.045); g.add(z);
+  g.userData.grips = [[-0.28, -0.18], [0.28, -0.18]];
+  return g;
+}
+export function uniformShirt() {
+  const g = new THREE.Group();
+  const shirt = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.62),
+    new THREE.MeshBasicMaterial({ map: shirtTex(), transparent: true, alphaTest: 0.08, side: THREE.DoubleSide }));
+  g.add(shirt);
+  g.userData.grips = [[-0.24, 0.18], [0.24, 0.18]];
+  return g;
+}
