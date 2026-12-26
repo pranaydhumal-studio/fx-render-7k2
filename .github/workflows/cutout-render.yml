@@ -14,6 +14,10 @@ on:
         description: "render (20 chunks) or board (stills + framing audit)"
         default: "render"
         required: true
+      engine:
+        description: "cutout (1080x1920) or cutout-wide (1920x1080)"
+        default: "cutout"
+        required: false
 jobs:
   board:
     if: inputs.mode == 'board'
@@ -25,12 +29,12 @@ jobs:
         with:
           node-version: 22
       - name: Install deps and Chrome headless shell
-        working-directory: cutout
+        working-directory: ${{ inputs.engine }}
         run: |
           npm install --no-audit --no-fund
           npx @puppeteer/browsers install chrome-headless-shell@158.0.8127.107 --path .chrome
       - name: Board stills + framing audit
-        working-directory: cutout
+        working-directory: ${{ inputs.engine }}
         env:
           VIDEO: ${{ inputs.video }}
         run: |
@@ -43,8 +47,8 @@ jobs:
         with:
           name: cutout-board
           path: |
-            cutout/videos/${{ inputs.video }}/out/board.jpg
-            cutout/videos/${{ inputs.video }}/out/board_checks.txt
+            ${{ inputs.engine }}/videos/${{ inputs.video }}/out/board.jpg
+            ${{ inputs.engine }}/videos/${{ inputs.video }}/out/board_checks.txt
           retention-days: 3
   render:
     if: inputs.mode == 'render'
@@ -60,13 +64,13 @@ jobs:
         with:
           node-version: 22
       - name: Install deps and Chrome headless shell
-        working-directory: cutout
+        working-directory: ${{ inputs.engine }}
         run: |
           npm install --no-audit --no-fund
           npx @puppeteer/browsers install chrome-headless-shell@158.0.8127.107 --path .chrome
           ls .chrome
-      - name: Render chunk 1080x1920
-        working-directory: cutout
+      - name: Render chunk
+        working-directory: ${{ inputs.engine }}
         env:
           TOTAL: ${{ inputs.total_frames }}
           CHUNK: ${{ matrix.chunk }}
@@ -88,5 +92,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: cutout-chunk-${{ matrix.chunk }}
-          path: cutout/chunk-${{ matrix.chunk }}.mp4
+          path: ${{ inputs.engine }}/chunk-${{ matrix.chunk }}.mp4
           retention-days: 3
