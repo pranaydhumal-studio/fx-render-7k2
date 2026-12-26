@@ -12,7 +12,7 @@ const END = 44.373;
 
 function shot({ screen, lightsOut = false, blackCard = false, billOut = 0,
   milo = ['stand', 'neutral'], guard = ['stand', 'neutral'],
-  miloPos = [-0.58, 0, -0.55], guardPos = [-1.28, 0, -0.78],
+  miloPos = [-0.40, 0, -0.55], guardPos = [-1.42, 0, -0.78],
   size = 'medium', yaw = -0.15, x = 0.46, angle = 'eye', holdBill = false,
   swapsM = [], swapsG = [], camTo = null, shakeMilo = false, speak = 'milo', gaze = 'partner' }) {
   return () => {
@@ -63,7 +63,7 @@ const DEFS = [
   shot({'milo': ['lean', 'neutral'], 'guard': ['point', 'neutral'], 'yaw': 0.15, 'x': 0.5, 'blackCard': true, 'gaze': 'atm', 'speak': 'guard', 'screen': ['BLACK CARD', '']}),
   shot({'milo': ['point', 'shout'], 'guard': ['stunned', 'stunned'], 'size': 'close', 'yaw': 0.28, 'x': 0.52, 'blackCard': true, 'speak': 'milo', 'screen': ['BRING $300', 'TOMORROW']}),
   shot({'milo': ['shrug', 'surprised'], 'guard': ['raise', 'shout'], 'yaw': -0.1, 'x': 0.48, 'angle': 'low', 'speak': 'guard', 'screen': ['WHY', 'GUARD?']}),
-  shot({'milo': ['point', 'surprised'], 'guard': ['point', 'neutral'], 'yaw': 0, 'x': 0.5, 'gaze': 'camera', 'miloPos': [-0.52, 0, -0.45], 'guardPos': [-1.22, 0, -0.62], 'speak': 'milo', 'screen': ['YOUR VOTE', 'DECIDES']}),
+  shot({'milo': ['point', 'surprised'], 'guard': ['point', 'neutral'], 'yaw': 0, 'x': 0.5, 'gaze': 'camera', 'miloPos': [-0.36, 0, -0.45], 'guardPos': [-1.36, 0, -0.62], 'speak': 'milo', 'screen': ['YOUR VOTE', 'DECIDES']}),
 ];
 
 const shots = DEFS.map((build, i) => ({
