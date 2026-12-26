@@ -44,10 +44,11 @@ export function blendKeepAlpha(mat, additive = false) {
 // ---------------------------------------------------------------- world
 /** A world is a scene + camera + things that change with time. Shots build one each. */
 export class World {
-  constructor({ grade = 'exterior' } = {}) {
+  constructor({ grade = 'exterior', shadows = true } = {}) {
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(65, W / H, 0.1, 1500);
     this.grade = grade;                  // 'exterior' | 'interior'
+    this.shadows = shadows;              // false = no cast/contact shadows at all (Pranay 26 Dec 2026)
     this.cameraFn = null;                // (t) => applies to this.camera
     this.updaters = [];
     this.cards = [];
@@ -57,6 +58,12 @@ export class World {
   onUpdate(fn) { this.updaters.push(fn); return fn; }
   addCard(card) { this.cards.push(card); this.scene.add(card.group); return card; }
   update(t) {
+    if (!this.shadows) {                 // shadows off: no light casts, nothing casts/receives, contact blobs hidden
+      this.scene.traverse((o) => {
+        if (o.isLight) o.castShadow = false;
+        if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; if (o.name === 'contact-shadow') o.visible = false; }
+      });
+    }
     if (this.cameraFn) this.cameraFn(t, this.camera);
     this.camera.updateMatrixWorld();
     for (const fn of this.updaters) fn(t, this);
