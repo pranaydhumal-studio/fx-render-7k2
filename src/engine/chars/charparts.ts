@@ -69,7 +69,7 @@ export const LOOKS: Record<Who, Look> = {
   sardar: {skin: '#c98a5a', hair: '#17171c', hairStyle: 'part', hat: 'pagdi', hatCol: '#7a2436', hatBand: '#a83a4a', outfit: 'kurta', main: '#14666b', second: '#14666b', accent: '#ffd23f', pants: '#efe8da', mustache: true, beard: '#17171c', beardStyle: 'full', wide: 1.08, shoe: '#0d3a3e'},
   kisan: {skin: '#8f5a33', hair: '#a89f92', hairStyle: 'part', hat: 'pagdi', hatCol: '#f0e2c4', hatBand: '#7a9a3d', outfit: 'kurta', main: '#7a9a3d', second: '#7a9a3d', accent: '#f0e2c4', pants: '#efe8da', mustache: true, beard: '#a89f92', beardStyle: 'tau', wide: 1.05, shoe: '#3a2410'},
   guddi: {skin: '#e0aa76', hair: '#1e1612', hairStyle: 'bob', outfit: 'kid', main: '#3f7fbf', second: '#26324e', accent: '#e3262b', scale: 0.72, headK: 1.1, shoe: '#1a1a1f'},
-  chef: {skin: '#dda06b', hair: '#1a1a1f', hairStyle: 'part', hat: 'cap', hatCol: '#ffffff', hatBand: '#d8dde4', outfit: 'suit', main: '#f4f6f8', second: '#ffffff', accent: '#c0392b', pants: '#3a3a48', apron: true, mustache: true, shoe: '#1a1618'},
+  chef: {skin: '#dda06b', hair: '#1a1a1f', hairStyle: 'part', hat: 'chefhat', hatCol: '#ffffff', hatBand: '#d8dde4', outfit: 'suit', main: '#f4f6f8', second: '#ffffff', accent: '#c0392b', pants: '#3a3a48', apron: true, mustache: true, shoe: '#1a1618'},
 };
 
 // ---------- SHAPE language per character (see review_shape/SHAPE_GUIDE.md) ----------
@@ -666,33 +666,32 @@ export function hatTex(who: Who, view: View): PartTex | null {
       else { g.moveTo(-rx * 0.8, by + 0.02); g.quadraticCurveTo(0, by - 0.005, rx * 0.8, by + 0.02); g.lineTo(rx * 0.66, by + 0.06); g.quadraticCurveTo(0, by + 0.09, -rx * 0.66, by + 0.06); g.closePath(); }
       fillInk(g, col);
     } else if (L.hat === 'pagdi') {
-      // maroon dastar: wide dome with layered diagonal wraps, band above brows
-      const C = () => { g.moveTo(-rx * 1.08, by + 0.06);
-        g.bezierCurveTo(-rx * 1.18, by - 0.30, -rx * 0.45, by - 0.44, 0, by - 0.44);
-        g.bezierCurveTo(rx * 0.55, by - 0.44, rx * 1.18, by - 0.28, rx * 1.08, by + 0.06);
-        g.quadraticCurveTo(0, by + 0.13, -rx * 1.08, by + 0.06); g.closePath(); };
+      // Maroon dastar (rewritten simple 26 Dec: previous clip/thick-stroke version rendered the
+      // whole scene black). Dome wider than skull + wrap bands as tapered brush strokes + front
+      // fold, all proven primitives, no clip. Band sits above brows (by+0.06 = -0.35ry).
+      const C = () => { g.moveTo(-rx * 1.10, by + 0.06);
+        g.bezierCurveTo(-rx * 1.18, by - 0.26, -rx * 0.55, by - 0.42, 0, by - 0.42);
+        g.bezierCurveTo(rx * 0.55, by - 0.42, rx * 1.18, by - 0.26, rx * 1.10, by + 0.06);
+        g.quadraticCurveTo(0, by + 0.13, -rx * 1.10, by + 0.06); g.closePath(); };
       inkUnder(g, C, 0.6);
       g.beginPath(); C(); g.fillStyle = col; g.fill();
-      g.save(); g.beginPath(); C(); g.clip();
-      g.strokeStyle = band; g.lineWidth = 0.045;
-      for (let i = -2; i < 4; i++) { g.beginPath(); g.moveTo(-rx * 1.2, by - 0.02 - i * 0.09);
-        g.quadraticCurveTo(0, by - 0.16 - i * 0.09, rx * 1.2, by - 0.06 - i * 0.09); g.stroke(); }
-      g.fillStyle = band; g.beginPath(); g.ellipse(rx * 0.18, by - 0.30, rx * 0.30, 0.075, -0.35, 0, 7); g.fill();
-      g.restore();
+      // diagonal wrap layers (flat colours, no shadow)
+      brush(g, [-rx * 1.02, by + 0.01], [0, by - 0.10], [rx * 1.02, by - 0.03], 0.030, 0.042, 0.030, band);
+      brush(g, [-rx * 0.98, by - 0.13], [0, by - 0.24], [rx * 0.98, by - 0.17], 0.026, 0.038, 0.026, band);
+      brush(g, [-rx * 0.72, by - 0.27], [0, by - 0.36], [rx * 0.72, by - 0.30], 0.022, 0.032, 0.022, band);
+      // front centre fold
+      brush(g, [0, by - 0.40], [rx * 0.04, by - 0.20], [0, by + 0.04], 0.006, 0.010, 0.006, 'rgba(36,23,38,.55)');
       g.beginPath(); C(); inkS(g);
     } else if (L.hat === 'chefhat') {
-      // tall white chef topi: band + puffy crown
-      const C = () => { g.moveTo(-rx * 0.82, by + 0.05); g.lineTo(-rx * 0.78, by - 0.30);
-        g.bezierCurveTo(-rx * 1.05, by - 0.52, -rx * 0.4, by - 0.66, 0, by - 0.64);
-        g.bezierCurveTo(rx * 0.45, by - 0.66, rx * 1.05, by - 0.50, rx * 0.78, by - 0.30);
-        g.lineTo(rx * 0.82, by + 0.05); g.quadraticCurveTo(0, by + 0.11, -rx * 0.82, by + 0.05); g.closePath(); };
+      // Tall white chef topi, same simple-primitive rewrite (band + puffy crown, no clip).
+      const C = () => { g.moveTo(-rx * 0.84, by + 0.05); g.lineTo(-rx * 0.80, by - 0.28);
+        g.bezierCurveTo(-rx * 1.06, by - 0.50, -rx * 0.42, by - 0.64, 0, by - 0.62);
+        g.bezierCurveTo(rx * 0.46, by - 0.64, rx * 1.06, by - 0.48, rx * 0.80, by - 0.28);
+        g.lineTo(rx * 0.84, by + 0.05); g.quadraticCurveTo(0, by + 0.11, -rx * 0.84, by + 0.05); g.closePath(); };
       inkUnder(g, C, 0.6);
       g.beginPath(); C(); g.fillStyle = col; g.fill();
-      g.save(); g.beginPath(); C(); g.clip();
-      g.fillStyle = band; g.fillRect(-rx, by - 0.045, rx * 2, 0.075);
-      g.strokeStyle = 'rgba(36,23,38,.25)'; g.lineWidth = 0.006;
-      for (const a of [-0.5, -0.18, 0.18, 0.5]) { g.beginPath(); g.moveTo(a * rx, by - 0.30); g.lineTo(a * rx * 1.25, by - 0.58); g.stroke(); }
-      g.restore();
+      brush(g, [-rx * 0.82, by - 0.01], [0, by + 0.03], [rx * 0.82, by - 0.01], 0.055, 0.065, 0.055, band);
+      for (const a of [-0.45, -0.15, 0.15, 0.45]) brush(g, [a * rx, by - 0.28], [a * rx * 1.12, by - 0.44], [a * rx * 1.2, by - 0.56], 0.004, 0.007, 0.003, 'rgba(36,23,38,.28)');
       g.beginPath(); C(); inkS(g);
     }
   });
