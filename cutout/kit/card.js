@@ -447,7 +447,11 @@ function drawHat(ctx, cfg) {
 // cast library extras (26 Dec 2026), all opt-in via cfg so existing characters are untouched:
 // glasses: 'round'|'square', beard: colour, mustache: colour, bindi: colour, earrings: colour
 function drawFaceExtras(ctx, cfg, fx, ey, turn) {
-  if (cfg.beard && cfg.beardStyle) {
+  // Angled-face beard fix (Pranay 26 Dec 17:51): beard shifts with the face turn (60% of the
+  // feature shift) and compresses, instead of staying centred while eyes/mouth slide away.
+  const beardShift = (fx - CX) * 0.6, beardSquash = 1 - 0.18 * Math.min(1, Math.abs(turn));
+  const beardXform = () => { ctx.save(); ctx.translate(CX + beardShift, 0); ctx.scale(beardSquash, 1); ctx.translate(-CX, 0); };
+  if (cfg.beard && cfg.beardStyle) { beardXform();
     // Proper beard (Pranay 26 Dec 16:49: "Sardarji aur kisaan ki dadi thik se lagao, face bilkul
     // sahi dikhna chaiye"). The old beard was a crescent/mask blob with the mouth lost inside it.
     // This one follows the jaw: sideburns at ear level, outer edge just outside the skull outline,
@@ -483,6 +487,7 @@ function drawFaceExtras(ctx, cfg, fx, ey, turn) {
       ctx.stroke();
     }
     ctx.restore();
+    ctx.restore(); // end beard turn transform; moustache below already sits at fx
     // moustache: two tapered wings above the mouth, ends curving down into the beard corners
     ctx.fillStyle = cfg.beard;
     for (const sd of [-1, 1]) {
@@ -493,7 +498,7 @@ function drawFaceExtras(ctx, cfg, fx, ey, turn) {
       ctx.quadraticCurveTo(fx + sd * R * 0.16, my - R * 0.05, fx, my - R * 0.045);
       ctx.closePath(); ctx.fill(); stroke(ctx, 4.5);
     }
-  } else if (cfg.beard) {
+  } else if (cfg.beard) { beardXform();
     const bw = headHalfW(cfg) * 0.82;
     ctx.beginPath();
     ctx.moveTo(CX - bw, CY + R * 0.05);
@@ -504,6 +509,7 @@ function drawFaceExtras(ctx, cfg, fx, ey, turn) {
     ctx.closePath(); ctx.fillStyle = cfg.beard; ctx.fill(); stroke(ctx, 6);
     ctx.strokeStyle = 'rgba(26,26,31,0.28)'; ctx.lineWidth = 4;
     for (const dx of [-0.42, -0.18, 0.08, 0.34]) { ctx.beginPath(); ctx.moveTo(CX + R * dx, CY + R * 0.74); ctx.quadraticCurveTo(CX + R * (dx + 0.05), CY + R * 0.98, CX + R * dx, CY + R * 1.08); ctx.stroke(); }
+    ctx.restore();
   }
   if (cfg.mustache) {
     ctx.fillStyle = cfg.mustache;

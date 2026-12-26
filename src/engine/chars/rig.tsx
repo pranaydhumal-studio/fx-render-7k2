@@ -4,7 +4,7 @@
 // Limbs use an ink layer + fill layer per segment (all inks below all fills) so joints read as one continuous stroke.
 import React from 'react';
 import * as THREE from 'three';
-import {CART_K, SK, LOOKS, FACE, Who, View, Expr, Vis, HandK, EXPR, PartTex, InkFill, limbTex, handTex, footTex, bodyTex, headTex, hatTex, eyesTex, browsTex, mouthTex, accTex, basketTex, sweatTex} from './charparts';
+import {CART_K, SK, LOOKS, FACE, Who, View, Expr, Vis, HandK, EXPR, PartTex, InkFill, limbTex, handTex, footTex, bodyTex, headTex, hatTex, beardTex, eyesTex, browsTex, mouthTex, accTex, basketTex, sweatTex} from './charparts';
 
 type V3 = [number, number, number];
 export type ActName = 'idle' | 'walk' | 'talk' | 'push' | 'point' | 'cross' | 'flex' | 'shrug' | 'slump' | 'bounce' | 'cheer' | 'tired' | 'tiredWalk'
@@ -451,6 +451,12 @@ export const Character: React.FC<{c: PersonP; f: number; cam: THREE.Vector3; vel
             <group position={[0, SK.NECK * p.tsy + p.sh * 0.6 + p.hy, Z.head]} rotation={[0, 0, p.hd]}>
               <group position={[0, SK.HC * hk, 0]}>
                 <Part p={headTex(c.who, view)} />
+                {/* Beard layer moves WITH the turn (Pranay 26 Dec 17:51 angled-face beard fix):
+                    shifts less than the features and compresses, so it stays inside the skull
+                    silhouette and jaw-following at front / 3/4 / profile. */}
+                {!back && beardTex(c.who, view) && <group position={[(side ? 0.10 : 0.09) * turn * hk, 0, 0.0012]} scale={[hk * (1 - 0.30 * Math.min(1, Math.abs(turn))), hk, 1]}>
+                  <Part p={beardTex(c.who, view)!} />
+                </group>}
                 {/* FACES: 3/4 turn - features slide up to ~0.16 m*turn toward the look side and compress; eyes sit low and close under the brows */}
                 {!back && <group position={[(side ? 0.12 : 0.16) * turn * hk, p.lookY * hk, 0.002]} scale={[hk * (1 - 0.22 * Math.min(1, Math.abs(turn))), hk, 1]}>
                   <Part p={eyesTex(eyeK, p.look * 2.2)} x={p.look * 0.024} y={-0.004} z={0.001} />

@@ -27,7 +27,7 @@ const LIMB = '#3a2a2c';                 // stick limbs (reference: dark sticks +
 const LIMB_INK = 0.0105;                // limb/hand/foot outline (was 9 mm)
 
 export type Who = 'goldman' | 'woman' | 'man' | 'grandma' | 'youngman' | 'youngwoman' | 'shopper' | 'shopper2' | 'kid' | 'magee' | 'preacher' | 'rancher' | 'cop'
-  | 'gymbro' | 'lalbihari' | 'chacha' | 'babu' | 'patni' | 'gramin1' | 'gramin2' | 'gramin3' | 'gramin4' | 'gramin5' | 'gramin6' | 'arjun' | 'sardar' | 'guddi' | 'chef';
+  | 'gymbro' | 'lalbihari' | 'chacha' | 'babu' | 'patni' | 'gramin1' | 'gramin2' | 'gramin3' | 'gramin4' | 'gramin5' | 'gramin6' | 'arjun' | 'sardar' | 'guddi' | 'chef' | 'kisan';
 export type View = 'front' | 'side' | 'back';
 type HairStyle = 'part' | 'bob' | 'bun' | 'slick' | 'kid' | 'wave';
 type HatKind = 'fedora' | 'cloche' | 'cap' | 'boater' | 'pagdi' | 'chefhat';
@@ -35,7 +35,7 @@ type Outfit = 'suit' | 'vest' | 'overalls' | 'dress' | 'kid' | 'kurta' | 'saree'
 export type Look = {
   skin: string; hair: string; hairStyle: HairStyle; hat?: HatKind; hatCol?: string; hatBand?: string;
   outfit: Outfit; main: string; second: string; accent: string; pants?: string; apron?: boolean; dots?: string; lace?: boolean;
-  glasses?: boolean; mustache?: boolean; beard?: string; jacket?: string; bigArms?: boolean; scale?: number; headK?: number; wide?: number; shoe?: string;
+  glasses?: boolean; mustache?: boolean; beard?: string; beardStyle?: 'full' | 'tau'; jacket?: string; bigArms?: boolean; scale?: number; headK?: number; wide?: number; shoe?: string;
 };
 // 1930s Oklahoma cast, palette kept to the set's oranges / teals / creams
 export const LOOKS: Record<Who, Look> = {
@@ -66,9 +66,10 @@ export const LOOKS: Record<Who, Look> = {
   arjun: {skin: '#b9825a', hair: '#16100c', hairStyle: 'kid', outfit: 'kid', main: '#f6f1e4', second: '#26324e', accent: '#c0392b', pants: '#26324e', scale: 0.82, headK: 1.08, shoe: '#241f26'},
   gramin6: {skin: '#9a6644', hair: '#3a3030', hairStyle: 'part', outfit: 'kurta', main: '#e8b0a0', second: '#e8b0a0', accent: '#8a3a5a', pants: '#efe8da', jacket: '#7a3b22', mustache: true, wide: 1.08, shoe: '#2a1d1a'},
   // ---- 20-library additions (26 Dec): Sardar Ji / Guddi / Chef ----
-  sardar: {skin: '#c98a5a', hair: '#17171c', hairStyle: 'part', hat: 'cap', hatCol: '#7a2436', hatBand: '#a83a4a', outfit: 'kurta', main: '#14666b', second: '#14666b', accent: '#ffd23f', pants: '#efe8da', mustache: true, beard: '#17171c', wide: 1.08, shoe: '#0d3a3e'},
+  sardar: {skin: '#c98a5a', hair: '#17171c', hairStyle: 'part', hat: 'pagdi', hatCol: '#7a2436', hatBand: '#a83a4a', outfit: 'kurta', main: '#14666b', second: '#14666b', accent: '#ffd23f', pants: '#efe8da', mustache: true, beard: '#17171c', beardStyle: 'full', wide: 1.08, shoe: '#0d3a3e'},
+  kisan: {skin: '#8f5a33', hair: '#a89f92', hairStyle: 'part', hat: 'pagdi', hatCol: '#f0e2c4', hatBand: '#7a9a3d', outfit: 'kurta', main: '#7a9a3d', second: '#7a9a3d', accent: '#f0e2c4', pants: '#efe8da', mustache: true, beard: '#a89f92', beardStyle: 'tau', wide: 1.05, shoe: '#3a2410'},
   guddi: {skin: '#e0aa76', hair: '#1e1612', hairStyle: 'bob', outfit: 'kid', main: '#3f7fbf', second: '#26324e', accent: '#e3262b', scale: 0.72, headK: 1.1, shoe: '#1a1a1f'},
-  chef: {skin: '#dda06b', hair: '#1a1a1f', hairStyle: 'part', hat: 'cap', hatCol: '#ffffff', hatBand: '#d8dde4', outfit: 'suit', main: '#f4f6f8', second: '#ffffff', accent: '#c0392b', pants: '#3a3a48', apron: true, mustache: true, shoe: '#1a1618'},
+  chef: {skin: '#dda06b', hair: '#1a1a1f', hairStyle: 'part', hat: 'chefhat', hatCol: '#ffffff', hatBand: '#d8dde4', outfit: 'suit', main: '#f4f6f8', second: '#ffffff', accent: '#c0392b', pants: '#3a3a48', apron: true, mustache: true, shoe: '#1a1618'},
 };
 
 // ---------- SHAPE language per character (see review_shape/SHAPE_GUIDE.md) ----------
@@ -105,6 +106,7 @@ export const SHAPES: Record<Who, Shape> = {   // FACES: all heads are balls now 
   sardar:     {w: 0.99, h: 1.0, jaw: 0.1, sq: 2.15, sk: 0.0, lean: 0.01, tilt: 0.0},       // teardrop, full beard
   guddi:      {w: 1.03, h: 0.96, jaw: -0.02, sq: 2.0, sk: 0.02, lean: -0.01, tilt: 0.0},  // dome school girl
   chef:       {w: 0.98, h: 1.01, jaw: 0.04, sq: 2.25, sk: -0.02, lean: 0.0, tilt: 0.0},   // capsule
+  kisan:      {w: 1.06, h: 0.95, jaw: -0.04, sq: 2.1, sk: 0.02, lean: 0.01, tilt: 0.0},    // wedge, grey tau beard
 };
 type Pt = [number, number];
 /** filled brush stroke along a quadratic curve p0-c-p1 with width w0 -> wm (middle) -> w1 (pointed or blunt ends) */
@@ -598,17 +600,6 @@ export function headTex(who: Who, view: View): PartTex {
     g.beginPath(); P(); inkS(g);
     if (view === 'front') hairFront(g, L, rx, ry);
     else hairSideBack(g, L, rx, ry, view);
-    if (L.beard && view !== 'back') { // full beard following jaw, mouth left clear
-      const bx = view === 'side' ? rx * 0.18 : 0;
-      g.beginPath();
-      g.moveTo(bx - rx * 0.92, -ry * 0.05);
-      g.bezierCurveTo(bx - rx * 0.98, ry * 0.55, bx - rx * 0.55, ry * 1.02, bx, ry * 1.04);
-      g.bezierCurveTo(bx + rx * 0.55, ry * 1.02, bx + rx * 0.98, ry * 0.55, bx + rx * 0.92, -ry * 0.05);
-      g.bezierCurveTo(bx + rx * 0.62, ry * 0.34, bx + rx * 0.34, ry * 0.42, bx, ry * 0.42);
-      g.bezierCurveTo(bx - rx * 0.34, ry * 0.42, bx - rx * 0.62, ry * 0.34, bx - rx * 0.92, -ry * 0.05);
-      g.closePath(); g.fillStyle = L.beard; g.fill();
-      g.beginPath(); ell(g, bx, ry * 0.66, rx * 0.21, ry * 0.115); g.fillStyle = FACE; g.fill(); // mouth window
-    }
     if (view === 'side') { g.beginPath(); ell(g, -rx * 0.18, ry * 0.12, 0.03 * k, 0.042 * k); fillInk(g, L.skin, 0.009); g.beginPath(); g.arc(-rx * 0.18, ry * 0.12, 0.016 * k, -1.2, 1.2); g.lineWidth = 0.005; g.stroke(); }
     if (view === 'back' && L.hairStyle !== 'bob' && L.hairStyle !== 'wave') for (const sx of [-1, 1]) { g.beginPath(); ell(g, sx * rx * 1.0, ry * 0.12, 0.028 * k, 0.04 * k); fillInk(g, FACE, 0.009); }   // FACES: ears = "back of the head" cue
     if (view === 'back') { g.beginPath(); g.moveTo(-0.05, ry * 0.86); g.quadraticCurveTo(0, ry * 0.68, 0.05, ry * 0.75); g.lineWidth = 0.005; g.strokeStyle = 'rgba(36,23,38,.4)'; g.stroke(); }
@@ -622,7 +613,7 @@ export function hatTex(who: Who, view: View): PartTex | null {
   // SHAPE: hats sit askew (front: per-character tilt; side: brim snapped down at the front), brims are lenses with pointed,
   // up-turned tips (was flat ellipses), crowns are tapered with a pinch (was rounded domes)
   const tilt = view === 'side' ? (L.hat === 'cloche' ? 0.04 : 0.07) : view === 'back' ? -SHAPES[who].tilt : SHAPES[who].tilt;
-  return mk(`hat:${who}:${view}`, rx * 3.2, ry * 2.6, rx * 1.6, ry * 1.85, 1100, (g) => {
+  return mk(`hat2:${who}:${view}`, rx * 3.2, ry * 4.1, rx * 1.6, ry * 2.95, 1100, (g) => { // tall canvas: pagdi/chefhat domes reach by-0.44..-0.66, old canvas clipped them
     const by = L.hat === 'cloche' ? by0 - 0.025 : L.hat === 'cap' ? by0 + 0.01 : by0;
     g.translate(0, by); g.rotate(tilt); g.translate(0, -by);
     /** brim lens: pointed tips lifted by `up`; half = front (lower) half only */
@@ -813,12 +804,55 @@ export function mouthTex(m: MouthK, v: Vis): PartTex {
 /** per-character face accessories that move with the face: glasses, mustache, blush (anchor = head centre) */
 export function accTex(who: Who): PartTex {
   const L = LOOKS[who];
-  return mk(`acc2:${who}`, 0.44, 0.32, 0.22, 0.16, 1200, (g) => {
-    g.fillStyle = 'rgba(232,110,100,.14)'; for (const s of [-1, 1]) { g.beginPath(); ell(g, s * 0.128, 0.058, 0.03, 0.018); g.fill(); }
+  return mk(`acc3:${who}`, 0.44, 0.32, 0.22, 0.16, 1200, (g) => {
+    if (!L.beard) { g.fillStyle = 'rgba(232,110,100,.14)'; for (const s of [-1, 1]) { g.beginPath(); ell(g, s * 0.128, 0.058, 0.03, 0.018); g.fill(); } }
     if (L.mustache) { const P = () => { g.moveTo(0, 0.045); g.bezierCurveTo(-0.02, 0.03, -0.065, 0.03, -0.07, 0.065); g.quadraticCurveTo(-0.035, 0.062, 0, 0.07); g.quadraticCurveTo(0.035, 0.062, 0.07, 0.065); g.bezierCurveTo(0.065, 0.03, 0.02, 0.03, 0, 0.045); g.closePath(); };
-      g.beginPath(); P(); fillInk(g, L.hair === '#dedbe4' ? '#bfbac6' : L.hair, 0.007); }
+      g.beginPath(); P(); fillInk(g, L.beard ?? (L.hair === '#dedbe4' ? '#bfbac6' : L.hair), 0.007); }
     if (L.glasses) { for (const s of [-1, 1]) { g.beginPath(); g.arc(s * EX, 0.006, 0.043, 0, 7); g.lineWidth = 0.0075; g.strokeStyle = INK; g.stroke(); g.fillStyle = 'rgba(255,255,255,.12)'; g.fill(); }
       g.beginPath(); g.moveTo(-EX + 0.043, 0.001); g.quadraticCurveTo(0, -0.011, EX - 0.043, 0.001); g.lineWidth = 0.0065; g.stroke(); }
+  });
+}
+
+/** Beard layer (Pranay 26 Dec 17:51: "Face angle change kiya to dado me gol kharab hua").
+ * The beard used to be painted STATIC into headTex while eyes/mouth slide with the gaze turn,
+ * so at an angle the mouth left the beard's mouth-window and the beard read as a black crescent
+ * blob. Now the beard is its own layer: rig shifts it with the turn (less than the features)
+ * and compresses it, so it stays jaw-following at front / 3/4 / profile. The top edge dips
+ * BELOW the mouth (mouth always on clean skin, no mouth-window to misalign); sideburns rise
+ * at the ears and the moustache (accTex, moves with features) joins it at the corners.
+ * Anchor = head centre, +y down. 'full' = Sardar Ji long black; 'tau' = Kisan Tau shorter grey. */
+export function beardTex(who: Who, view: View): PartTex | null {
+  const L = LOOKS[who]; if (!L.beard || view === 'back') return null;
+  const full = L.beardStyle !== 'tau', k = L.headK ?? 1;
+  const bx = view === 'side' ? 0.045 : 0;                    // profile: beard mass sits forward
+  const wT = 0.238 * k, wJ = 0.252 * k;                      // half-widths: ear level / jaw
+  const sideY = full ? -0.015 : 0.005;                       // sideburn top
+  const chinY = (full ? 0.305 : 0.245) * k;
+  const dipY = 0.185 * k;                                    // top edge centre, below open mouth
+  const cornerX = 0.088 * k, cornerY = 0.148 * k;            // meets mouth corners from below
+  return mk(`beard2:${who}:${view}`, 0.66, 0.58, 0.33, 0.21, 1200, (g) => {
+    const P = () => {
+      g.moveTo(bx - wT, sideY);
+      g.bezierCurveTo(bx - wT * 1.02, 0.10 * k, bx - wJ, 0.17 * k, bx - wJ * 0.80, 0.235 * k);
+      g.quadraticCurveTo(bx - wJ * 0.60, chinY - 0.015, bx, chinY);
+      g.quadraticCurveTo(bx + wJ * 0.60, chinY - 0.015, bx + wJ * 0.80, 0.235 * k);
+      g.bezierCurveTo(bx + wJ, 0.17 * k, bx + wT * 1.02, 0.10 * k, bx + wT, sideY);
+      // cheek edge back: sweep down to the mouth corner, under the lower lip, up the other cheek
+      g.bezierCurveTo(bx + wT * 0.82, 0.075 * k, bx + 0.155 * k, cornerY - 0.035 * k, bx + cornerX, cornerY);
+      g.quadraticCurveTo(bx, dipY, bx - cornerX, cornerY);
+      g.bezierCurveTo(bx - 0.155 * k, cornerY - 0.035 * k, bx - wT * 0.82, 0.075 * k, bx - wT, sideY);
+      g.closePath();
+    };
+    g.beginPath(); P(); g.fillStyle = L.beard!; g.fill();
+    g.save(); g.beginPath(); P(); g.clip();
+    g.strokeStyle = full ? 'rgba(255,255,255,.14)' : 'rgba(70,60,50,.35)'; g.lineWidth = 0.005; g.lineCap = 'round';
+    for (const dx of [-0.15, -0.10, -0.05, 0.0, 0.05, 0.10, 0.15]) {
+      g.beginPath(); g.moveTo(bx + dx * k, 0.20 * k);
+      g.quadraticCurveTo(bx + dx * 1.05 * k, (0.20 * k + chinY) / 2, bx + dx * 0.9 * k, chinY - 0.025);
+      g.stroke();
+    }
+    g.restore();
+    g.beginPath(); P(); inkS(g, 0.009);
   });
 }
 // ---------- props ----------
