@@ -66,9 +66,9 @@ export const LOOKS: Record<Who, Look> = {
   arjun: {skin: '#b9825a', hair: '#16100c', hairStyle: 'kid', outfit: 'kid', main: '#f6f1e4', second: '#26324e', accent: '#c0392b', pants: '#26324e', scale: 0.82, headK: 1.08, shoe: '#241f26'},
   gramin6: {skin: '#9a6644', hair: '#3a3030', hairStyle: 'part', outfit: 'kurta', main: '#e8b0a0', second: '#e8b0a0', accent: '#8a3a5a', pants: '#efe8da', jacket: '#7a3b22', mustache: true, wide: 1.08, shoe: '#2a1d1a'},
   // ---- 20-library additions (26 Dec): Sardar Ji / Guddi / Chef ----
-  sardar: {skin: '#c98a5a', hair: '#17171c', hairStyle: 'part', hat: 'pagdi', hatCol: '#7a2436', hatBand: '#a83a4a', outfit: 'kurta', main: '#14666b', second: '#14666b', accent: '#ffd23f', pants: '#efe8da', mustache: true, beard: '#17171c', wide: 1.08, shoe: '#0d3a3e'},
+  sardar: {skin: '#c98a5a', hair: '#17171c', hairStyle: 'part', hat: 'cap', hatCol: '#7a2436', hatBand: '#a83a4a', outfit: 'kurta', main: '#14666b', second: '#14666b', accent: '#ffd23f', pants: '#efe8da', mustache: true, beard: '#17171c', wide: 1.08, shoe: '#0d3a3e'},
   guddi: {skin: '#e0aa76', hair: '#1e1612', hairStyle: 'bob', outfit: 'kid', main: '#3f7fbf', second: '#26324e', accent: '#e3262b', scale: 0.72, headK: 1.1, shoe: '#1a1a1f'},
-  chef: {skin: '#dda06b', hair: '#1a1a1f', hairStyle: 'part', hat: 'chefhat', hatCol: '#ffffff', hatBand: '#d8dde4', outfit: 'suit', main: '#f4f6f8', second: '#ffffff', accent: '#c0392b', pants: '#3a3a48', apron: true, mustache: true, shoe: '#1a1618'},
+  chef: {skin: '#dda06b', hair: '#1a1a1f', hairStyle: 'part', hat: 'cap', hatCol: '#ffffff', hatBand: '#d8dde4', outfit: 'suit', main: '#f4f6f8', second: '#ffffff', accent: '#c0392b', pants: '#3a3a48', apron: true, mustache: true, shoe: '#1a1618'},
 };
 
 // ---------- SHAPE language per character (see review_shape/SHAPE_GUIDE.md) ----------
