@@ -8,7 +8,7 @@ import WORDS from './words.js';
 const RAJU = { id: 'raju', body: '#e86a17', pattern: ['vest', 'collar'], hat: 'cap', hatColor: '#ffd23f', hair: 'tuft', turn: 0.4 };
 const CHACHA = { id: 'chacha', body: '#2e7d5b', pattern: ['pinstripe', 'belt'], hat: 'cap', hatColor: '#37404a', hair: 'part', turn: -0.35 };
 const END = 42.839;
-const WIN = [1.78, 1.1, -2.6]; // window / cross-section hero point
+const WIN = [1.02, 1.1, -2.6]; // window / cross-section hero point
 
 // cam: [target, size, yaw, x, angle, fov]  target: 'both'|'raju'|'chacha'
 function shot({ place = 'cabin', highlight = null, board, speak = 'raju', gaze = 'partner',
@@ -43,7 +43,7 @@ const DEFS = [
   // 1 cabin seat, hook shocked close, PUSH-IN on Raju face (fov tightens)
   [0, shot({ place: 'cabin', highlight: 'hole', board: ['HAWAI JAHAZ', 'KHIDKI'], speak: 'raju', gaze: 'window',
     raju: ['point', 'surprised'], chacha: ['stand', 'surprised'], seed: 31,
-    camA: ['both', 'medium', -0.3, 0.42], camB: ['raju', 'close', -0.18, 0.45, 'eye', 50],
+    camA: ['both', 'medium', -0.3, 0.42], camB: ['both', 'close', -0.18, 0.45, 'eye', 54],
     swapsR: [{ t: 1.0, pose: 'stunned', expr: 'shout' }] })],
   // 2 cross-section EXTREME CLOSE, SWING pan across panes to the hole (cut on "CHHED")
   [2.28, shot({ place: 'cross', highlight: 'hole', board: ['CHHOTA CHHED', 'BLEED HOLE'], speak: 'raju', gaze: 'window',
@@ -69,7 +69,7 @@ const DEFS = [
   // 7 cabin seat CLOSE push on Raju question (line 5)
   [15.28, shot({ place: 'cabin', highlight: 'hole', board: ['CHHED KAHAN?', 'KIS PARAT ME'], speak: 'raju', gaze: 'window',
     raju: ['point', 'neutral'], chacha: ['lean', 'neutral'], seed: 37,
-    camA: ['both', 'medium', 0.32, 0.48], camB: ['raju', 'close', 0.15, 0.46, 'eye', 50] })],
+    camA: ['both', 'medium', 0.32, 0.48], camB: ['both', 'close', 0.15, 0.46, 'eye', 54] })],
   // 8 cross EXTREME CLOSE middle pane, SWING reverse (line 6 beech wali)
   [18.46, shot({ place: 'cross', highlight: 'middle', board: ['BEECH WALI', 'PARAT'], speak: 'chacha', gaze: 'window',
     raju: ['lean', 'surprised'], chacha: ['point', 'neutral'], seed: 38,
@@ -87,7 +87,7 @@ const DEFS = [
   // 11 wing HIGH WIDE drop toward characters (cut on "BARABAR")
   [28.87, shot({ place: 'wing', board: ['DABAV', 'BARABAR'], speak: 'chacha',
     raju: ['stunned', 'surprised'], chacha: ['point', 'happy'], seed: 41,
-    camA: ['both', 'wide', 0.3, 0.5, 'high', 75], camB: ['both', 'full', 0.05, 0.48, 'high'] })],
+    camA: ['both', 'full', 0.3, 0.5, 'high', 72], camB: ['both', 0.19, 0.05, 0.48, 'high'] })],
   // 12 cabin FOG close, push-in, Raju cheer (line 9 dhund)
   [31.47, shot({ place: 'cabin', highlight: 'fog', board: ['DHUND NAHI', 'JAMTI!'], speak: 'raju', gaze: 'window',
     raju: ['cheer', 'happy'], chacha: ['thumb', 'happy'], seed: 42,
@@ -95,7 +95,7 @@ const DEFS = [
   // 13 terminal CRANE OUT full->wide farewell (line 10 agli flight)
   [34.55, shot({ place: 'terminal', board: ['AGLI FLIGHT', 'DEKHNA!'], speak: 'chacha',
     raju: ['stand', 'happy'], chacha: ['point', 'happy'], seed: 43,
-    camA: ['both', 'medium', -0.15, 0.48], camB: ['both', 'full', 0.25, 0.5, 'eye', 72] })],
+    camA: ['both', 'medium', -0.15, 0.48], camB: ['both', 0.175, 0.25, 0.5, 'eye', 70] })],
   // 14 cabin CTA close, slow arc, camera gaze (line 11 comment)
   [38.45, shot({ place: 'cabin', highlight: 'hole', board: ['DEKHA THA?', 'COMMENT KARO'], speak: 'raju', gaze: 'camera',
     raju: ['point', 'happy'], chacha: ['point', 'happy'], seed: 44,

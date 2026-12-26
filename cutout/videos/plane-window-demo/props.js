@@ -39,7 +39,7 @@ function textTex(lines, { w = 512, h = 160, bg = '#123a6d', fg = '#ffffff', acce
 function sign(lines, w, h, opts) {
   return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: textTex(lines, opts) }));
 }
-function boardSign(s, board, x = -1.42, y = 2.38, z = -1.35) {
+function boardSign(s, board, x = -0.95, y = 2.42, z = -1.35) {
   for (const px of [x - 0.72, x + 0.72]) s.add(cyl(0.05, 0.05, 3.0, '#37404a', px, 0.95, z - 0.06));
   const bd = sign(board, 1.7, 0.6, { w: 768, h: 272 });
   bd.position.set(x, y, z); s.add(bd);
@@ -108,16 +108,16 @@ function buildCabin(s, { highlight, board }) {
   s.add(box(16, 0.35, 6, '#7a4a6e', 0, -0.73, 0.4));                         // carpet floor top -0.55
   s.add(box(1.7, 0.04, 6, '#ffd23f', -0.4, -0.54, 0.4));                     // aisle stripe
   // hero window with sky + wing outside
-  s.add(rbox(2.5, 3.1, 0.18, 0.3, '#8fd0ff', 1.78, 1.32, -3.05));
-  cloud(s, 1.15, 2.25, -2.92, 0.85); cloud(s, 2.55, 1.75, -2.92, 0.65);
-  s.add(ball(0.3, '#fff3b0', 2.62, 2.5, -2.92, 1, 1, 0.4, true));            // sun
-  wingShape(s, 1.85, 0.28, -2.88, 0.92);
-  pane(s, 1.78, 1.32, -2.82, 1.55, highlight === 'panes');
-  bleedHole(s, 1.78, 0.42, -2.74, highlight === 'hole' || highlight === 'fog');
+  s.add(rbox(2.5, 3.1, 0.18, 0.3, '#8fd0ff', 1.02, 1.32, -3.05));
+  cloud(s, 0.45, 2.25, -2.92, 0.8); cloud(s, 1.75, 1.8, -2.92, 0.6);
+  s.add(ball(0.28, '#fff3b0', 1.85, 2.52, -2.92, 1, 1, 0.4, true));            // sun
+  wingShape(s, 1.1, 0.3, -2.88, 0.85);
+  pane(s, 1.02, 1.32, -2.82, 1.5, highlight === 'panes');
+  bleedHole(s, 1.02, 0.45, -2.74, highlight === 'hole' || highlight === 'fog');
   if (highlight === 'fog') {                                                 // dhund blobs + sparkle clear
-    for (const [x, y, r] of [[1.15, 0.85, 0.34], [2.35, 0.7, 0.3], [1.7, 2.15, 0.28]])
+    for (const [x, y, r] of [[0.45, 0.85, 0.32], [1.6, 0.72, 0.28], [1.0, 2.15, 0.26]])
       s.add(ball(r, '#ffffff', x, y, -2.7, 1.3, 0.75, 0.35, true));
-    for (const [x, y] of [[1.05, 1.9], [2.5, 1.25], [1.78, 1.55]])
+    for (const [x, y] of [[0.35, 1.9], [1.72, 1.3], [1.02, 1.6]])
       s.add(ball(0.07, '#ffd23f', x, y, -2.66, 1, 1, 0.5, true));
   }
   // small side windows left
@@ -130,7 +130,7 @@ function buildCabin(s, { highlight, board }) {
   s.add(rbox(13, 0.85, 1.1, 0.22, '#e8eef5', 0, 3.55, -2.75));
   for (let x = -5.4; x <= 5.4; x += 1.8) s.add(box(0.06, 0.7, 0.06, '#b9c6d4', x, 3.55, -2.18));
   for (let x = -4.5; x <= 4.5; x += 1.5) s.add(ball(0.07, '#fff3b0', x, 3.08, -2.5, 1, 1, 0.6, true));
-  seat(s, -3.15, -1.15); seat(s, 3.35, -1.05, '#c23b2e');
+  seat(s, -2.75, -1.3); seat(s, 2.55, -1.2, '#c23b2e');
   suitcase(s, -2.35, -0.35, '#e86a17');
   boardSign(s, board);
 }
@@ -138,26 +138,26 @@ function buildCross(s, { highlight, board }) {
   s.add(makeSky({}));
   s.add(box(18, 0.35, 7, '#cfd8e2', 0, -0.73, 0.2));                         // lab floor
   s.add(box(18, 0.05, 0.5, '#2456a6', 0, -0.54, -1.5));
-  s.add(rbox(4.9, 3.9, 0.18, 0.25, '#8fd0ff', 1.8, 1.45, -3.35));            // sky backdrop panel
-  cloud(s, 0.9, 2.6, -3.2, 0.8); cloud(s, 2.9, 2.2, -3.2, 0.62);
-  s.add(ball(0.32, '#fff3b0', 3.35, 2.95, -3.2, 1, 1, 0.4, true));
-  wingShape(s, 1.95, -0.05, -3.15, 0.95);
+  s.add(rbox(4.4, 3.9, 0.18, 0.25, '#8fd0ff', 0.95, 1.45, -3.35));            // sky backdrop panel
+  cloud(s, 0.1, 2.65, -3.2, 0.75); cloud(s, 2.0, 2.25, -3.2, 0.58);
+  s.add(ball(0.3, '#fff3b0', 2.45, 2.95, -3.2, 1, 1, 0.4, true));
+  wingShape(s, 1.1, -0.05, -3.15, 0.88);
   // exploded 3 panes: BAHAR (back-top) / BEECH (middle, hole) / ANDAR (front-low)
-  const P = [[2.45, 1.95, -2.75, 'BAHAR'], [1.8, 1.42, -2.35, 'BEECH'], [1.15, 0.9, -1.95, 'ANDAR']];
+  const P = [[1.62, 1.95, -2.75, 'BAHAR'], [1.0, 1.42, -2.35, 'BEECH'], [0.38, 0.9, -1.95, 'ANDAR']];
   P.forEach(([x, y, z, label], i) => {
     const hl = highlight === 'panes' || (highlight !== 'panes' && i === 1 && ['middle', 'hole', 'pressure'].includes(highlight));
     pane(s, x, y, z, 1.02, hl);
     const tag = sign([label], 0.78, 0.26, { w: 384, h: 128, bg: i === 1 ? '#c23b2e' : '#123a6d', fg: '#ffffff', accent: '#ffd23f' });
-    tag.position.set(x + 0.85, y - 0.62, z + 0.1); s.add(tag);
+    tag.position.set(x + 0.78, y - 0.66, z + 0.1); s.add(tag);
     s.add(cyl(0.035, 0.035, y + 0.55, '#59626e', x, (y - 0.55) / 2 - 0.28, z - 0.12)); // stand pole
   });
   // dashed connectors between panes
-  for (let i = 0; i < 3; i++) s.add(ball(0.045, '#37404a', 2.28 - i * 0.22, 1.78 - i * 0.18, -2.6 + i * 0.14, 1, 1, 1, true));
-  bleedHole(s, 1.8, 0.82, -2.24, true);
+  for (let i = 0; i < 3; i++) s.add(ball(0.045, '#37404a', 1.45 - i * 0.22, 1.78 - i * 0.18, -2.6 + i * 0.14, 1, 1, 1, true));
+  bleedHole(s, 1.0, 0.82, -2.24, true);
   if (highlight === 'pressure') {
-    for (const y of [2.1, 1.45, 0.8]) arrow(s, -0.15, y, -2.1, 0.95);
+    for (const y of [2.25, 1.65, 1.05]) arrow(s, -0.62, y, -2.05, 0.8);
     const t = sign(['DABAV'], 0.95, 0.32, { w: 384, h: 128, bg: '#e86a17', fg: '#ffffff', accent: '#ffffff' });
-    t.position.set(-0.15, 2.55, -2.05); s.add(t);
+    t.position.set(-0.62, 2.72, -2.0); s.add(t);
   }
   boardSign(s, board);
 }
@@ -169,9 +169,9 @@ function buildTerminal(s, { board }) {
   s.add(box(18, 5.6, 0.18, '#a8d8f5', 0, 2.1, -3.6));
   for (let x = -7.5; x <= 7.5; x += 2.5) s.add(box(0.14, 5.6, 0.24, '#59626e', x, 2.1, -3.55));
   s.add(box(18, 0.18, 0.24, '#59626e', 0, 3.4, -3.55));
-  const tail = box(0.28, 2.6, 1.5, '#2456a6', 3.4, 2.5, -3.45, 0, -0.32); s.add(tail);
-  s.add(box(0.3, 0.7, 1.52, '#e3262b', 3.78, 3.55, -3.45, 0, -0.32));
-  wingShape(s, 2.2, 0.55, -3.4, 1.15);
+  const tail = box(0.28, 2.6, 1.5, '#2456a6', 2.35, 2.5, -3.45, 0, -0.32); s.add(tail);
+  s.add(box(0.3, 0.7, 1.52, '#e3262b', 2.73, 3.55, -3.45, 0, -0.32));
+  wingShape(s, 1.25, 0.55, -3.4, 1.05);
   cloud(s, -3.5, 3.6, -3.5, 0.9);
   // check-in counter + suitcases + plant + pillar
   s.add(rbox(2.3, 1.05, 0.8, 0.08, '#123a6d', -3.6, 0.0, -1.7));
@@ -233,7 +233,8 @@ function buildWing(s, { board }) {
   const eng = cyl(0.62, 0.68, 1.6, '#e8eef5', 2.9, -1.35, -0.7, Math.PI / 2, 0, 26); s.add(eng);
   const mouth = new THREE.Mesh(new THREE.CircleGeometry(0.5, 26), BASIC('#23272e'));
   mouth.position.set(2.9, -1.35, 0.12); s.add(mouth);
-  boardSign(s, board, -1.42, 2.38, -1.9);
+  cloud(s, 3.6, 2.3, -6.5, 1.0);
+  boardSign(s, board, -0.95, 2.42, -1.9);
 }
 
 export function buildPlace(w, { place = 'cabin', highlight = null, board = ['HAWAI JAHAZ', 'KHIDKI'] } = {}) {
