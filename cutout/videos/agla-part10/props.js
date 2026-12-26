@@ -256,10 +256,10 @@ export function idCard() {
   const g = new THREE.Group();
   const card = sign(['ID CARD', 'ROHAN K.'], 0.44, 0.3, { w: 448, h: 320, bg: '#ffffff', fg: '#16283a', accent: '#e3262b' });
   g.add(card);
-  g.add(box(0.12, 0.14, 0.015, '#8fb4d6', -0.13, 0.02, 0.012));
+  g.add(box(0.09, 0.1, 0.015, '#8fb4d6', -0.15, -0.08, 0.012));
   const clip = new THREE.Mesh(new THREE.TorusGeometry(0.045, 0.012, 8, 16), M('#c9a227'));
-  clip.position.set(0, 0.19, 0.01); g.add(clip);
-  g.add(box(0.03, 0.16, 0.01, '#e3262b', 0, 0.3, 0.005));
+  clip.position.set(0, 0.16, 0.01); clip.scale.setScalar(0.7); g.add(clip);
+  
   g.userData.grips = [[-0.19, -0.11], [0.19, -0.11]];
   return g;
 }
