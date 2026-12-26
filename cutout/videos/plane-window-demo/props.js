@@ -113,7 +113,7 @@ function buildCabin(s, { highlight, board }) {
   s.add(ball(0.28, '#fff3b0', 1.85, 2.52, -2.92, 1, 1, 0.4, true));            // sun
   wingShape(s, 1.1, 0.3, -2.88, 0.85);
   pane(s, 1.02, 1.32, -2.82, 1.5, highlight === 'panes');
-  bleedHole(s, 1.02, 0.45, -2.74, highlight === 'hole' || highlight === 'fog');
+  bleedHole(s, 1.28, 0.66, -2.74, highlight === 'hole' || highlight === 'fog');
   if (highlight === 'fog') {                                                 // dhund blobs + sparkle clear
     for (const [x, y, r] of [[0.45, 0.85, 0.32], [1.6, 0.72, 0.28], [1.0, 2.15, 0.26]])
       s.add(ball(r, '#ffffff', x, y, -2.7, 1.3, 0.75, 0.35, true));
@@ -155,9 +155,9 @@ function buildCross(s, { highlight, board }) {
   for (let i = 0; i < 3; i++) s.add(ball(0.045, '#37404a', 1.45 - i * 0.22, 1.78 - i * 0.18, -2.6 + i * 0.14, 1, 1, 1, true));
   bleedHole(s, 1.0, 0.82, -2.24, true);
   if (highlight === 'pressure') {
-    for (const y of [2.25, 1.65, 1.05]) arrow(s, -0.62, y, -2.05, 0.8);
+    for (const y of [2.3, 1.72, 1.14]) arrow(s, -0.38, y, -1.85, 0.75);
     const t = sign(['DABAV'], 0.95, 0.32, { w: 384, h: 128, bg: '#e86a17', fg: '#ffffff', accent: '#ffffff' });
-    t.position.set(-0.62, 2.72, -2.0); s.add(t);
+    t.position.set(-0.38, 2.78, -1.8); s.add(t);
   }
   boardSign(s, board);
 }
@@ -174,11 +174,11 @@ function buildTerminal(s, { board }) {
   wingShape(s, 1.25, 0.55, -3.4, 1.05);
   cloud(s, -3.5, 3.6, -3.5, 0.9);
   // check-in counter + suitcases + plant + pillar
-  s.add(rbox(2.3, 1.05, 0.8, 0.08, '#123a6d', -3.6, 0.0, -1.7));
-  s.add(box(2.3, 0.16, 0.84, '#ffd23f', -3.6, 0.6, -1.7));
+  s.add(rbox(2.3, 1.05, 0.8, 0.08, '#123a6d', -3.05, 0.0, -1.85));
+  s.add(box(2.3, 0.16, 0.84, '#ffd23f', -3.05, 0.6, -1.85));
   const ck = sign(['CHECK-IN'], 1.5, 0.36, { w: 640, h: 160, bg: '#ffffff', fg: '#123a6d', accent: '#e3262b' });
-  ck.position.set(-3.6, 0.05, -1.28); s.add(ck);
-  suitcase(s, -2.55, -0.9, '#c23b2e'); suitcase(s, -4.7, -0.85, '#2e7d5b');
+  ck.position.set(-3.05, 0.05, -1.43); s.add(ck);
+  suitcase(s, -2.15, -1.25, '#c23b2e'); suitcase(s, -4.05, -1.2, '#2e7d5b');
   for (const x of [-6.2, 6.2]) { s.add(cyl(0.24, 0.28, 5.4, '#e8eef5', x, 2.1, -2.2)); }
   s.add(cyl(0.34, 0.26, 0.55, '#c23b2e', 4.35, -0.28, -0.7));
   s.add(ball(0.52, '#3e9e4f', 4.35, 0.45, -0.7, 1, 1.15, 1));
