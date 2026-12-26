@@ -197,3 +197,15 @@ export function buildBank(w, { screen = ['HELLO, MILO.'], lightsOut = false, bla
   warm.position.set(-0.6, 3.6, 0.6); s.add(warm);
   return { redMat, key, hemi, glowPt };
 }
+
+export function goldenKey() {
+  const g = new THREE.Group();
+  const gold = '#f5b301';
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.028, 10, 24), M(gold));
+  ring.position.set(-0.16, 0, 0); g.add(ring);
+  g.add(rbox(0.34, 0.055, 0.04, 0.02, gold, 0.05, 0, 0));
+  g.add(rbox(0.055, 0.13, 0.04, 0.015, gold, 0.16, -0.07, 0));
+  g.add(rbox(0.055, 0.09, 0.04, 0.015, gold, 0.23, -0.05, 0));
+  g.userData.grips = [[-0.22, 0], [0.24, 0]];
+  return g;
+}
