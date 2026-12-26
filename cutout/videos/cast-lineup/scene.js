@@ -4,7 +4,7 @@ import { addDaylight, Card, CAST, CAST_ORDER, film, fitSun, frameShot, keyedCame
 
 const POSES = [
   ['wave', 'happy'], ['point', 'neutral'], ['thumb', 'happy'], ['hips', 'smug'], ['stand', 'surprised'],
-  ['point', 'angry'], ['wave', 'happy'], ['stand', 'happy'], ['hips', 'smug'], ['point', 'neutral'],
+  ['point', 'angry'], ['wave', 'happy'], ['stand', 'neutral'], ['hips', 'smug'], ['point', 'neutral'],
 ];
 
 function shot(key, i) {

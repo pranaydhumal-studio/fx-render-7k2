@@ -55,7 +55,7 @@ export const CAST = {
     bestFor: 'Buddha samjhane wala — purani baatein, gaon/ghar scenes, Back to 2010 side character',
     cfg: {
       id: 'dada', body: '#f0e2c4', pattern: ['kurta'], sash: '#b97a1e', hair: 'part', hairColor: '#e8edf3',
-      beard: '#e8edf3', glasses: 'round', shoe: '#5a3a1e', turn: -0.35,
+      beard: '#c3cedd', glasses: 'round', shoe: '#5a3a1e', turn: -0.35,
     },
   },
   seth: {
