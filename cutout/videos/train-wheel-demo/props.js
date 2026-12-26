@@ -121,18 +121,18 @@ export function buildStation(w, { highlight = null, board = ['STATION', 'PLATFOR
   coach.add(wheel(-3.4, null)); coach.add(wheel(-5.2, null));                    // far bogie hint
   coach.add(box(2.6, 0.3, 0.5, '#23272e', -4.3, 0.32, -2.75));
   const sh = contactShadow(12, 2.6, { strength: 0.4 }); sh.position.set(0, -0.88, -2.9); coach.add(sh);
-  coach.position.z = 0.55;  // bogie wheels clear of platform edge, readable
+  coach.position.set(0.95, 0, 0.55);  // bogie wheels clear of platform edge, readable
   s.add(coach);
   // station board on poles (uncropped, left)
-  for (const x of [-2.75, -1.35]) s.add(cyl(0.06, 0.06, 3.1, '#37404a', x, 1.55, -1.15));
+  for (const x of [-2.2, -0.95]) s.add(cyl(0.06, 0.06, 3.1, '#37404a', x, 1.55, -1.15));
   const bd = sign(board, 1.85, 0.64, { w: 768, h: 264 });
-  bd.position.set(-2.05, 2.85, -1.12); s.add(bd);
-  s.add(box(1.95, 0.74, 0.07, '#0e2c52', -2.05, 2.85, -1.18));
+  bd.position.set(-1.58, 2.85, -1.12); s.add(bd);
+  s.add(box(1.95, 0.74, 0.07, '#0e2c52', -1.58, 2.85, -1.18));
   // bench + suitcase (left foreground dressing)
   for (let i = 0; i < 3; i++) s.add(box(1.7, 0.07, 0.16, '#8a5a33', -2.9, 0.48, 0.55 + i * 0.2));
   for (const x of [-3.6, -2.2]) s.add(box(0.09, 0.48, 0.55, '#37404a', x, 0.24, 0.75));
-  s.add(rbox(0.62, 0.78, 0.24, 0.05, '#c23b2e', -1.95, 0.39, 0.85));
-  s.add(box(0.3, 0.06, 0.06, '#5a2d20', -1.95, 0.83, 0.85));
+  s.add(rbox(0.5, 0.62, 0.22, 0.05, '#c23b2e', -2.75, 0.31, 0.3));
+  s.add(box(0.26, 0.06, 0.06, '#5a2d20', -2.75, 0.66, 0.3));
   // lamp post right + chai stall far right
   s.add(cyl(0.055, 0.075, 3.3, '#2e6b4f', 3.6, 1.65, -0.9));
   const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.17, 14, 10),
