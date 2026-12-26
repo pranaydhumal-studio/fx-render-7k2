@@ -111,7 +111,7 @@ function buildCabin(s, { highlight, board }) {
   s.add(box(16, 6.5, 0.3, '#f2e8d5', 0, 1.6, -3.25));                        // cabin wall
   for (let x = -6; x <= 6; x += 2) s.add(box(0.06, 6.5, 0.34, '#e0d2b8', x, 1.6, -3.22));
   s.add(box(16, 0.35, 6, '#7a4a6e', 0, -0.73, 0.4));                         // carpet floor top -0.55
-  s.add(box(1.7, 0.04, 6, '#ffd23f', -0.4, -0.54, 0.4));                     // aisle stripe
+  s.add(box(1.05, 0.04, 6, '#e8c766', -0.4, -0.54, 0.4));                    // aisle stripe
   // hero window with sky + wing outside
   s.add(rbox(2.5, 3.1, 0.18, 0.3, '#8fd0ff', 1.02, 1.32, -3.05));
   cloud(s, 0.45, 2.25, -2.92, 0.8); cloud(s, 1.75, 1.8, -2.92, 0.6);

@@ -60,10 +60,10 @@ const DEFS = [
     const w = new World({ grade: 'exterior' });
     buildPlace(w, { place: 'cabin', highlight: 'hole', board: ['HAWAI JAHAZ', 'KHIDKI'] });
     const r = add(w, RAJU, [-0.15, -0.55, -0.85], 'point', 'surprised', 'raju');
-    const s = add(w, SETH, [-2.05, -0.55, -1.2], 'stand', 'neutral', 'seth');
+    const s = add(w, SETH, [-1.5, -0.55, -1.05], 'stand', 'neutral', 'seth');
     r.lookAt(WIN, 0.7); s.lookAt(r);
     s.swaps([{ t: 0.9, pose: 'raise', expr: 'stunned' }]);
-    camera(w, F([r], 'close', -0.1, 0.38, 'eye', 46), F([r, s], 'full', 0.12, 0.46, 'eye', 70), { tm: 0.45, dur: 1.7, seed: 52 });
+    camera(w, F([r], 'close', -0.1, 0.38, 'eye', 46), F([r, s], 'full', 0.05, 0.5, 'eye', 72), { tm: 0.45, dur: 1.5, seed: 52 });
     return w;
   }],
   // 3 ENTRY: Meera aisle se chal kar frame me aati hai, Raju+Seth uski taraf dekhte hain
@@ -71,13 +71,13 @@ const DEFS = [
     const w = new World({ grade: 'exterior' });
     buildPlace(w, { place: 'cabin', highlight: 'hole', board: ['GHABRAO', 'MAT!'] });
     const r = add(w, RAJU, [0.1, -0.55, -0.9], 'lean', 'surprised', 'raju');
-    const s = add(w, SETH, [-2.15, -0.55, -1.25], 'hips', 'surprised', 'seth');
+    const s = add(w, SETH, [-1.95, -0.55, -1.2], 'hips', 'surprised', 'seth');
     const m = add(w, MEERA_HOST, [-1.2, -0.55, -0.1], 'walk', 'happy', 'meera');
-    walkIn(w, m, [-3.7, -0.55, 0.6], [-1.2, -0.55, -0.1], 0.1, 2.3);
-    m.swaps([{ t: 2.3, pose: 'point', expr: 'happy' }]);
+    walkIn(w, m, [-3.4, -0.55, 0.6], [-1.2, -0.55, -0.1], 0.1, 2.1);
+    m.swaps([{ t: 2.1, pose: 'point', expr: 'happy' }]);
     r.lookAt(m); s.lookAt(m); m.lookAt(r);
     r.nodding = true;
-    camera(w, F([r, s], 'medium', 0.3, 0.44), F([r, m], 'medium', -0.2, 0.44), { tm: 0.6, dur: 2.2, seed: 53 });
+    camera(w, F([r, s, m], 'full', 0.25, 0.5, 'eye', 70), F([s, m, r], 0.17, -0.12, 0.5, 'eye', 68), { tm: 0.55, dur: 2.2, seed: 53 });
     return w;
   }],
   // 4 SOLO reaction: Raju akela, bada sawaal, push-in
@@ -98,7 +98,7 @@ const DEFS = [
     refs.hole.position.set(1.0, 0.82, -2.24);
     const m = add(w, MEERA_HOST, [-0.75, -0.55, -0.25], 'point', 'happy', 'meera');
     m.lookAt([1.0, 1.42, -2.35], 0.7);
-    camera(w, F([m], 'medium', -0.4, 0.36), F([m], 'medium', -0.12, 0.38), { tm: 0.5, dur: 1.2, seed: 55 });
+    camera(w, K([-0.5, 1.35, 3.6], [0.15, 1.05, -1.6], 62), K([-0.25, 1.45, 4.4], [0.2, 1.05, -1.7], 64), { tm: 0.5, dur: 1.2, seed: 55 });
     return w;
   }],
   // 6 ACTION + REVEAL: paratein alag hoti hain, crane-out par BAHAR/BEECH/ANDAR poora dikhta hai
@@ -118,7 +118,7 @@ const DEFS = [
     const m = add(w, MEERA_HOST, [-0.75, -0.55, -0.25], 'push', 'happy', 'meera');
     m.lookAt([1.0, 1.42, -2.35], 0.7);
     m.swaps([{ t: 1.9, pose: 'point', expr: 'happy' }]);
-    camera(w, F([m], 'medium', -0.12, 0.38), F([m], 'full', 0.18, 0.4, 'eye', 72), { tm: 0.4, dur: 1.9, seed: 56 });
+    camera(w, K([-0.25, 1.45, 4.4], [0.2, 1.05, -1.7], 64), K([0.15, 1.7, 6.6], [0.15, 1.0, -1.8], 68), { tm: 0.4, dur: 1.8, seed: 56 });
     return w;
   }],
   // 7 ENTRY: Chacha side se chal kar aata hai, Meera ki taraf sawaal
@@ -127,10 +127,10 @@ const DEFS = [
     buildPlace(w, { place: 'cross', highlight: 'panes', board: ['CHHED KIS', 'PARAT ME?'] });
     const m = add(w, MEERA_HOST, [-0.1, -0.55, -0.2], 'stand', 'happy', 'meera');
     const c = add(w, CHACHA, [-1.75, -0.55, -0.4], 'walk', 'surprised', 'chacha');
-    walkIn(w, c, [-3.8, -0.55, 0.3], [-1.75, -0.55, -0.4], 0.1, 1.9);
-    c.swaps([{ t: 1.9, pose: 'point', expr: 'surprised' }]);
+    walkIn(w, c, [-3.3, -0.55, 0.3], [-1.75, -0.55, -0.4], 0.1, 1.55);
+    c.swaps([{ t: 1.55, pose: 'point', expr: 'surprised' }]);
     c.lookAt(m); m.lookAt(c); m.nodding = true;
-    camera(w, F([m], 'medium', 0.3, 0.58), F([c, m], 'medium', -0.15, 0.46), { tm: 0.55, dur: 2.0, seed: 57 });
+    camera(w, F([c, m], 'full', 0.22, 0.5, 'eye', 68), F([c, m], 'medium', -0.12, 0.48), { tm: 0.55, dur: 2.0, seed: 57 });
     return w;
   }],
   // 8 ECU beech wali parat: Meera ungli chhed par, chhed pulse karta hai, swing pan
@@ -141,7 +141,7 @@ const DEFS = [
     const m = add(w, MEERA_HOST, [-0.55, -0.55, -0.3], 'point', 'happy', 'meera');
     const c = add(w, CHACHA, [-1.8, -0.55, -0.55], 'lean', 'surprised', 'chacha');
     m.lookAt([1.0, 1.0, -2.3], 0.7); c.lookAt(m); c.nodding = true;
-    camera(w, F([m, c], 'close', -0.5, 0.4, 'eye', 52), F([m, c], 'close', 0.28, 0.42, 'eye', 52), { tm: 0.5, dur: 2.6, seed: 58 });
+    camera(w, F([m, c], 'close', -0.42, 0.38, 'eye', 52), F([m, c], 'close', 0.18, 0.4, 'eye', 52), { tm: 0.5, dur: 2.6, seed: 58 });
     return w;
   }],
   // 9 SOLO wing par: Raju akela shrug, low wide, hawa me sawaal
@@ -150,7 +150,7 @@ const DEFS = [
     buildPlace(w, { place: 'wing', board: ['CHHED KARTA', 'KYA HAI?'] });
     const r = add(w, RAJU, [-0.5, -0.55, -0.7], 'shrug', 'surprised', 'raju');
     r.swaps([{ t: 1.3, pose: 'raise', expr: 'shout' }, { t: 2.2, pose: 'shrug', expr: 'surprised' }]);
-    camera(w, F([r], 'full', -0.35, 0.42, 'low', 70), F([r], 'medium', 0.05, 0.44, 'low'), { tm: 0.55, dur: 2.0, seed: 59 });
+    camera(w, F([r], 'full', -0.22, 0.46, 'low', 70), F([r], 'medium', 0.08, 0.47, 'low'), { tm: 0.55, dur: 2.0, seed: 59 });
     return w;
   }],
   // 10 ACTION: dabav ke teer chhed ki taraf chalte hain, Meera samjhati hai, Chacha dhakka pose
@@ -170,11 +170,11 @@ const DEFS = [
   [28.423, () => {
     const w = new World({ grade: 'exterior' });
     buildPlace(w, { place: 'runway', board: ['BAHAR WALI', 'PARAT'] });
-    const r = add(w, RAJU, [-1.7, -0.55, 0.3], 'point', 'happy', 'raju');
-    const c = add(w, CHACHA, [-0.55, -0.55, 0.1], 'thumb', 'happy', 'chacha');
+    const r = add(w, RAJU, [-1.35, -0.55, -0.7], 'point', 'happy', 'raju');
+    const c = add(w, CHACHA, [-0.25, -0.55, -0.85], 'thumb', 'happy', 'chacha');
     r.lookAt([2.5, 2.2, -3.5], 0.7); c.lookAt(r);
-    camera(w, K([4.9, 2.5, 1.6], [6.1, 2.1, -3.4], 44), K([0.1, 2.7, 11.5], [0.3, 1.6, -3.2], 68),
-      { tm: 0.5, dur: 2.6, seed: 61, drift: [0.05, 0.01, -0.03] });
+    camera(w, K([4.9, 2.5, 1.6], [6.1, 2.1, -3.4], 44), K([0.0, 3.1, 13.5], [0.2, 1.15, -3.2], 68),
+      { tm: 0.45, dur: 2.2, seed: 61, drift: [0.05, 0.01, -0.03] });
     return w;
   }],
   // 12 ACTION: dhund jamti hai phir saaf hoti hai, Raju cheer, Seth thumb
@@ -184,7 +184,7 @@ const DEFS = [
     const u = curve([[0.7, 1], [2.3, 0.12]]);
     w.onUpdate((t) => { const k = u(t); refs.fogBlobs.forEach((b) => b.scale.set(1.3 * k, 0.75 * k, 0.35)); });
     const r = add(w, RAJU, [-0.3, -0.55, -0.85], 'cheer', 'happy', 'raju');
-    const s = add(w, SETH, [-1.95, -0.55, -1.15], 'thumb', 'happy', 'seth');
+    const s = add(w, SETH, [-1.6, -0.55, -1.05], 'thumb', 'happy', 'seth');
     r.lookAt(WIN, 0.65); s.lookAt(r);
     r.motion.hop = { t0: 0.8, every: 0.9, dur: 0.45, h: 0.09 };
     camera(w, F([r, s], 'medium', 0.28, 0.44), F([r, s], 'close', 0.02, 0.46, 'eye', 52), { tm: 0.55, dur: 2.0, seed: 62 });
@@ -197,10 +197,10 @@ const DEFS = [
     const m = add(w, MEERA_HOST, [-1.15, -0.55, -0.3], 'point', 'happy', 'meera');
     const r = add(w, RAJU, [0.05, -0.55, -0.55], 'wave', 'happy', 'raju');
     const c = add(w, CHACHA, [1.35, -0.55, -0.35], 'walk', 'happy', 'chacha');
-    walkIn(w, c, [3.9, -0.55, 0.5], [1.35, -0.55, -0.35], 0.1, 1.8);
-    c.swaps([{ t: 1.8, pose: 'thumb', expr: 'happy' }]);
+    walkIn(w, c, [3.3, -0.55, 0.5], [1.35, -0.55, -0.35], 0.1, 1.45);
+    c.swaps([{ t: 1.45, pose: 'thumb', expr: 'happy' }]);
     m.lookAt(r); r.lookAt(m); c.lookAt(m);
-    camera(w, F([m, r], 'medium', -0.25, 0.44), F([m, r, c], 'full', 0.15, 0.48, 'eye', 70), { tm: 0.5, dur: 1.9, seed: 63 });
+    camera(w, F([m, r, c], 'full', -0.18, 0.5, 'eye', 70), F([m, r, c], 'full', 0.12, 0.5, 'eye', 70), { tm: 0.5, dur: 1.7, seed: 63 });
     return w;
   }],
   // 14 CTA close: teeno camera ki taraf, wave + point, comment
