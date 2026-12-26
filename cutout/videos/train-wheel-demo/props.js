@@ -121,7 +121,7 @@ export function buildStation(w, { highlight = null, board = ['STATION', 'PLATFOR
   coach.add(wheel(-3.4, null)); coach.add(wheel(-5.2, null));                    // far bogie hint
   coach.add(box(2.6, 0.3, 0.5, '#23272e', -4.3, 0.32, -2.75));
   const sh = contactShadow(12, 2.6, { strength: 0.4 }); sh.position.set(0, -0.88, -2.9); coach.add(sh);
-  coach.position.set(0.95, 0, 0.55);  // bogie wheels clear of platform edge, readable
+  coach.position.set(1.45, 0, 0.55);  // bogie wheels clear of platform edge, readable
   s.add(coach);
   // station board on poles (uncropped, left)
   for (const x of [-2.5, -0.66]) s.add(cyl(0.06, 0.06, 3.1, '#37404a', x, 1.0, -1.15));
