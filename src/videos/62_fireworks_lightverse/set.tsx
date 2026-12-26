@@ -554,7 +554,11 @@ const FireworksProp: React.FC<{f: number; shot: string}> = ({f, shot}) => {
      <Board key={'card'+i} txt={short} bg={col} fg="#ffffff"
        p={[-2.85+i*1.9,2.62,0.5]} s={[1.55,0.92]} r={[0,0,(i%2?1:-1)*0.02]} />))}
    {/* HERO jars on table, flames in lab shots */}
-   <ChaiTable f={f} />
+   <group position={[-0.35,0,1.55]}>
+     <B m={M.wood} p={[0,1.36,0]} s={[4.3,0.13,1.15]} />
+     <B m={toon({color:'#7b2d8b'})} p={[0,1.445,0]} s={[4.05,0.045,0.95]} />
+     {[-1.95,1.95].map(x=>[-0.44,0.44].map(z=><B key={x+'_'+z} m={M.woodDark} p={[x,0.68,z]} s={[0.13,1.36,0.13]} />))}
+   </group>
    {cols.map(([col,short],i)=>(
      <Jar key={'jar'+i} x={-1.65+i*0.95} col={col} label={short.split('\\n')[0]} f={f} flame={jarsBig} />))}
    {/* fireworks bursts chaaron rang, hamesha aasmaan mein */}

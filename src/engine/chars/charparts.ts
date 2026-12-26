@@ -607,7 +607,7 @@ export function headTex(who: Who, view: View): PartTex {
       g.bezierCurveTo(bx + rx * 0.62, ry * 0.34, bx + rx * 0.34, ry * 0.42, bx, ry * 0.42);
       g.bezierCurveTo(bx - rx * 0.34, ry * 0.42, bx - rx * 0.62, ry * 0.34, bx - rx * 0.92, -ry * 0.05);
       g.closePath(); g.fillStyle = L.beard; g.fill();
-      g.beginPath(); ell(g, bx, ry * 0.60, rx * 0.30, ry * 0.17); g.fillStyle = FACE; g.fill(); // mouth window
+      g.beginPath(); ell(g, bx, ry * 0.66, rx * 0.21, ry * 0.115); g.fillStyle = FACE; g.fill(); // mouth window
     }
     if (view === 'side') { g.beginPath(); ell(g, -rx * 0.18, ry * 0.12, 0.03 * k, 0.042 * k); fillInk(g, L.skin, 0.009); g.beginPath(); g.arc(-rx * 0.18, ry * 0.12, 0.016 * k, -1.2, 1.2); g.lineWidth = 0.005; g.stroke(); }
     if (view === 'back' && L.hairStyle !== 'bob' && L.hairStyle !== 'wave') for (const sx of [-1, 1]) { g.beginPath(); ell(g, sx * rx * 1.0, ry * 0.12, 0.028 * k, 0.04 * k); fillInk(g, FACE, 0.009); }   // FACES: ears = "back of the head" cue
