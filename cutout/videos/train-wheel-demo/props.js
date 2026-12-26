@@ -85,10 +85,10 @@ export function buildStation(w, { highlight = null, board = ['STATION', 'PLATFOR
     s.add(box(26, 0.05, 0.2, '#7d838c', 0, -0.9, z));
   }
   // platform (characters stand y=0) + edge stripe + tiles
-  s.add(box(26, 1.0, 5.6, '#b9b2a4', 0, -0.5, 1.35));
-  s.add(box(26, 0.06, 0.5, '#ffd23f', 0, 0.03, -1.15));
-  s.add(box(26, 0.06, 0.16, '#ffffff', 0, 0.03, -0.78));
-  for (let x = -6; x <= 6; x += 1.2) s.add(box(0.05, 0.02, 5.2, '#9d968a', x, 0.01, 1.4));
+  s.add(box(26, 1.0, 5.6, '#b9b2a4', 0, -1.05, 1.35));  // platform top y=-0.55, bogie visible over edge
+  s.add(box(26, 0.06, 0.5, '#ffd23f', 0, -0.52, -1.15));
+  s.add(box(26, 0.06, 0.16, '#ffffff', 0, -0.52, -0.78));
+  for (let x = -6; x <= 6; x += 1.2) s.add(box(0.05, 0.02, 5.2, '#9d968a', x, -0.54, 1.4));
   // ---- train coach (side facing camera), bogie wheels below ----
   const coach = new THREE.Group();
   coach.add(rbox(11.5, 2.15, 1.7, 0.12, '#2456a6', 0, 1.85, -3.35));            // body blue
@@ -124,26 +124,26 @@ export function buildStation(w, { highlight = null, board = ['STATION', 'PLATFOR
   coach.position.set(0.95, 0, 0.55);  // bogie wheels clear of platform edge, readable
   s.add(coach);
   // station board on poles (uncropped, left)
-  for (const x of [-2.2, -0.95]) s.add(cyl(0.06, 0.06, 3.1, '#37404a', x, 1.55, -1.15));
+  for (const x of [-2.5, -0.66]) s.add(cyl(0.06, 0.06, 3.1, '#37404a', x, 1.0, -1.15));
   const bd = sign(board, 1.85, 0.64, { w: 768, h: 264 });
-  bd.position.set(-1.58, 2.85, -1.12); s.add(bd);
-  s.add(box(1.95, 0.74, 0.07, '#0e2c52', -1.58, 2.85, -1.18));
+  bd.position.set(-1.58, 2.3, -1.12); s.add(bd);
+  s.add(box(1.95, 0.74, 0.07, '#0e2c52', -1.58, 2.3, -1.18));
   // bench + suitcase (left foreground dressing)
-  for (let i = 0; i < 3; i++) s.add(box(1.7, 0.07, 0.16, '#8a5a33', -2.9, 0.48, 0.55 + i * 0.2));
-  for (const x of [-3.6, -2.2]) s.add(box(0.09, 0.48, 0.55, '#37404a', x, 0.24, 0.75));
-  s.add(rbox(0.5, 0.62, 0.22, 0.05, '#c23b2e', -2.75, 0.31, 0.3));
-  s.add(box(0.26, 0.06, 0.06, '#5a2d20', -2.75, 0.66, 0.3));
+  for (let i = 0; i < 3; i++) s.add(box(1.7, 0.07, 0.16, '#8a5a33', -2.9, -0.07, 0.55 + i * 0.2));
+  for (const x of [-3.6, -2.2]) s.add(box(0.09, 0.48, 0.55, '#37404a', x, -0.31, 0.75));
+  s.add(rbox(0.5, 0.62, 0.22, 0.05, '#c23b2e', -2.75, -0.24, 0.3));
+  s.add(box(0.26, 0.06, 0.06, '#5a2d20', -2.75, 0.11, 0.3));
   // lamp post right + chai stall far right
-  s.add(cyl(0.055, 0.075, 3.3, '#2e6b4f', 3.6, 1.65, -0.9));
+  s.add(cyl(0.055, 0.075, 3.3, '#2e6b4f', 3.6, 1.1, -0.9));
   const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.17, 14, 10),
     new THREE.MeshBasicMaterial({ color: '#fff3b0' }));
-  lamp.position.set(3.6, 3.42, -0.9); s.add(lamp);
-  s.add(box(1.5, 1.05, 0.8, '#e8e0cc', 4.7, 0.53, 0.4));
-  s.add(box(1.7, 0.09, 1.0, '#c23b2e', 4.7, 1.32, 0.4));
-  for (const x of [4.05, 5.35]) s.add(cyl(0.04, 0.04, 1.3, '#6b4a2f', x, 0.65, 0.75));
+  lamp.position.set(3.6, 2.87, -0.9); s.add(lamp);
+  s.add(box(1.5, 1.05, 0.8, '#e8e0cc', 4.7, -0.02, 0.4));
+  s.add(box(1.7, 0.09, 1.0, '#c23b2e', 4.7, 0.77, 0.4));
+  for (const x of [4.05, 5.35]) s.add(cyl(0.04, 0.04, 1.3, '#6b4a2f', x, 0.1, 0.75));
   const chai = sign(['CHAI'], 0.9, 0.34, { w: 384, h: 144, bg: '#c23b2e', fg: '#ffffff', accent: '#ffd23f' });
-  chai.position.set(4.7, 1.05, 0.82); s.add(chai);
-  s.add(cyl(0.16, 0.13, 0.34, '#c8ccd2', 4.45, 1.22, 0.55));                    // kettle
+  chai.position.set(4.7, 0.5, 0.82); s.add(chai);
+  s.add(cyl(0.16, 0.13, 0.34, '#c8ccd2', 4.45, 0.67, 0.55));                    // kettle
   // overhead wire poles + wires
   for (const x of [-6.5, 6.5]) {
     s.add(cyl(0.07, 0.09, 5.6, '#59626e', x, 1.9, -4.6));

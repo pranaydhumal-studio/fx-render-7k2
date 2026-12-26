@@ -13,7 +13,7 @@ const WHEEL = [1.55, -0.2, -2.55];
 
 function shot({ highlight = null, board = ['STATION', 'PLATFORM 1'],
   raju = ['stand', 'neutral'], chacha = ['stand', 'neutral'],
-  rajuPos = [-0.8, 0, -0.3], chachaPos = [-1.65, 0, -0.5],
+  rajuPos = [-0.8, -0.55, -0.3], chachaPos = [-1.65, -0.55, -0.5],
   size = 'medium', yaw = -0.15, x = 0.46, angle = 'eye',
   swapsR = [], swapsC = [], speak = 'raju', gaze = 'partner', seed = 7 }) {
   return () => {
@@ -67,7 +67,7 @@ const DEFS = [
   shot({ speak: 'chacha', raju: ['stand', 'happy'], chacha: ['point', 'happy'], size: 'full', yaw: 0.28, x: 0.5, seed: 20 }),
   // 11 CTA camera
   shot({ speak: 'raju', gaze: 'camera', highlight: 'flange', raju: ['point', 'happy'], chacha: ['point', 'happy'],
-    rajuPos: [-0.7, 0, -0.2], chachaPos: [-1.55, 0, -0.4], yaw: 0, x: 0.5, seed: 21 }),
+    rajuPos: [-0.7, -0.55, -0.2], chachaPos: [-1.55, -0.55, -0.4], yaw: 0, x: 0.5, seed: 21 }),
 ];
 
 const shots = DEFS.map((build, i) => ({
