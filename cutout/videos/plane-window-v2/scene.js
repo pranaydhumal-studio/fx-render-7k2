@@ -170,8 +170,8 @@ const DEFS = [
   [28.423, () => {
     const w = new World({ grade: 'exterior' });
     buildPlace(w, { place: 'runway', board: ['BAHAR WALI', 'PARAT'] });
-    const r = add(w, RAJU, [-0.7, -0.55, 0.55], 'point', 'happy', 'raju');
-    const c = add(w, CHACHA, [-1.95, -0.55, 0.35], 'thumb', 'happy', 'chacha');
+    const r = add(w, RAJU, [0.15, -0.55, 0.55], 'point', 'happy', 'raju');
+    const c = add(w, CHACHA, [1.25, -0.55, 0.35], 'thumb', 'happy', 'chacha');
     r.lookAt([2.5, 2.2, -3.5], 0.7); c.lookAt(r);
     camera(w, K([4.9, 2.5, 1.6], [6.1, 2.1, -3.4], 44), K([0.4, 2.5, 12.2], [0.5, 0.65, -3.2], 68),
       { tm: 0.45, dur: 2.2, seed: 61, drift: [0.05, 0.01, -0.03] });
