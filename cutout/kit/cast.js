@@ -115,12 +115,12 @@ export const CAST = {
   kisan: {
     name: 'Kisan Tau', voice: 'hm_omega', voiceNote: 'older Hindi male, gaon wala dheera andaaz',
     bestFor: 'Farmer — fasal/mausam/gaon/price facts, kheton ke scenes',
-    cfg: { id: 'kisan', headShape: 'wedge', body: '#7a9a3d', pattern: ['kurta'], sash: '#f0e2c4', hat: 'pagdi', hatColor: '#f0e2c4', hatColor2: '#7a9a3d', beard: '#5a4632', skin: '#8f5a33', shoe: '#3a2410', turn: -0.35 },
+    cfg: { id: 'kisan', headShape: 'wedge', body: '#7a9a3d', pattern: ['kurta'], sash: '#f0e2c4', hat: 'pagdi', pagdiStyle: 'kisan', hatColor: '#f0e2c4', hatColor2: '#7a9a3d', beard: '#a89f92', beardStyle: 'tau', beardStrand: 'rgba(70,60,50,0.35)', skin: '#8f5a33', shoe: '#3a2410', turn: -0.35 },
   },
   sardar: {
     name: 'Sardar Ji', voice: 'hm_omega', voiceNote: 'adult Hindi male, garam-joshi wala andaaz',
     bestFor: 'Sardar ji — dhaba/truck/Punjab/food facts, khule dil wala explainer',
-    cfg: { id: 'sardar', headShape: 'teardrop', body: '#14666b', pattern: ['kurta'], sash: '#ffd23f', hat: 'pagdi', hatColor: '#14666b', hatColor2: '#ffd23f', beard: '#1a1a1f', skin: '#c98a5a', shoe: '#0d3a3e', turn: -0.35 },
+    cfg: { id: 'sardar', headShape: 'teardrop', body: '#14666b', pattern: ['kurta'], sash: '#ffd23f', hat: 'pagdi', pagdiStyle: 'dastar', hatColor: '#7a2436', hatColor2: '#a83a4a', beard: '#17171c', beardStyle: 'full', skin: '#c98a5a', shoe: '#0d3a3e', turn: -0.35 },
   },
   chef: {
     name: 'Chef', voice: 'hm_psi', voiceNote: 'young Hinglish male, kitchen energy',

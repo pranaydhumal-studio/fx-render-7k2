@@ -73,7 +73,7 @@ function bodyPath(ctx, inflate = 0) {
   ctx.bezierCurveTo(CX - 82 - i, t + 90, CX - 62 - i, t - i, CX, t - i);
   ctx.closePath();
 }
-const stroke = (ctx, w, col = INK) => { ctx.lineWidth = w; ctx.strokeStyle = col; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.stroke(); };
+const stroke = (ctx, w, col = INK, path = null) => { ctx.lineWidth = w; ctx.strokeStyle = col; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; path ? ctx.stroke(path) : ctx.stroke(); };
 
 // rubber-hose limb through S, bowing through E (elbow/knee), to H
 function hose(ctx, S, E, Hd, col = INK, width = LIMB) {
@@ -381,6 +381,57 @@ function drawHat(ctx, cfg) {
     ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(CX, CY - R + 4, 9, 0, Math.PI * 2); ctx.fill(); stroke(ctx, 4);
   } else if (cfg.hat === 'hardhat') {
     ctx.beginPath(); ctx.ellipse(CX, line, R * 1.1, R * 0.1, 0, 0, Math.PI * 2); ctx.fillStyle = col; ctx.fill(); stroke(ctx, 7);
+  } else if (cfg.hat === 'pagdi' && cfg.pagdiStyle === 'dastar') {
+    // Sardar Ji dastar (Pranay 26 Dec 16:49: "face bilkul sahi dikhna chaiye"): a real turban dome
+    // sitting ON the skull — wider than the head, layered diagonal wraps, front fold, straight
+    // bottom band clear above the brows. Drawn outside the skull clip so it reads as cloth volume.
+    const w = headHalfW(cfg), base = CY - R * 0.30, top = CY - R * 1.24;
+    const dome = new Path2D();
+    dome.moveTo(CX - w * 1.04, base);
+    dome.bezierCurveTo(CX - w * 1.10, CY - R * 0.78, CX - w * 0.62, top, CX, top);
+    dome.bezierCurveTo(CX + w * 0.62, top, CX + w * 1.10, CY - R * 0.78, CX + w * 1.04, base);
+    dome.quadraticCurveTo(CX, base + R * 0.10, CX - w * 1.04, base);
+    dome.closePath();
+    ctx.fillStyle = col; ctx.fill(dome); stroke(ctx, 7, INK, dome);
+    ctx.save(); ctx.clip(dome);
+    // diagonal wrap layers, alternating tilt, flat colours (no shadow shading)
+    const wrapCols = [cfg.hatColor2 || '#f2b134', col, cfg.hatColor2 || '#f2b134', col];
+    wrapCols.forEach((c, i) => {
+      ctx.fillStyle = c; ctx.beginPath();
+      ctx.ellipse(CX, base - R * (0.10 + i * 0.21), w * (1.10 - i * 0.10), R * 0.15, i % 2 ? 0.16 : -0.16, 0, Math.PI * 2);
+      ctx.fill(); stroke(ctx, 5);
+    });
+    // front centre fold: two cloth edges meeting in a shallow V above the forehead
+    ctx.beginPath(); ctx.moveTo(CX - w * 0.34, base + R * 0.02); ctx.quadraticCurveTo(CX, CY - R * 0.52, CX + w * 0.34, base + R * 0.02); stroke(ctx, 6);
+    ctx.beginPath(); ctx.moveTo(CX, CY - R * 0.52); ctx.lineTo(CX, top + R * 0.16); stroke(ctx, 5);
+    ctx.restore();
+    ctx.beginPath(); ctx.moveTo(CX - w * 1.04, base); ctx.quadraticCurveTo(CX, base + R * 0.10, CX + w * 1.04, base); stroke(ctx, 7);
+  } else if (cfg.hat === 'pagdi' && cfg.pagdiStyle === 'kisan') {
+    // Kisan Tau pagdi: cloth wrap hugging the skull, horizontal bands, side knot with a hanging tail.
+    const w = headHalfW(cfg), base = CY - R * 0.34;
+    const wrap = new Path2D();
+    wrap.moveTo(CX - w * 1.0, base);
+    wrap.bezierCurveTo(CX - w * 1.02, CY - R * 0.86, CX - w * 0.45, CY - R * 1.08, CX + w * 0.08, CY - R * 1.06);
+    wrap.bezierCurveTo(CX + w * 0.66, CY - R * 1.04, CX + w * 1.0, CY - R * 0.80, CX + w * 0.98, base);
+    wrap.quadraticCurveTo(CX, base + R * 0.08, CX - w * 1.0, base);
+    wrap.closePath();
+    ctx.fillStyle = col; ctx.fill(wrap); stroke(ctx, 7, INK, wrap);
+    ctx.save(); ctx.clip(wrap);
+    [cfg.hatColor2 || '#7a9a3d', col, cfg.hatColor2 || '#7a9a3d'].forEach((c, i) => {
+      ctx.fillStyle = c; ctx.beginPath();
+      ctx.ellipse(CX, base - R * (0.08 + i * 0.24), w * (1.04 - i * 0.12), R * 0.14, i % 2 ? -0.07 : 0.07, 0, Math.PI * 2);
+      ctx.fill(); stroke(ctx, 5);
+    });
+    ctx.restore();
+    // knot + tail on the right side
+    ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(CX + w * 0.96, CY - R * 0.52, R * 0.16, R * 0.13, 0.5, 0, Math.PI * 2); ctx.fill(); stroke(ctx, 6);
+    ctx.beginPath();
+    ctx.moveTo(CX + w * 0.94, CY - R * 0.44);
+    ctx.quadraticCurveTo(CX + w * 1.14, CY - R * 0.05, CX + w * 1.02, CY + R * 0.30);
+    ctx.lineTo(CX + w * 0.84, CY + R * 0.26);
+    ctx.quadraticCurveTo(CX + w * 0.90, CY - R * 0.08, CX + w * 0.82, CY - R * 0.40);
+    ctx.closePath(); ctx.fillStyle = cfg.hatColor2 || '#7a9a3d'; ctx.fill(); stroke(ctx, 6);
+    ctx.beginPath(); ctx.moveTo(CX - w * 1.0, base); ctx.quadraticCurveTo(CX, base + R * 0.08, CX + w * 0.98, base); stroke(ctx, 7);
   } else if (cfg.hat === 'pagdi') {
     // cast library: wrapped turban bands over the skull top + a jewel, no brim
     ctx.save(); headPath(ctx, cfg); ctx.clip();
@@ -397,7 +448,53 @@ function drawHat(ctx, cfg) {
 // cast library extras (26 Dec 2026), all opt-in via cfg so existing characters are untouched:
 // glasses: 'round'|'square', beard: colour, mustache: colour, bindi: colour, earrings: colour
 function drawFaceExtras(ctx, cfg, fx, ey, turn) {
-  if (cfg.beard) {
+  if (cfg.beard && cfg.beardStyle) {
+    // Proper beard (Pranay 26 Dec 16:49: "Sardarji aur kisaan ki dadi thik se lagao, face bilkul
+    // sahi dikhna chaiye"). The old beard was a crescent/mask blob with the mouth lost inside it.
+    // This one follows the jaw: sideburns at ear level, outer edge just outside the skull outline,
+    // rounded chin below the skull, top (cheek) edge sweeping down to the mouth corners so cheeks,
+    // nose and mouth stay on clean flat skin; moustache above the mouth joins the beard at the
+    // corners. beardStyle 'full' = Sardar Ji (long, black); 'tau' = Kisan Tau (shorter, grey).
+    const full = cfg.beardStyle === 'full';
+    const face = shapeOf(cfg).face, my = CY + R * face.my;          // mouth centre y
+    const wTop = headWidthAt(cfg, 0.02) * 0.99;                     // skull half-width at ear level
+    const wJaw = Math.max(headWidthAt(cfg, 0.72), R * 0.62) * 1.04;
+    const chinY = CY + R * (full ? 1.30 : 1.14);
+    const sideY = CY + R * (full ? 0.02 : 0.10);                    // sideburn top
+    const cornerX = R * 0.36, cornerY = my + R * 0.03;             // beard meets mouth corners
+    const beard = new Path2D();
+    beard.moveTo(CX - wTop, sideY);
+    beard.bezierCurveTo(CX - wTop * 1.03, CY + R * 0.42, CX - wJaw, CY + R * 0.74, CX - wJaw * 0.82, CY + R * 1.02);
+    beard.quadraticCurveTo(CX - wJaw * 0.55, chinY, CX, chinY);
+    beard.quadraticCurveTo(CX + wJaw * 0.55, chinY, CX + wJaw * 0.82, CY + R * 1.02);
+    beard.bezierCurveTo(CX + wJaw, CY + R * 0.74, CX + wTop * 1.03, CY + R * 0.42, CX + wTop, sideY);
+    // cheek edge back across: down to the right mouth corner, under the lower lip, up the left cheek
+    beard.bezierCurveTo(CX + wTop * 0.86, CY + R * 0.30, CX + R * 0.58, cornerY - R * 0.10, CX + cornerX, cornerY);
+    beard.quadraticCurveTo(CX, my + R * 0.24, CX - cornerX, cornerY);
+    beard.bezierCurveTo(CX - R * 0.58, cornerY - R * 0.10, CX - wTop * 0.86, CY + R * 0.30, CX - wTop, sideY);
+    beard.closePath();
+    ctx.fillStyle = cfg.beard; ctx.fill(beard); stroke(ctx, 6, INK, beard);
+    // hair strands inside the beard, clipped to it (flat strokes, never shadow shading)
+    ctx.save(); ctx.clip(beard);
+    ctx.strokeStyle = cfg.beardStrand || 'rgba(255,255,255,0.16)'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+    for (const dx of [-0.52, -0.34, -0.16, 0.02, 0.20, 0.38, 0.54]) {
+      ctx.beginPath();
+      ctx.moveTo(CX + R * dx, my + R * 0.30);
+      ctx.quadraticCurveTo(CX + R * (dx * 1.06), (my + chinY) / 2, CX + R * dx * 0.92, chinY - R * 0.10);
+      ctx.stroke();
+    }
+    ctx.restore();
+    // moustache: two tapered wings above the mouth, ends curving down into the beard corners
+    ctx.fillStyle = cfg.beard;
+    for (const sd of [-1, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(fx, my - R * 0.10);
+      ctx.quadraticCurveTo(fx + sd * R * 0.20, my - R * 0.20, fx + sd * R * 0.38, my - R * 0.06);
+      ctx.quadraticCurveTo(fx + sd * R * 0.40, my + R * 0.04, fx + sd * R * 0.30, my + R * 0.03);
+      ctx.quadraticCurveTo(fx + sd * R * 0.16, my - R * 0.02, fx, my - R * 0.015);
+      ctx.closePath(); ctx.fill(); stroke(ctx, 4.5);
+    }
+  } else if (cfg.beard) {
     const bw = headHalfW(cfg) * 0.82;
     ctx.beginPath();
     ctx.moveTo(CX - bw, CY + R * 0.05);
@@ -634,7 +731,7 @@ export function drawCard(ctx, cfg, pose = 'stand', expr = 'neutral', marks = {})
   const face = shapeOf(cfg).face, fx = CX + turn * R * 0.21, ey = CY + R * (face.ey - 0.02);   // eye-line: whole face shifts toward gaze target
   if (e.cheeks) {
     ctx.fillStyle = PALETTE.cheek; ctx.globalAlpha = 0.55;
-    for (const s of [-1, 1]) { ctx.beginPath(); ctx.ellipse(fx + s * R * 0.48, CY + R * 0.28, R * 0.13, R * 0.08, 0, 0, Math.PI * 2); ctx.fill(); }
+    for (const s of [-1, 1]) { ctx.beginPath(); ctx.ellipse(fx + s * R * 0.52, CY + R * (cfg.beardStyle ? 0.14 : 0.28), R * 0.13, R * 0.08, 0, 0, Math.PI * 2); ctx.fill(); } // bearded cheeks sit above the beard edge
     ctx.globalAlpha = 1;
   }
   if (marks.soot) drawSoot(ctx, cfg);
