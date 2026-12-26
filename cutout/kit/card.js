@@ -16,12 +16,36 @@ const INK = PALETTE.ink;
 
 // ---------------------------------------------------------------- shapes
 function headRadius(a) { return R * (1 + 0.022 * Math.sin(3 * a + 0.7) + 0.013 * Math.sin(5 * a + 2.1) - 0.012 * Math.cos(2 * a)); }
-function headPath(ctx, grow = () => 0, sx = 0, sy = 0) {
+// Head shapes (Pranay 26 Dec 2026: "Head ka shape same kuu rakha hai vo bhi change karo").
+// cfg.headShape is opt-in; absent/'round' = the original outline exactly, so old episodes never change.
+// Each shape is a real outline change (width profile over the skull), not a size scale: pt(a) returns
+// [x, y] offsets from the head centre (a: 0 = right, PI/2 = chin, -PI/2 = crown). face.dx/ey/my keep
+// eyes and mouth placed for that skull. Silhouettes must read apart with colours covered.
+const HEAD_SHAPES = {
+  round:    { face: { dx: 0.30, ey: 0, my: 0.46 }, pt: (a) => { const r = headRadius(a); return [Math.cos(a) * r, Math.sin(a) * r]; } },
+  forehead: { face: { dx: 0.33, ey: 0.07, my: 0.40 }, pt: (a) => { const c = Math.cos(a), v = Math.sin(a); return [c * R * (1.16 - 0.38 * (v + 1) / 2), v * R * (v < 0 ? 1.07 : 0.90)]; } }, // bada maattha, chhoti thuddi
+  oval:     { face: { dx: 0.25, ey: 0, my: 0.50 }, pt: (a) => [Math.cos(a) * R * 0.79, Math.sin(a) * R * 1.13] },        // lamba anda-aakar
+  long:     { face: { dx: 0.22, ey: -0.02, my: 0.54 }, pt: (a) => [Math.cos(a) * R * 0.67, Math.sin(a) * R * 1.17] },    // bahut lamba, patla
+  egg:      { face: { dx: 0.27, ey: 0.02, my: 0.44 }, pt: (a) => { const c = Math.cos(a), v = Math.sin(a); return [c * R * (0.95 - 0.26 * (v + 1) / 2), v * R * 1.07]; } }, // upar gol, neeche patla
+  pointy:   { face: { dx: 0.28, ey: -0.04, my: 0.38 }, pt: (a) => { const c = Math.cos(a), v = Math.sin(a), d = Math.max(0, v); return [c * R * (0.96 - 0.36 * d * d), v * R * (1 + 0.22 * d * d * d)]; } }, // nokdaar thuddi
+  square:   { face: { dx: 0.34, ey: -0.02, my: 0.44 }, pt: (a) => { const c = Math.cos(a), v = Math.sin(a); return [Math.sign(c) * Math.pow(Math.abs(c), 0.58) * R * 0.97 * (1 + 0.07 * Math.max(0, v)), Math.sign(v) * Math.pow(Math.abs(v), 0.76) * R * 0.99]; } }, // chaukor jabda
+  wide:     { face: { dx: 0.36, ey: -0.03, my: 0.38 }, pt: (a) => [Math.cos(a) * R * 1.19, Math.sin(a) * R * 0.85] },    // chauda, chhota
+  pear:     { face: { dx: 0.33, ey: -0.04, my: 0.42 }, pt: (a) => { const c = Math.cos(a), v = Math.sin(a); return [c * R * (0.80 + 0.40 * (v + 1) / 2), v * R * 0.97]; } }, // upar patla, neeche chauda
+  diamond:  { face: { dx: 0.30, ey: 0, my: 0.44 }, pt: (a) => { const c = Math.cos(a), v = Math.sin(a); return [c * R * (0.76 + 0.38 * (1 - v * v)), v * R * 1.09]; } }, // gaal chaade, maattha-thuddi patle
+};
+export const HEAD_SHAPE_NAMES = Object.keys(HEAD_SHAPES);
+const shapeOf = (cfg = {}) => HEAD_SHAPES[cfg.headShape] || HEAD_SHAPES.round;
+/** Half-width of this skull at eye level, in px — for glasses temples, earrings, side locks. */
+const headHalfW = (cfg = {}) => Math.max(...Array.from({ length: 73 }, (_, i) => Math.abs(shapeOf(cfg).pt((i / 72) * Math.PI * 2)[0])));
+function headPath(ctx, cfg = {}, grow = () => 0) {
+  const sh = shapeOf(cfg);
   ctx.beginPath();
-  for (let i = 0; i <= 120; i++) {
-    const a = (i / 120) * Math.PI * 2, r = headRadius(a) + grow(a);
-    const x = CX + sx + Math.cos(a) * r, y = CY + sy + Math.sin(a) * r;
-    i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+  for (let i = 0; i <= 140; i++) {
+    const a = (i / 140) * Math.PI * 2;
+    let [x, y] = sh.pt(a);
+    const g = grow(a), r = Math.hypot(x, y) || 1;
+    x += (x / r) * g; y += (y / r) * g;
+    i ? ctx.lineTo(CX + x, CY + y) : ctx.moveTo(CX + x, CY + y);
   }
   ctx.closePath();
 }
@@ -120,8 +144,8 @@ export const EXPRESSIONS = {
   blink: { eyes: 'closed', brow: [0, 0], mouth: 'smirk' },
 };
 
-function drawEyes(ctx, type, ex, ey, turn) {
-  const dx = R * 0.3, w = R * 0.115, h = R * 0.19;
+function drawEyes(ctx, type, ex, ey, turn, dxF = 0.3) {
+  const dx = R * dxF, w = R * 0.115, h = R * 0.19;
   for (const s of [-1, 1]) {
     const x = ex + s * dx;
     ctx.save();
@@ -155,7 +179,7 @@ function capBrimBottom(x) {
 }
 
 function drawBrows(ctx, e, ex, ey, cfg = {}) {
-  const [tilt, lift] = e.brow, dx = R * 0.3, len = R * 0.25;
+  const [tilt, lift] = e.brow, dx = R * (shapeOf(cfg).face.dx), len = R * 0.25;
   for (const s of [-1, 1]) {
     const up = e.browUp && s === 1 ? 14 : 0;
     let by = ey - R * 0.3 - lift - up - (e.eyes === 'wide' ? R * 0.06 : 0);
@@ -288,17 +312,17 @@ function drawHair(ctx, cfg, singed) {
     return;
   }
   if (cfg.hair === 'gym') {
-    ctx.save(); headPath(ctx); ctx.clip();
+    ctx.save(); headPath(ctx, cfg); ctx.clip();
     ctx.fillStyle = '#17130f'; ctx.fillRect(0, 0, CARD_W, CY - R * 0.55);       // short black hair
     ctx.fillStyle = '#ffd23f'; ctx.fillRect(0, CY - R * 0.62, CARD_W, R * 0.3); // yellow headband
     ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.fillRect(0, CY - R * 0.38, CARD_W, 6);
     ctx.restore();
-    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, CARD_W, CY - R * 0.3); ctx.clip(); headPath(ctx); stroke(ctx, 6); ctx.restore();
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, CARD_W, CY - R * 0.3); ctx.clip(); headPath(ctx, cfg); stroke(ctx, 6); ctx.restore();
   } else if (cfg.hair === 'tuft') {
     ctx.beginPath(); ctx.moveTo(CX - 18, top + 6); ctx.quadraticCurveTo(CX - 30, top - 30, CX - 4, top - 34);
     ctx.moveTo(CX + 2, top + 4); ctx.quadraticCurveTo(CX + 4, top - 36, CX + 30, top - 30); stroke(ctx, 8);
   } else if (cfg.hair === 'part') {
-    ctx.save(); headPath(ctx); ctx.clip();
+    ctx.save(); headPath(ctx, cfg); ctx.clip();
     ctx.fillStyle = cfg.hairColor || PALETTE.hair; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(CARD_W, 0); ctx.lineTo(CARD_W, CY - R * 0.62);
     for (let i = 0; i <= 10; i++) ctx.lineTo(CARD_W - (i / 10) * CARD_W, CY - R * 0.62 + Math.sin(i * 1.4) * 8 - (i > 6 ? 10 : 0));
     ctx.closePath(); ctx.fill();
@@ -307,18 +331,18 @@ function drawHair(ctx, cfg, singed) {
   } else if (cfg.hair === 'bun' || cfg.hair === 'ponytail') {
     // cast library (26 Dec 2026): ladies' hair — cap of hair + bun on top, or a side ponytail
     const hc = cfg.hairColor || PALETTE.hair;
-    ctx.save(); headPath(ctx); ctx.clip();
+    ctx.save(); headPath(ctx, cfg); ctx.clip();
     ctx.fillStyle = hc; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(CARD_W, 0); ctx.lineTo(CARD_W, CY - R * 0.52);
     for (let i = 0; i <= 10; i++) ctx.lineTo(CARD_W - (i / 10) * CARD_W, CY - R * 0.52 + Math.sin(i * 1.2) * 7);
     ctx.closePath(); ctx.fill();
-    for (const sd of [-1, 1]) { ctx.beginPath(); ctx.ellipse(CX + sd * R * 0.92, CY + R * 0.12, R * 0.17, R * 0.52, sd * 0.12, 0, Math.PI * 2); ctx.fill(); } // side locks
+    for (const sd of [-1, 1]) { ctx.beginPath(); ctx.ellipse(CX + sd * headHalfW(cfg) * 0.92, CY + R * 0.12, R * 0.17, R * 0.52, sd * 0.12, 0, Math.PI * 2); ctx.fill(); } // side locks
     ctx.restore();
     if (cfg.hair === 'bun') {
       ctx.fillStyle = hc; ctx.beginPath(); ctx.arc(CX + R * 0.42, CY - R * 0.98, R * 0.3, 0, Math.PI * 2); ctx.fill(); stroke(ctx, 6);
       ctx.fillStyle = cfg.hairTie || '#e3262b'; ctx.beginPath(); ctx.arc(CX + R * 0.42, CY - R * 0.98, R * 0.11, 0, Math.PI * 2); ctx.fill(); stroke(ctx, 4);
     } else {
-      ctx.fillStyle = hc; ctx.beginPath(); ctx.ellipse(CX + R * 1.02, CY + R * 0.28, R * 0.24, R * 0.72, -0.28, 0, Math.PI * 2); ctx.fill(); stroke(ctx, 6);
-      ctx.fillStyle = cfg.hairTie || '#ffd23f'; ctx.beginPath(); ctx.arc(CX + R * 0.88, CY - R * 0.34, R * 0.13, 0, Math.PI * 2); ctx.fill(); stroke(ctx, 4);
+      ctx.fillStyle = hc; ctx.beginPath(); ctx.ellipse(CX + headHalfW(cfg) * 1.02, CY + R * 0.28, R * 0.24, R * 0.72, -0.28, 0, Math.PI * 2); ctx.fill(); stroke(ctx, 6);
+      ctx.fillStyle = cfg.hairTie || '#ffd23f'; ctx.beginPath(); ctx.arc(CX + headHalfW(cfg) * 0.88, CY - R * 0.34, R * 0.13, 0, Math.PI * 2); ctx.fill(); stroke(ctx, 4);
     }
   } else if (cfg.hair === 'curls') {
     ctx.fillStyle = cfg.hairColor || PALETTE.hair;
@@ -331,12 +355,12 @@ function drawHat(ctx, cfg) {
   const col = cfg.hatColor || PALETTE.hatYellow;
   const line = cfg.hat === 'cap' ? CY - R * 0.42 : CY - R * 0.36;
   if (!cfg.hat) return;
-  ctx.save(); headPath(ctx); ctx.clip();
+  ctx.save(); headPath(ctx, cfg); ctx.clip();
   ctx.fillStyle = col; ctx.fillRect(0, 0, CARD_W, line);
   if (cfg.hat === 'hardhat') { ctx.beginPath(); ctx.moveTo(CX, 0); ctx.lineTo(CX, line); stroke(ctx, 7); ctx.beginPath(); ctx.moveTo(CX - R * 0.5, line); ctx.quadraticCurveTo(CX - R * 0.45, CY - R * 0.9, CX - R * 0.1, CY - R * 0.98); stroke(ctx, 4, 'rgba(255,255,255,0.7)'); }
   ctx.restore();
   // re-ink the skull edge over the hat, then the brim
-  ctx.save(); ctx.beginPath(); ctx.rect(0, 0, CARD_W, line + 1); ctx.clip(); headPath(ctx); stroke(ctx, 6); ctx.restore();
+  ctx.save(); ctx.beginPath(); ctx.rect(0, 0, CARD_W, line + 1); ctx.clip(); headPath(ctx, cfg); stroke(ctx, 6); ctx.restore();
   if (cfg.hat === 'cap') {
     ctx.beginPath(); ctx.moveTo(CX - R * 0.92, line); ctx.lineTo(CX + R * 0.6, line); stroke(ctx, 7);
     ctx.beginPath(); ctx.ellipse(CX + R * 0.78, line, R * 0.42, R * 0.085, -0.05, 0, Math.PI * 2); ctx.fillStyle = col; ctx.fill(); stroke(ctx, 7);
@@ -345,7 +369,7 @@ function drawHat(ctx, cfg) {
     ctx.beginPath(); ctx.ellipse(CX, line, R * 1.1, R * 0.1, 0, 0, Math.PI * 2); ctx.fillStyle = col; ctx.fill(); stroke(ctx, 7);
   } else if (cfg.hat === 'pagdi') {
     // cast library: wrapped turban bands over the skull top + a jewel, no brim
-    ctx.save(); headPath(ctx); ctx.clip();
+    ctx.save(); headPath(ctx, cfg); ctx.clip();
     const cols = [col, cfg.hatColor2 || '#ffd23f', col];
     cols.forEach((c, i) => {
       ctx.fillStyle = c; ctx.beginPath();
@@ -360,12 +384,13 @@ function drawHat(ctx, cfg) {
 // glasses: 'round'|'square', beard: colour, mustache: colour, bindi: colour, earrings: colour
 function drawFaceExtras(ctx, cfg, fx, ey, turn) {
   if (cfg.beard) {
+    const bw = headHalfW(cfg) * 0.82;
     ctx.beginPath();
-    ctx.moveTo(CX - R * 0.78, CY + R * 0.05);
-    ctx.quadraticCurveTo(CX - R * 0.72, CY + R * 0.95, CX, CY + R * 1.22);
-    ctx.quadraticCurveTo(CX + R * 0.72, CY + R * 0.95, CX + R * 0.78, CY + R * 0.05);
+    ctx.moveTo(CX - bw, CY + R * 0.05);
+    ctx.quadraticCurveTo(CX - bw * 0.92, CY + R * 0.95, CX, CY + R * 1.22);
+    ctx.quadraticCurveTo(CX + bw * 0.92, CY + R * 0.95, CX + bw, CY + R * 0.05);
     ctx.quadraticCurveTo(CX + R * 0.4, CY + R * 0.62, CX, CY + R * 0.66);
-    ctx.quadraticCurveTo(CX - R * 0.4, CY + R * 0.62, CX - R * 0.78, CY + R * 0.05);
+    ctx.quadraticCurveTo(CX - R * 0.4, CY + R * 0.62, CX - bw, CY + R * 0.05);
     ctx.closePath(); ctx.fillStyle = cfg.beard; ctx.fill(); stroke(ctx, 6);
     ctx.strokeStyle = 'rgba(26,26,31,0.28)'; ctx.lineWidth = 4;
     for (const dx of [-0.42, -0.18, 0.08, 0.34]) { ctx.beginPath(); ctx.moveTo(CX + R * dx, CY + R * 0.74); ctx.quadraticCurveTo(CX + R * (dx + 0.05), CY + R * 0.98, CX + R * dx, CY + R * 1.08); ctx.stroke(); }
@@ -375,28 +400,28 @@ function drawFaceExtras(ctx, cfg, fx, ey, turn) {
     for (const sd of [-1, 1]) { ctx.beginPath(); ctx.ellipse(fx + sd * R * 0.17, CY + R * 0.4, R * 0.2, R * 0.075, sd * 0.35, 0, Math.PI * 2); ctx.fill(); stroke(ctx, 4); }
   }
   if (cfg.glasses) {
-    const dx = R * 0.3, gw = R * 0.34, gh = R * 0.3;
+    const dx = R * shapeOf(cfg).face.dx, gw = R * 0.34, gh = R * 0.3;
     for (const sd of [-1, 1]) {
       const x = fx + sd * dx;
       ctx.beginPath();
       if (cfg.glasses === 'square') ctx.roundRect(x - gw / 2, ey - gh / 2, gw, gh, 12);
       else ctx.ellipse(x, ey, gw / 2, gh / 2, 0, 0, Math.PI * 2);
       ctx.fillStyle = 'rgba(180,225,255,0.22)'; ctx.fill(); stroke(ctx, 8, cfg.glassesColor || INK);
-      ctx.beginPath(); ctx.moveTo(x + sd * gw / 2, ey - gh * 0.18); ctx.lineTo(CX + sd * R * 0.98, ey - gh * 0.3); stroke(ctx, 7, cfg.glassesColor || INK);
+      ctx.beginPath(); ctx.moveTo(x + sd * gw / 2, ey - gh * 0.18); ctx.lineTo(CX + sd * headHalfW(cfg) * 0.99, ey - gh * 0.3); stroke(ctx, 7, cfg.glassesColor || INK);
     }
     ctx.beginPath(); ctx.moveTo(fx - dx + gw / 2, ey - gh * 0.12); ctx.quadraticCurveTo(fx, ey - gh * 0.3, fx + dx - gw / 2, ey - gh * 0.12); stroke(ctx, 8, cfg.glassesColor || INK);
   }
   if (cfg.bindi) { ctx.fillStyle = cfg.bindi; ctx.beginPath(); ctx.arc(fx, ey - R * 0.34, 11, 0, Math.PI * 2); ctx.fill(); stroke(ctx, 3.5); }
   if (cfg.earrings) {
     for (const sd of [-1, 1]) {
-      ctx.fillStyle = cfg.earrings; ctx.beginPath(); ctx.arc(CX + sd * R * 0.97, CY + R * 0.42, 13, 0, Math.PI * 2); ctx.fill(); stroke(ctx, 4.5);
-      ctx.beginPath(); ctx.arc(CX + sd * R * 0.97, CY + R * 0.42 + 24, 8, 0, Math.PI * 2); ctx.fill(); stroke(ctx, 4);
+      ctx.fillStyle = cfg.earrings; ctx.beginPath(); ctx.arc(CX + sd * headHalfW(cfg) * 0.97, CY + R * 0.42, 13, 0, Math.PI * 2); ctx.fill(); stroke(ctx, 4.5);
+      ctx.beginPath(); ctx.arc(CX + sd * headHalfW(cfg) * 0.97, CY + R * 0.42 + 24, 8, 0, Math.PI * 2); ctx.fill(); stroke(ctx, 4);
     }
   }
 }
 
-function drawSoot(ctx) {
-  ctx.save(); headPath(ctx); ctx.clip();
+function drawSoot(ctx, cfg) {
+  ctx.save(); headPath(ctx, cfg); ctx.clip();
   for (const [x, y, r] of [[CX - R * 0.55, CY + R * 0.25, R * 0.26], [CX + R * 0.45, CY - R * 0.48, R * 0.22], [CX + R * 0.6, CY + R * 0.5, R * 0.16]]) {
     const g = ctx.createRadialGradient(x, y, r * 0.15, x, y, r);
     g.addColorStop(0, 'rgba(43,37,48,0.62)'); g.addColorStop(1, 'rgba(43,37,48,0)');
@@ -587,25 +612,25 @@ export function drawCard(ctx, cfg, pose = 'stand', expr = 'neutral', marks = {})
     }
   }
   // head: ink first (heavier toward lower right, away from the sun), then the white face
-  headPath(ctx, (ang) => OUTLINE * (1 + 0.75 * Math.max(0, Math.cos(ang - Math.PI / 4))));
+  headPath(ctx, cfg, (ang) => OUTLINE * (1 + 0.75 * Math.max(0, Math.cos(ang - Math.PI / 4))));
   ctx.fillStyle = INK; ctx.fill();
-  headPath(ctx); ctx.fillStyle = cfg.skin || PALETTE.head; ctx.fill();
+  headPath(ctx, cfg); ctx.fillStyle = cfg.skin || PALETTE.head; ctx.fill();
   if (cfg.hair === 'part' && !marks.singed) drawHair(ctx, cfg, false);
   // face
-  const fx = CX + turn * R * 0.21, ey = CY - R * 0.02;   // eye-line: whole face shifts toward gaze target
+  const face = shapeOf(cfg).face, fx = CX + turn * R * 0.21, ey = CY + R * (face.ey - 0.02);   // eye-line: whole face shifts toward gaze target
   if (e.cheeks) {
     ctx.fillStyle = PALETTE.cheek; ctx.globalAlpha = 0.55;
     for (const s of [-1, 1]) { ctx.beginPath(); ctx.ellipse(fx + s * R * 0.48, CY + R * 0.28, R * 0.13, R * 0.08, 0, 0, Math.PI * 2); ctx.fill(); }
     ctx.globalAlpha = 1;
   }
-  if (marks.soot) drawSoot(ctx);
-  drawEyes(ctx, e.eyes, fx, ey, turn);
+  if (marks.soot) drawSoot(ctx, cfg);
+  drawEyes(ctx, e.eyes, fx, ey, turn, face.dx);
   drawBrows(ctx, e, fx, ey, cfg);
   drawNose(ctx, fx + turn * R * 0.08, CY + R * 0.2, turn);
-  drawMouth(ctx, e.mouth, fx + turn * R * 0.05, CY + R * 0.46, turn);
+  drawMouth(ctx, e.mouth, fx + turn * R * 0.05, CY + R * face.my, turn);
   if (cfg.beard || cfg.mustache || cfg.glasses || cfg.bindi) {
     drawFaceExtras(ctx, cfg, fx, ey, turn);
-    if (cfg.beard) drawMouth(ctx, e.mouth, fx + turn * R * 0.05, CY + R * 0.46, turn); // mouth stays readable over the beard
+    if (cfg.beard) drawMouth(ctx, e.mouth, fx + turn * R * 0.05, CY + R * face.my, turn); // mouth stays readable over the beard
   }
   if (e.dazed) {                       // little dizzy swirl beside the head
     ctx.beginPath(); for (let i = 0; i < 40; i++) { const t = i / 39, an = t * Math.PI * 4, rr = 4 + t * 18; const x = CX + R * 0.88 + Math.cos(an) * rr, y = CY - R * 0.9 + Math.sin(an) * rr * 0.6; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } stroke(ctx, 4);
