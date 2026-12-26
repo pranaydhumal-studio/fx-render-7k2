@@ -16,9 +16,9 @@ export function stage(f: number): Stage {
   const seth = (act: any, expr: any, gaze: any, talk = false, p: V3 = R) =>
     Pp.push({who: 'kisan', seed: 21, p, ...seq(f, [[SS[sc], act, expr]]), gaze, talk});
   const meera = (act: any, expr: any, gaze: any, talk = false, p: V3 = P) =>
-    Pp.push({who: 'kid', seed: 14, p, ...seq(f, [[SS[sc], act, expr]]), gaze, talk});
+    Pp.push({who: 'guddi', seed: 14, p, ...seq(f, [[SS[sc], act, expr]]), gaze, talk});
   const dada = (act: any, expr: any, gaze: any, talk = false) =>
-    Pp.push({who: 'woman', seed: 17, p: B, ...seq(f, [[SS[sc], act, expr]]), gaze, talk});
+    Pp.push({who: 'youngwoman', seed: 17, p: B, ...seq(f, [[SS[sc], act, expr]]), gaze, talk});
   switch (sc) {
     case 's01hook': {
       const k = Math.min(1, Math.max(0, (f - 20) / 32));
