@@ -517,12 +517,8 @@ const FireworksProp: React.FC<{f: number; shot: string}> = ({f, shot}) => {
   const jarsBig = ['s05globe','s06utc','s07dada','s08kaise','s09reveal','s10shock','s11calendar'].includes(shot);
   const safety = shot === 's13share';
   const cols: [string, string, string][] = [
-    ['#e8262f', 'Sr
-LAAL', 'STRONTIUM'], ['#1faa4d', 'Ba
-HARA', 'BARIUM'],
-    ['#f2b234', 'Na
-PEELA', 'SODIUM'], ['#2470e0', 'Cu
-NEELA', 'COPPER']];
+    ['#e8262f', 'Sr\nLAAL', 'STRONTIUM'], ['#1faa4d', 'Ba\nHARA', 'BARIUM'],
+    ['#f2b234', 'Na\nPEELA', 'SODIUM'], ['#2470e0', 'Cu\nNEELA', 'COPPER']];
   return (<group position={[0.75,0,7.7]} scale={0.68}>
    <mesh geometry={plane} material={toon({color:'#f2dfae'})} rotation={[-Math.PI/2,0,0]} position={[0,0.03,3.4]} scale={[10.5,6.2,1]} />
    <mesh geometry={plane} material={toon({color:'#7b2d8b'})} rotation={[-Math.PI/2,0,0]} position={[0,0.045,3.2]} scale={[6.4,4.6,1]} />
@@ -553,8 +549,7 @@ NEELA', 'COPPER']];
        rotation={[Math.sin(j*1.26)*0.75,0,-Math.cos(j*1.26)*0.75]} scale={[0.20,0.95,0.07]} />)}
    </group>))}
    {/* HERO board + 4 metal colour cards */}
-   <Board txt={'HAR RANG
-= EK METAL'} bg="#123a5c" fg="#ffd21f" p={[0,3.62,0.42]} s={[2.3,1.05]} />
+   <Board txt={'HAR RANG\n= EK METAL'} bg="#123a5c" fg="#ffd21f" p={[0,3.62,0.42]} s={[2.3,1.05]} />
    {cols.map(([col,short],i)=>(
      <Board key={'card'+i} txt={short} bg={col} fg="#ffffff"
        p={[-2.85+i*1.9,2.62,0.5]} s={[1.55,0.92]} r={[0,0,(i%2?1:-1)*0.02]} />))}
@@ -569,8 +564,7 @@ NEELA', 'COPPER']];
    <Firework p={[1.15,4.25,1.1]} col="#ffd21f" f={f} ph={0.5} />
    <Firework p={[3.25,3.9,1.1]} col="#35c0ff" f={f} ph={0.75} />
    {party && <group>
-     <Board txt={'HAPPY
-NEW YEAR'} bg="#c0392b" fg="#ffffff" p={[0,4.55,0.9]} s={[2.5,1.0]} r={[0,0,-0.02]} />
+     <Board txt={'HAPPY\nNEW YEAR'} bg="#c0392b" fg="#ffffff" p={[0,4.55,0.9]} s={[2.5,1.0]} r={[0,0,-0.02]} />
      {[[-3.95,'#e8262f'],[-3.55,'#f2b234'],[4.05,'#7b2d8b'],[3.68,'#1f7fc1']].map(([x,col],i)=>(
        <group key={'bal'+i} position={[x as number,2.55+0.16*Math.sin(f*0.07+i*2),1.25]}>
          <mesh geometry={sph} material={new THREE.MeshStandardMaterial({color:col as string,roughness:0.25})} scale={[0.34,0.42,0.34]} />
@@ -578,8 +572,7 @@ NEW YEAR'} bg="#c0392b" fg="#ffffff" p={[0,4.55,0.9]} s={[2.5,1.0]} r={[0,0,-0.0
          <C m={M.black} p={[0.05,-0.95,0]} s={[0.012,0.95,0.012]} r={[0,0,0.1]} />
        </group>))}
    </group>}
-   {safety && <Board txt={'EXPERTS KA KAAM
-GHAR PAR TRY NAHI'} bg="#fff7e0" fg="#c0392b"
+   {safety && <Board txt={'EXPERTS KA KAAM\nGHAR PAR TRY NAHI'} bg="#fff7e0" fg="#c0392b"
      p={[2.6,1.95,1.35]} s={[2.15,0.95]} r={[0,-0.14,0]} />}
   </group>);
 };
