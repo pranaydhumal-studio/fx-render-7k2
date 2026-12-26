@@ -385,7 +385,7 @@ function drawHat(ctx, cfg) {
     // Sardar Ji dastar (Pranay 26 Dec 16:49: "face bilkul sahi dikhna chaiye"): a real turban dome
     // sitting ON the skull — wider than the head, layered diagonal wraps, front fold, straight
     // bottom band clear above the brows. Drawn outside the skull clip so it reads as cloth volume.
-    const w = headHalfW(cfg), base = CY - R * 0.30, top = CY - R * 1.24;
+    const w = headHalfW(cfg), base = CY - R * 0.38, top = CY - R * 1.24;
     const dome = new Path2D();
     dome.moveTo(CX - w * 1.04, base);
     dome.bezierCurveTo(CX - w * 1.10, CY - R * 0.78, CX - w * 0.62, top, CX, top);
@@ -402,8 +402,7 @@ function drawHat(ctx, cfg) {
       ctx.fill(); stroke(ctx, 5);
     });
     // front centre fold: two cloth edges meeting in a shallow V above the forehead
-    ctx.beginPath(); ctx.moveTo(CX - w * 0.34, base + R * 0.02); ctx.quadraticCurveTo(CX, CY - R * 0.52, CX + w * 0.34, base + R * 0.02); stroke(ctx, 6);
-    ctx.beginPath(); ctx.moveTo(CX, CY - R * 0.52); ctx.lineTo(CX, top + R * 0.16); stroke(ctx, 5);
+    ctx.beginPath(); ctx.moveTo(CX, CY - R * 0.62); ctx.lineTo(CX, top + R * 0.20); stroke(ctx, 5);
     ctx.restore();
     ctx.beginPath(); ctx.moveTo(CX - w * 1.04, base); ctx.quadraticCurveTo(CX, base + R * 0.10, CX + w * 1.04, base); stroke(ctx, 7);
   } else if (cfg.hat === 'pagdi' && cfg.pagdiStyle === 'kisan') {
@@ -430,7 +429,7 @@ function drawHat(ctx, cfg) {
     ctx.quadraticCurveTo(CX + w * 1.14, CY - R * 0.05, CX + w * 1.02, CY + R * 0.30);
     ctx.lineTo(CX + w * 0.84, CY + R * 0.26);
     ctx.quadraticCurveTo(CX + w * 0.90, CY - R * 0.08, CX + w * 0.82, CY - R * 0.40);
-    ctx.closePath(); ctx.fillStyle = cfg.hatColor2 || '#7a9a3d'; ctx.fill(); stroke(ctx, 6);
+    ctx.closePath(); ctx.fillStyle = col; ctx.fill(); stroke(ctx, 6);
     ctx.beginPath(); ctx.moveTo(CX - w * 1.0, base); ctx.quadraticCurveTo(CX, base + R * 0.08, CX + w * 0.98, base); stroke(ctx, 7);
   } else if (cfg.hat === 'pagdi') {
     // cast library: wrapped turban bands over the skull top + a jewel, no brim
@@ -464,9 +463,9 @@ function drawFaceExtras(ctx, cfg, fx, ey, turn) {
     const cornerX = R * 0.36, cornerY = my + R * 0.03;             // beard meets mouth corners
     const beard = new Path2D();
     beard.moveTo(CX - wTop, sideY);
-    beard.bezierCurveTo(CX - wTop * 1.03, CY + R * 0.42, CX - wJaw, CY + R * 0.74, CX - wJaw * 0.82, CY + R * 1.02);
-    beard.quadraticCurveTo(CX - wJaw * 0.55, chinY, CX, chinY);
-    beard.quadraticCurveTo(CX + wJaw * 0.55, chinY, CX + wJaw * 0.82, CY + R * 1.02);
+    beard.bezierCurveTo(CX - wTop * 1.03, CY + R * 0.42, CX - wJaw, CY + R * 0.74, CX - wJaw * 0.78, CY + R * 0.98);
+    beard.quadraticCurveTo(CX - wJaw * 0.62, chinY - R * 0.04, CX, chinY);
+    beard.quadraticCurveTo(CX + wJaw * 0.62, chinY - R * 0.04, CX + wJaw * 0.78, CY + R * 0.98);
     beard.bezierCurveTo(CX + wJaw, CY + R * 0.74, CX + wTop * 1.03, CY + R * 0.42, CX + wTop, sideY);
     // cheek edge back across: down to the right mouth corner, under the lower lip, up the left cheek
     beard.bezierCurveTo(CX + wTop * 0.86, CY + R * 0.30, CX + R * 0.58, cornerY - R * 0.10, CX + cornerX, cornerY);
@@ -488,10 +487,10 @@ function drawFaceExtras(ctx, cfg, fx, ey, turn) {
     ctx.fillStyle = cfg.beard;
     for (const sd of [-1, 1]) {
       ctx.beginPath();
-      ctx.moveTo(fx, my - R * 0.10);
-      ctx.quadraticCurveTo(fx + sd * R * 0.20, my - R * 0.20, fx + sd * R * 0.38, my - R * 0.06);
-      ctx.quadraticCurveTo(fx + sd * R * 0.40, my + R * 0.04, fx + sd * R * 0.30, my + R * 0.03);
-      ctx.quadraticCurveTo(fx + sd * R * 0.16, my - R * 0.02, fx, my - R * 0.015);
+      ctx.moveTo(fx, my - R * 0.13);
+      ctx.quadraticCurveTo(fx + sd * R * 0.20, my - R * 0.23, fx + sd * R * 0.38, my - R * 0.08);
+      ctx.quadraticCurveTo(fx + sd * R * 0.40, my + R * 0.02, fx + sd * R * 0.30, my + R * 0.01);
+      ctx.quadraticCurveTo(fx + sd * R * 0.16, my - R * 0.05, fx, my - R * 0.045);
       ctx.closePath(); ctx.fill(); stroke(ctx, 4.5);
     }
   } else if (cfg.beard) {
