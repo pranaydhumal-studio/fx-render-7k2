@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { captionLayer } from './caption.js';
 import { LIT, look } from './light.js';
+import { CINE_PARAMS } from './params.js';
 
 export const W = 1080, H = 1920, FPS = 30;
 export const BLUR = { off: 1, standard: 4, best: 8 };
@@ -221,6 +222,17 @@ export function createCore({ canvas, msaa = 4, captionFont = 'Montserrat', prese
     if (lit) {
       gradeMat.uniforms.sat.value = lg.sat; gradeMat.uniforms.contrast.value = lg.contrast; gradeMat.uniforms.expo.value = Math.pow(2, lg.ev);
       gradeMat.uniforms.gMul.value.set(...(lg.mul || [1, 1, 1])); gradeMat.uniforms.gAdd.value.set(...(lg.add || [0, 0, 0]));
+      if (world.cinematic) { // improver params (params.json): cinematic worlds only, LightVerse untouched
+        const P = CINE_PARAMS;
+        gradeMat.uniforms.sat.value *= P.saturationK;
+        gradeMat.uniforms.contrast.value = 1 + (gradeMat.uniforms.contrast.value - 1) * P.contrastK
+          + (P.contrastK - 1) * 0.55;
+        gradeMat.uniforms.expo.value *= P.exposureK;
+        preMat.uniforms.allK.value *= P.bloomK;
+        const m = lg.mul || [1, 1, 1];
+        gradeMat.uniforms.gMul.value.set(m[0] * (1 + (P.warmK - 1) * 0.6), m[1],
+          m[2] * (1 - (P.warmK - 1) * 0.6));
+      }
     }
     gradeMat.uniforms.seed.value = (t * 37.17) % 97;
     const text = world.caption(t) || '';

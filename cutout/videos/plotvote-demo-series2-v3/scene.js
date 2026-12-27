@@ -5,6 +5,9 @@ import { StickRig, film, World, cineShot, cineBox, cineAtmosphere, spotCone, war
   dustMotes, sparks, smokePuff, sparkle, crackLines } from 'cutout';
 import { buildHub, buildInterior, buildIntersection, tomorrowPhone, parcel } from './props.js';
 import WORDS from './words.js';
+import PARAMS from './params.json' with { type: 'json' };
+import { setCineParams, CINE_PARAMS } from 'cutout';
+setCineParams(PARAMS); // zero-token improver edits params.json, never this file
 const LEO={id:'leo',body:'#f2762e',accent:'#16283a',hat:'cap',badge:true,turn:0.4,carry:true};
 const ZARA={id:'zara',body:'#12808a',accent:'#0d3a3e',hair:'ponytail',hairColor:'#241a12',turn:-0.35};
 const T=[0.12,2.282,4.615,6.755,8.725,10.781,12.461], END=15.0;
@@ -17,6 +20,11 @@ function dress(w,set){
   w.scene.add(cineBox('wood','#a97a4a',0.85,0.85,0.85,2.85,0.43,0.75,-0.25));
   w.scene.add(cineBox('wood','#96703f',0.66,0.66,0.66,2.7,1.18,0.7,0.15));
   w.scene.add(cineBox('dirt','#7a6248',9,0.08,1.1,0,0.01,1.55));
+  // extra foreground dressing pieces (improver param: dressing count, reference sets are dense)
+  const extra=[['wood','#8a6238',-2.2,0.3,1.15],['brick','#7d4c38',2.35,0.35,1.2],['metal','#5d6a72',-3.3,0.5,0.2],
+    ['wood','#a97a4a',3.35,0.3,0.1],['brick','#9a5a44',-1.7,0.25,1.35],['metal','#6b7a80',1.85,0.28,1.3]];
+  for(let k=4;k<Math.min(10,CINE_PARAMS.dressing);k++){const[kind,col,x,y,z]=extra[k-4];
+    w.scene.add(cineBox(kind,col,0.6,0.6,0.6,x,y,z,k*0.35));}
 }
 function make(o){ return ()=>{
   const w=new World({grade:'interior',cinematic:true});
@@ -36,7 +44,7 @@ function make(o){ return ()=>{
       w.onUpdate((t)=>{const u=Math.min(1,t/Math.max(0.1,dur-0.08));
         const e=c.run?u:u*u*(3-2*u);
         rig.group.position.set(fx+(tx-fx)*e,0,fz+(tz-fz)*e);});}
-    if(c.exprAt)w.onUpdate((t)=>{ if(t>c.exprAt[0]) rig.set(c.exprAt[2]||c.pose,c.exprAt[1]); });
+    if(c.exprAt)w.onUpdate((t)=>{ if(t>c.exprAt[0]*CINE_PARAMS.exprTimeK) rig.set(c.exprAt[2]||c.pose,c.exprAt[1]); });
   }
   if(rigs.leo&&rigs.zara){rigs.leo.lookAt(rigs.zara);rigs.zara.lookAt(rigs.leo);}
   // cinematic light + fx per beat

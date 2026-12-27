@@ -17,6 +17,7 @@ export * from './light.js';
 export * from './ground.js';
 export * from './model.js';
 export * from './palette.js';
+export * from './params.js';
 export * from './props.js';
 export * from './sets.js';
 export * from './site.js';

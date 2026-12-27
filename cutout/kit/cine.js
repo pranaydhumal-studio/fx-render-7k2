@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { frameShot, keyedCamera } from './camera.js';
 import { paintedTexture, rng } from './textures.js';
+import { CINE_PARAMS as P } from './params.js';
 
 const INK = '#14141a';
 export const CINE_CAPTION = { // reference-style small word captions (ASS builder reads this)
@@ -63,8 +64,9 @@ export function cineTexture(kind, base = '#b98a5e') {
 }
 /** Lambert material with procedural map + bump (same canvas) — sets stop looking flat-coloured. */
 export function cineMat(kind, base, { repeat = [2, 2], bump = 0.6 } = {}) {
-  const map = cineTexture(kind, base).clone(); map.needsUpdate = true; map.repeat.set(...repeat);
-  return new THREE.MeshLambertMaterial({ map, bumpMap: map, bumpScale: bump });
+  const map = cineTexture(kind, base).clone(); map.needsUpdate = true;
+  map.repeat.set(repeat[0] * P.textureRepeatK, repeat[1] * P.textureRepeatK);
+  return new THREE.MeshLambertMaterial({ map, bumpMap: map, bumpScale: bump * P.bumpK });
 }
 /** Textured box ready for a cinematic set (casts + receives shadow). */
 export function cineBox(kind, base, w, h, d, x, y, z, ry = 0, opts) {
@@ -82,18 +84,19 @@ const softDot = () => paintedTexture('cine-dot', 64, 64, (ctx) => {
 export function spotCone(world, { at = [0, 4.2, 0.6], target = [0, 0.9, -0.6], color = 0xffe3b0,
   intensity = 160, angle = 0.42, dust = 130, opacity = 0.16 } = {}) {
   const s = world.scene, g = new THREE.Group();
-  const spot = new THREE.SpotLight(color, intensity, 22, angle, 0.55, 1.6);
+  const spot = new THREE.SpotLight(color, intensity * P.coneIntensityK, 22, angle, 0.55, 1.6);
   spot.position.set(...at); spot.castShadow = true;
   spot.shadow.mapSize.set(1024, 1024); spot.shadow.bias = -0.0004;
   spot.target.position.set(...target); g.add(spot, spot.target);
   const from = new THREE.Vector3(...at), to = new THREE.Vector3(...target);
   const len = from.distanceTo(to), rad = Math.tan(angle) * len;
   const cone = new THREE.Mesh(new THREE.ConeGeometry(rad, len, 28, 1, true),
-    new THREE.MeshBasicMaterial({ color, transparent: true, opacity, blending: THREE.AdditiveBlending,
+    new THREE.MeshBasicMaterial({ color, transparent: true, opacity: opacity * P.coneOpacityK, blending: THREE.AdditiveBlending,
       depthWrite: false, side: THREE.DoubleSide, fog: false }));
   cone.position.copy(from).lerp(to, 0.5);
   cone.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), from.clone().sub(to).normalize());
   cone.renderOrder = 5; g.add(cone);
+  dust = Math.round(dust * P.dustK);
   const R = rng(41), pos = new Float32Array(dust * 3), seed = [];
   for (let i = 0; i < dust; i++) seed.push([R(), R() * Math.PI * 2, Math.sqrt(R()), R() * 6.28]);
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
@@ -111,12 +114,13 @@ export function spotCone(world, { at = [0, 4.2, 0.6], target = [0, 0.9, -0.6], c
       pos.set([v.x, v.y, v.z], i * 3);
     });
     geo.attributes.position.needsUpdate = true;
-    cone.material.opacity = opacity * (0.92 + 0.08 * Math.sin(t * 2.3));
+    cone.material.opacity = opacity * P.coneOpacityK * (0.92 + 0.08 * Math.sin(t * 2.3));
   });
   s.add(g); return { spot, cone, group: g };
 }
 /** Warm lantern/candle glow: point light + additive halo sprite, gentle flicker. */
 export function warmGlow(world, { at = [0, 1.6, 0], color = 0xffb45e, intensity = 26, dist = 9, halo = 1.1 } = {}) {
+  intensity *= P.glowK;
   const pt = new THREE.PointLight(color, intensity, dist, 1.8); pt.position.set(...at);
   const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: softDot(), color, transparent: true,
     opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending }));
@@ -128,12 +132,13 @@ export function warmGlow(world, { at = [0, 1.6, 0], color = 0xffb45e, intensity 
 }
 /** Depth fog + dim ambient base for cinematic worlds (call once per shot world). */
 export function cineAtmosphere(world, { fog = 0x1a1410, near = 7, far = 26, ambient = 0x40382c, ambK = 0.85 } = {}) {
-  world.scene.fog = new THREE.Fog(fog, near, far);
+  world.scene.fog = new THREE.Fog(fog, near, far * P.fogFarK);
   world.scene.background = new THREE.Color(fog);
-  world.scene.add(new THREE.AmbientLight(ambient, ambK));
+  world.scene.add(new THREE.AmbientLight(ambient, ambK * P.ambK));
 }
 /** Rising dust motes in a box (ambient air, any set). */
 export function dustMotes(world, { box = [-3, 3, 0.2, 3.4, -2.4, 1.2], n = 170, size = 0.03, opacity = 0.5 } = {}) {
+  n = Math.round(n * P.dustK);
   const R = rng(7), pos = new Float32Array(n * 3), seed = [];
   for (let i = 0; i < n; i++) seed.push([R(), R(), R(), R() * 6.28]);
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
@@ -149,6 +154,7 @@ export function dustMotes(world, { box = [-3, 3, 0.2, 3.4, -2.4, 1.2], n = 170, 
 }
 /** Burst of sparks from a point at t0 (brake screech, welding, impact). */
 export function sparks(world, { at = [0, 0.4, 0], t0 = 0, n = 90, color = 0xffc23e, speed = 2.6 } = {}) {
+  n = Math.round(n * P.particleK);
   const R = rng(13), pos = new Float32Array(n * 3), vel = [];
   for (let i = 0; i < n; i++) { const a = R() * 6.28, e = R() * 1.1;
     vel.push([Math.cos(a) * Math.cos(e) * speed * (0.4 + R()), Math.sin(e) * speed, Math.sin(a) * Math.cos(e) * speed * 0.6]); }
@@ -182,6 +188,7 @@ export function smokePuff(world, { at = [0, 0.5, 0], t0 = 0, n = 16, color = 0xc
 }
 /** Twinkling sparkle points around a prop (gold/money/phone glint). */
 export function sparkle(world, { at = [0, 1.1, 0], r = 0.45, n = 26, color = 0xffe27a } = {}) {
+  n = Math.round(n * P.particleK);
   const R = rng(23), pos = new Float32Array(n * 3), seed = [];
   for (let i = 0; i < n; i++) seed.push([R() * 6.28, R(), R() * 6.28]);
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
@@ -214,26 +221,27 @@ export function crackLines(world, { at = [0, 1.4, -2.6], t0 = 0, r = 0.9, color 
 /** One-call shot camera. kind: pushIn | tracking | lowHero | macro | overShoulder | whipPan | zoomReveal.
  *  target: card/rig or [x,y,z]; dur: shot seconds; opts pass through to frameShot (size/yaw/x/fov). */
 export function cineShot(kind, { target, targetB, dur = 2, size = 'medium', yaw = 0, x = 0.5, fov = 58, seed = 5 } = {}) {
+  const A_ = P.cameraAmpK; yaw *= A_;
   const T = Array.isArray(target) ? [target] : [target];
   const base = { size, yaw, x, fov };
   let A, B;
   if (kind === 'pushIn') { A = frameShot(T, { ...base, size: typeof size === 'number' ? size * 0.72 : size });
     B = frameShot(T, { ...base, size: typeof size === 'number' ? size * 1.25 : 'close', fov: fov - 8 }); }
   else if (kind === 'zoomReveal') { A = frameShot(T, { ...base, size: typeof size === 'number' ? size * 1.5 : 'close', fov: fov - 10 });
-    B = frameShot(T, { ...base, size: typeof size === 'number' ? size * 0.62 : 'wide', yaw: yaw + 0.3, fov: fov + 10 }); }
-  else if (kind === 'lowHero') { A = frameShot(T, { ...base, angle: 'low', yaw: yaw - 0.22 });
-    B = frameShot(T, { ...base, angle: 'low', yaw: yaw + 0.22, size: typeof size === 'number' ? size * 1.15 : size }); }
-  else if (kind === 'macro') { A = frameShot(T, { ...base, size: 0.5, fov: 44, yaw: yaw - 0.15 });
-    B = frameShot(T, { ...base, size: 0.58, fov: 42, yaw: yaw + 0.15 }); }
-  else if (kind === 'overShoulder') { A = frameShot(T, { ...base, yaw: yaw - 0.55, x: 0.34 });
-    B = frameShot(T, { ...base, yaw: yaw - 0.38, x: 0.4, size: typeof size === 'number' ? size * 1.12 : size }); }
+    B = frameShot(T, { ...base, size: typeof size === 'number' ? size * 0.62 : 'wide', yaw: yaw + 0.3 * A_, fov: fov + 10 }); }
+  else if (kind === 'lowHero') { A = frameShot(T, { ...base, angle: 'low', yaw: yaw - 0.22 * A_ });
+    B = frameShot(T, { ...base, angle: 'low', yaw: yaw + 0.22 * A_, size: typeof size === 'number' ? size * 1.15 : size }); }
+  else if (kind === 'macro') { A = frameShot(T, { ...base, size: 0.5, fov: 44, yaw: yaw - 0.15 * A_ });
+    B = frameShot(T, { ...base, size: 0.58, fov: 42, yaw: yaw + 0.15 * A_ }); }
+  else if (kind === 'overShoulder') { A = frameShot(T, { ...base, yaw: yaw - 0.55 * A_, x: 0.34 });
+    B = frameShot(T, { ...base, yaw: yaw - 0.3 * A_8 * A_, x: 0.4, size: typeof size === 'number' ? size * 1.12 : size }); }
   else if (kind === 'whipPan' && targetB) { const U = Array.isArray(targetB) ? [targetB] : [targetB];
     A = frameShot(T, base); B = frameShot(U, { ...base, yaw: -yaw });
     return keyedCamera([{ t: 0, ...A }, { t: Math.max(0.2, dur * 0.45), ...A },
-      { t: Math.max(0.35, dur * 0.62), ...B }, { t: dur, ...B }], { wobble: 0.1, seed }); }
-  else { A = frameShot(T, { ...base, yaw: yaw - 0.3 }); B = frameShot(T, { ...base, yaw: yaw + 0.3 }); } // tracking
+      { t: Math.max(0.35, dur * 0.62), ...B }, { t: dur, ...B }], { wobble: 0.1 * A_, seed }); }
+  else { A = frameShot(T, { ...base, yaw: yaw - 0.3 * A_ }); B = frameShot(T, { ...base, yaw: yaw + 0.3 * A_ }); } // tracking
   return keyedCamera([{ t: 0, ...A }, { t: Math.max(0.4, dur - 0.05), ...B }],
-    { drift: [0.015, 0, -0.01], wobble: 0.13, seed });
+    { drift: [0.015 * A_, 0, -0.01 * A_], wobble: 0.13 * A_, seed });
 }
 
 // ---------------------------------------------------------------- character rig v2 (thin stick)
@@ -243,10 +251,11 @@ const CW = 512, CH = 1024, CX = 256, HEAD_Y = 215, HEAD_R = 158, TORSO_T = 352, 
 
 function drawRig(ctx, cfg, pose, expr, phase, turn) {
   ctx.clearRect(0, 0, CW, CH);
+  const HR = HEAD_R * P.headK;
   const ink = INK, body = cfg.body || '#f2762e', accent = cfg.accent || '#16283a';
   const bob = (pose === 'walk' || pose === 'run') ? Math.abs(Math.sin(phase)) * 10 : Math.sin(phase * 0.5) * 3;
   const tilt = (cfg.tilt || 0) + Math.sin(phase * 0.5) * 0.02 + (expr === 'smug' ? -0.06 : expr === 'laugh' ? 0.05 : 0);
-  const line = (pts, w = 11, col = ink) => { ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+  const line = (pts, w = 11, col = ink) => { w = w * P.outlineK / Math.sqrt(P.limbK); ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
     for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
     ctx.lineWidth = w; ctx.strokeStyle = col; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.stroke(); };
   const hand = (x, y, r = 17) => { ctx.beginPath(); ctx.arc(x, y, r, 0, 7);
@@ -298,7 +307,7 @@ function drawRig(ctx, cfg, pose, expr, phase, turn) {
   if (pose === 'point') line([[CX + 238, shY - 26], [CX + 272, shY - 40]], 9); // finger
   // head: big white round, thick outline, tilt/bob
   ctx.save(); ctx.translate(CX, HEAD_Y - bob); ctx.rotate(tilt);
-  ctx.beginPath(); ctx.arc(0, 0, HEAD_R, 0, 7);
+  ctx.beginPath(); ctx.arc(0, 0, HR, 0, 7);
   ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.lineWidth = 11; ctx.strokeStyle = ink; ctx.stroke();
   const ex = turn * 26, ey = -6, dx = 56;
   const eye = (s) => { const x = ex + s * dx;
@@ -350,27 +359,27 @@ function drawRig(ctx, cfg, pose, expr, phase, turn) {
   }
   // hat / hair layer
   if (cfg.hat === 'cap') {
-    ctx.beginPath(); ctx.arc(0, -34, HEAD_R * 0.99, Math.PI * 1.02, Math.PI * 1.98); ctx.closePath();
+    ctx.beginPath(); ctx.arc(0, -34, HR * 0.99, Math.PI * 1.02, Math.PI * 1.98); ctx.closePath();
     ctx.fillStyle = accent; ctx.fill(); ctx.lineWidth = 10; ctx.strokeStyle = ink; ctx.stroke();
-    ctx.beginPath(); ctx.ellipse(HEAD_R * 0.72, -52, 86, 24, -0.08, 0, 7);
+    ctx.beginPath(); ctx.ellipse(HR * 0.72, -52, 86, 24, -0.08, 0, 7);
     ctx.fillStyle = accent; ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.arc(0, -HEAD_R - 22, 17, 0, 7); ctx.fillStyle = body; ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, -HR - 22, 17, 0, 7); ctx.fillStyle = body; ctx.fill(); ctx.stroke();
   } else if (cfg.hat === 'beanie') {
-    ctx.beginPath(); ctx.arc(0, -26, HEAD_R * 1.0, Math.PI, Math.PI * 2); ctx.closePath();
+    ctx.beginPath(); ctx.arc(0, -26, HR * 1.0, Math.PI, Math.PI * 2); ctx.closePath();
     ctx.fillStyle = accent; ctx.fill(); ctx.lineWidth = 10; ctx.strokeStyle = ink; ctx.stroke();
-    ctx.fillStyle = shade(accent, 0.8); ctx.fillRect(-HEAD_R, -44, HEAD_R * 2, 30);
-    ctx.strokeRect(-HEAD_R, -44, HEAD_R * 2, 30);
+    ctx.fillStyle = shade(accent, 0.8); ctx.fillRect(-HR, -44, HR * 2, 30);
+    ctx.strokeRect(-HR, -44, HR * 2, 30);
   } else if (cfg.hair === 'ponytail') {
-    ctx.beginPath(); ctx.arc(0, -30, HEAD_R * 0.99, Math.PI * 1.05, Math.PI * 1.95); ctx.closePath();
+    ctx.beginPath(); ctx.arc(0, -30, HR * 0.99, Math.PI * 1.05, Math.PI * 1.95); ctx.closePath();
     ctx.fillStyle = cfg.hairColor || '#241a12'; ctx.fill(); ctx.lineWidth = 9; ctx.strokeStyle = ink; ctx.stroke();
-    ctx.beginPath(); ctx.ellipse(-HEAD_R - 26, 46, 34, 104, 0.24, 0, 7);
+    ctx.beginPath(); ctx.ellipse(-HR - 26, 46, 34, 104, 0.24, 0, 7);
     ctx.fillStyle = cfg.hairColor || '#241a12'; ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.arc(-HEAD_R + 4, -44, 17, 0, 7); ctx.fillStyle = '#ffd23f'; ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(-HR + 4, -44, 17, 0, 7); ctx.fillStyle = '#ffd23f'; ctx.fill(); ctx.stroke();
   } else if (cfg.hair === 'tuft') {
     ctx.strokeStyle = cfg.hairColor || ink; ctx.lineWidth = 13; ctx.lineCap = 'round';
     for (const a of [-0.5, -0.16, 0.2]) { ctx.beginPath();
-      ctx.moveTo(Math.sin(a) * HEAD_R * 0.7, -Math.cos(a) * HEAD_R * 0.92);
-      ctx.quadraticCurveTo(Math.sin(a) * HEAD_R * 1.05, -HEAD_R * 1.22, Math.sin(a + 0.35) * HEAD_R * 0.95, -HEAD_R * 1.3);
+      ctx.moveTo(Math.sin(a) * HR * 0.7, -Math.cos(a) * HR * 0.92);
+      ctx.quadraticCurveTo(Math.sin(a) * HR * 1.05, -HR * 1.22, Math.sin(a + 0.35) * HR * 0.95, -HR * 1.3);
       ctx.stroke(); }
   }
   ctx.restore();
