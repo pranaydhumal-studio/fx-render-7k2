@@ -308,9 +308,10 @@ function drawRig(ctx, cfg, pose, expr, phase, turn) {
       ctx.beginPath(); ctx.ellipse(x, ey, 30, 38, 0, 0, 7); ctx.fillStyle = '#fff'; ctx.fill();
       ctx.lineWidth = 7; ctx.strokeStyle = ink; ctx.stroke();
       ctx.beginPath(); ctx.arc(x + turn * 12, ey + 6, 11, 0, 7); ctx.fillStyle = ink; ctx.fill(); }
-    else if (expr === 'smug') { ctx.beginPath(); ctx.moveTo(x - 26, ey - 4); ctx.quadraticCurveTo(x, ey + 12, x + 26, ey - 8);
-      ctx.lineWidth = 10; ctx.strokeStyle = ink; ctx.stroke();
-      ctx.beginPath(); ctx.arc(x + turn * 8, ey + 16, 8, 0, 7); ctx.fillStyle = ink; ctx.fill(); }
+    else if (expr === 'smug') { ctx.beginPath(); ctx.ellipse(x, ey + 8, 17, 17, 0, 0, 7); ctx.fillStyle = ink; ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.fillRect(x - 20, ey - 26, 40, 24);
+      ctx.beginPath(); ctx.moveTo(x - 26, ey - 3); ctx.quadraticCurveTo(x, ey + 7, x + 26, ey - 6);
+      ctx.lineWidth = 10; ctx.strokeStyle = ink; ctx.stroke(); }
     else { ctx.beginPath(); ctx.ellipse(x, ey, 17, 30, 0, 0, 7); ctx.fillStyle = ink; ctx.fill();
       ctx.beginPath(); ctx.arc(x - 5, ey - 11, 5, 0, 7); ctx.fillStyle = '#fff'; ctx.fill(); } };
   eye(-1); eye(1);
@@ -389,7 +390,7 @@ export class StickRig {
     this.tex.anisotropy = 4;
     const geo = new THREE.PlaneGeometry(0.875, 1.75).translate(0, 0.875, 0);
     this.mat = new THREE.MeshLambertMaterial({ map: this.tex, alphaTest: 0.45, side: THREE.FrontSide,
-      emissive: 0x555555, emissiveMap: this.tex });
+      emissive: 0x2e2e2e, emissiveMap: this.tex });
     this.mesh = new THREE.Mesh(geo, this.mat);
     this.mesh.castShadow = true; this.mesh.receiveShadow = false;
     this.mesh.customDepthMaterial = new THREE.MeshDepthMaterial({ map: this.tex, alphaTest: 0.45,

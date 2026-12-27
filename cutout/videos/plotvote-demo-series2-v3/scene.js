@@ -10,7 +10,7 @@ const ZARA={id:'zara',body:'#12808a',accent:'#0d3a3e',hair:'ponytail',hairColor:
 const T=[0.12,2.282,4.615,6.755,8.725,10.781,12.461], END=15.0;
 const DUR=T.map((s,i)=>(i===T.length-1?END:T[i+1]-0.1)-(i===0?0:s-0.1));
 function dress(w,set){
-  cineAtmosphere(w,{fog:set==='road'?0x10131e:0x1c140e,near:8,far:30,ambK:0.55});
+  cineAtmosphere(w,{fog:set==='road'?0x10131e:0x1c140e,near:8,far:30,ambK:0.32});
   dustMotes(w,{});
   // textured foreground dressing: brick pier left, wood crates right (3rd depth layer)
   w.scene.add(cineBox('brick','#9a5a44',0.7,3.4,0.7,-2.9,1.7,0.9,0.2));
@@ -28,8 +28,8 @@ function make(o){ return ()=>{
   for(const c of o.chars){
     const rig=w.addCard(new StickRig(c.who==='leo'?LEO:ZARA,{pose:c.pose,expr:c.expr,name:c.who})).at(...c.pos);
     rig.turn=c.turn??0; rigs[c.who]=rig;
-    if(c.holdPhone)rig.hold(tomorrowPhone(c.phoneLines||['47 ORDERS','TOMORROW']),{y:0.98,scale:0.92});
-    if(c.holdParcel)rig.hold(parcel(),{y:0.9,scale:0.9});
+    if(c.holdPhone)rig.hold(tomorrowPhone(c.phoneLines||['47 ORDERS','TOMORROW']),{y:0.8,scale:0.7});
+    if(c.holdParcel)rig.hold(parcel(),{y:0.82,scale:0.78});
     if(c.nod)rig.nodding=true;
     if(c.move){const[fx,fz]=c.move[0],[tx,tz]=c.move[1],dur=DUR[o.i];
       rig.group.position.set(fx,0,fz);
@@ -41,8 +41,8 @@ function make(o){ return ()=>{
   if(rigs.leo&&rigs.zara){rigs.leo.lookAt(rigs.zara);rigs.zara.lookAt(rigs.leo);}
   // cinematic light + fx per beat
   const hero=rigs.leo||rigs.zara, hp=hero.group.position;
-  spotCone(w,{at:[hp.x-1.4,4.4,hp.z+1.6],target:[hp.x,0.8,hp.z],intensity:o.set==='road'?190:150});
-  warmGlow(w,{at:[hp.x+1.7,1.9,hp.z-0.7],intensity:20});
+  spotCone(w,{at:[hp.x-1.4,4.4,hp.z+1.6],target:[hp.x,0.8,hp.z],intensity:o.set==='road'?70:48,opacity:0.07});
+  warmGlow(w,{at:[hp.x+1.7,1.9,hp.z-0.7],intensity:7,halo:0.7});
   if(o.fx==='sparkle')sparkle(w,{at:[hp.x,1.05,hp.z+0.25]});
   if(o.fx==='crack')crackLines(w,{at:[hp.x+0.75,1.5,-2.55],t0:0.55,r:0.85});
   if(o.fx==='brake'){sparks(w,{at:[-1.15,0.3,-0.1],t0:0.95});smokePuff(w,{at:[-1.3,0.45,-0.1],t0:1.0});}
@@ -62,7 +62,7 @@ const DEFS=[
  make({i:1,set:'interior',screen:['ZOOM EATS','PICKUP'],
   chars:[{who:'leo',pose:'run',expr:'shocked',pos:[1.85,0,0.45],move:[[1.85,0.45],[0.45,-0.1]],run:true,turn:-0.9,holdParcel:true},
          {who:'zara',pose:'point',expr:'angry',pos:[-0.95,0,-0.85],turn:0.9}],
-  cam:{kind:'tracking',target:[0.35,0,-0.35],size:0.11,yaw:0.05,fov:68}}),
+  cam:{kind:'tracking',target:[0.2,0,-0.35],size:0.15,yaw:0.05,fov:68}}),
  make({i:2,set:'interior',screen:['LEO','CRASH 9:14'],fx:'crack',
   chars:[{who:'leo',pose:'hold',expr:'stunned',pos:[-0.25,0,-0.45],turn:0.3,holdPhone:true,phoneLines:['LEO','CRASH 9:14']}],
   cam:{kind:'macro',target:'leo',yaw:-0.16}}),
