@@ -88,7 +88,7 @@ export const LOOKS: Record<Who, Look> = {
   auto: {skin: '#7d4f2c', hair: '#16100c', hairStyle: 'part', outfit: 'vest', main: '#f2b705', second: '#26324e', accent: '#1f7fc1', pants: '#384a6b', mustache: true, shoe: '#3a2410'},
   nurse: {skin: '#d99e6b', hair: '#1e1612', hairStyle: 'bun', outfit: 'dress', main: '#eef6f8', second: '#2f9e8f', accent: '#2f9e8f', scale: 0.96, shoe: '#2f9e8f'},
   chotu: {skin: '#e8b07d', hair: '#16100c', hairStyle: 'kid', hat: 'cap', hatCol: '#e3262b', outfit: 'kid', main: '#e8edf3', second: '#1f7fc1', accent: '#e3262b', scale: 0.7, headK: 1.12, shoe: '#e3262b'},
-  chef: {skin: '#dda06b', hair: '#1a1a1f', hairStyle: 'part', hat: 'cap', topi: true, hatCol: '#ffffff', hatBand: '#d8dde4', outfit: 'suit', main: '#f4f6f8', second: '#ffffff', accent: '#c0392b', pants: '#3a3a48', apron: true, mustache: true, shoe: '#1a1618'},
+  chef: {skin: '#dda06b', hair: '#1a1a1f', hairStyle: 'part', hat: 'cap', hatCol: '#ffffff', hatBand: '#d8dde4', outfit: 'suit', main: '#f4f6f8', second: '#ffffff', accent: '#c0392b', pants: '#3a3a48', apron: true, mustache: true, shoe: '#1a1618'},
 };
 
 // ---------- SHAPE language per character (see review_shape/SHAPE_GUIDE.md) ----------
