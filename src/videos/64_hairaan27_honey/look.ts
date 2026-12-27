@@ -9,7 +9,7 @@ export const CAPS_SIZE = 118;
 export const OVERLAY = {
   badge: "?! HAIRAAN HUB",
   hud: "SHAHAD = JHOOTH?",
-  voteAt: 35.234,
+  voteAt: 33.391,
   vote: '+ FOLLOW KARO',
   bigFn: (t: number) => t < 2.2 ? {text: "3000 SAAL SHAHAD?!", top: 250, size: 84, col: '#ffd21f', scale: 1, rot: -2} : null,
 };

@@ -9,7 +9,7 @@ export const CAPS_SIZE = 118;
 export const OVERLAY = {
   badge: "?! HAIRAAN HUB",
   hud: "EIFFEL +15 CM?!",
-  voteAt: 36.037,
+  voteAt: 35.358,
   vote: '+ FOLLOW KARO',
   bigFn: (t: number) => t < 2.2 ? {text: "TOWER LAMBA HOTA HAI?!", top: 250, size: 84, col: '#ffd21f', scale: 1, rot: -2} : null,
 };

@@ -27,7 +27,8 @@ const LIMB = '#3a2a2c';                 // stick limbs (reference: dark sticks +
 const LIMB_INK = 0.0105;                // limb/hand/foot outline (was 9 mm)
 
 export type Who = 'goldman' | 'woman' | 'man' | 'grandma' | 'youngman' | 'youngwoman' | 'shopper' | 'shopper2' | 'kid' | 'magee' | 'preacher' | 'rancher' | 'cop'
-  | 'gymbro' | 'lalbihari' | 'chacha' | 'babu' | 'patni' | 'gramin1' | 'gramin2' | 'gramin3' | 'gramin4' | 'gramin5' | 'gramin6' | 'arjun' | 'sardar' | 'guddi' | 'chef' | 'kisan';
+  | 'gymbro' | 'lalbihari' | 'chacha' | 'babu' | 'patni' | 'gramin1' | 'gramin2' | 'gramin3' | 'gramin4' | 'gramin5' | 'gramin6' | 'arjun' | 'sardar' | 'guddi' | 'chef' | 'kisan'
+  | 'raju' | 'milo' | 'guard' | 'rohan' | 'officer' | 'meera' | 'dada' | 'seth' | 'sharma' | 'priya' | 'rohit' | 'vendor' | 'auto' | 'nurse' | 'chotu';
 export type View = 'front' | 'side' | 'back';
 type HairStyle = 'part' | 'bob' | 'bun' | 'slick' | 'kid' | 'wave';
 type HatKind = 'fedora' | 'cloche' | 'cap' | 'boater' | 'pagdi' | 'chefhat';
@@ -69,6 +70,24 @@ export const LOOKS: Record<Who, Look> = {
   sardar: {skin: '#c98a5a', hair: '#17171c', hairStyle: 'part', hat: 'cap', dastar: true, hatCol: '#7a2436', hatBand: '#a83a4a', outfit: 'kurta', main: '#14666b', second: '#14666b', accent: '#ffd23f', pants: '#efe8da', mustache: true, beard: '#17171c', beardStyle: 'full', wide: 1.08, shoe: '#0d3a3e'},
   kisan: {skin: '#8f5a33', hair: '#a89f92', hairStyle: 'part', hat: 'cap', dastar: true, hatCol: '#f0e2c4', hatBand: '#7a9a3d', outfit: 'kurta', main: '#7a9a3d', second: '#7a9a3d', accent: '#f0e2c4', pants: '#efe8da', mustache: true, beard: '#a89f92', beardStyle: 'tau', wide: 1.05, shoe: '#3a2410'},
   guddi: {skin: '#e0aa76', hair: '#1e1612', hairStyle: 'bob', outfit: 'kid', main: '#3f7fbf', second: '#26324e', accent: '#e3262b', scale: 0.72, headK: 1.1, shoe: '#1a1a1f'},
+
+  // ---- 20-library completion (27 Dec 2026, Pranay: "without lead bhi dikha sakte hai"):
+  // every library character MUST exist in rig LOOKS/SHAPES or LOOKS[who] is undefined -> black shot.
+  raju: {skin: '#c98a5a', hair: '#1e1612', hairStyle: 'kid', hat: 'cap', hatCol: '#ffd23f', outfit: 'vest', main: '#e86a17', second: '#f4ead6', accent: '#2f6f73', pants: '#384a6b', scale: 0.9, headK: 1.05, shoe: '#3a2620'},
+  milo: {skin: '#e8b07d', hair: '#2a1f1a', hairStyle: 'kid', hat: 'cap', hatCol: '#e3262b', outfit: 'vest', main: '#1f7fc1', second: '#f4ead6', accent: '#ffd23f', pants: '#26324e', scale: 0.92, headK: 1.04, shoe: '#16283a'},
+  guard: {skin: '#8f5a33', hair: '#17171c', hairStyle: 'part', hat: 'cap', hatCol: '#16283a', outfit: 'suit', main: '#34479a', second: '#e8eaf0', accent: '#ffd23f', pants: '#26324e', mustache: true, wide: 1.12, shoe: '#16161c'},
+  rohan: {skin: '#b9825a', hair: '#16100c', hairStyle: 'kid', outfit: 'vest', main: '#3f9a5c', second: '#f4ead6', accent: '#e3262b', pants: '#384a6b', scale: 0.94, shoe: '#241f26'},
+  officer: {skin: '#a8734e', hair: '#2a1f1a', hairStyle: 'slick', outfit: 'suit', main: '#34479a', second: '#ffffff', accent: '#e3262b', pants: '#26324e', glasses: true, shoe: '#16161c'},
+  meera: {skin: '#c98a5a', hair: '#1e1612', hairStyle: 'bun', outfit: 'saree', main: '#d81b74', second: '#ffd23f', accent: '#ffd23f', scale: 0.95, shoe: '#7a1042'},
+  dada: {skin: '#b98a62', hair: '#e8edf3', hairStyle: 'part', outfit: 'kurta', main: '#f0e2c4', second: '#f0e2c4', accent: '#b97a1e', pants: '#efe8da', jacket: '#8a6a48', glasses: true, mustache: true, beard: '#8fa3ba', beardStyle: 'tau', shoe: '#5a3a1e'},
+  seth: {skin: '#c08a62', hair: '#1e1612', hairStyle: 'part', hat: 'cap', dastar: true, hatCol: '#ff7a1a', hatBand: '#ffd23f', outfit: 'kurta', main: '#7a1f2b', second: '#7a1f2b', accent: '#ffd23f', pants: '#efe8da', mustache: true, wide: 1.1, shoe: '#3a1414'},
+  sharma: {skin: '#d99e6b', hair: '#1e1612', hairStyle: 'bob', outfit: 'saree', main: '#6a2fb8', second: '#7fd3ff', accent: '#7fd3ff', glasses: true, scale: 0.96, shoe: '#341457'},
+  priya: {skin: '#c98a5a', hair: '#1e1612', hairStyle: 'bob', outfit: 'dress', main: '#ff5d8f', second: '#fff0f4', accent: '#ffd23f', scale: 0.94, shoe: '#7a1042'},
+  rohit: {skin: '#a96b3f', hair: '#16100c', hairStyle: 'slick', outfit: 'vest', main: '#2f6fed', second: '#ffffff', accent: '#ffd23f', pants: '#26324e', scale: 0.95, shoe: '#16283a'},
+  vendor: {skin: '#8f5a33', hair: '#1e1612', hairStyle: 'part', outfit: 'kurta', main: '#8a5a2b', second: '#8a5a2b', accent: '#ffd23f', pants: '#efe8da', mustache: true, wide: 1.12, shoe: '#3a2410'},
+  auto: {skin: '#7d4f2c', hair: '#16100c', hairStyle: 'part', outfit: 'vest', main: '#f2b705', second: '#26324e', accent: '#1f7fc1', pants: '#384a6b', mustache: true, shoe: '#3a2410'},
+  nurse: {skin: '#d99e6b', hair: '#1e1612', hairStyle: 'bun', outfit: 'dress', main: '#eef6f8', second: '#2f9e8f', accent: '#2f9e8f', scale: 0.96, shoe: '#2f9e8f'},
+  chotu: {skin: '#e8b07d', hair: '#16100c', hairStyle: 'kid', hat: 'cap', hatCol: '#e3262b', outfit: 'kid', main: '#e8edf3', second: '#1f7fc1', accent: '#e3262b', scale: 0.7, headK: 1.12, shoe: '#e3262b'},
   chef: {skin: '#dda06b', hair: '#1a1a1f', hairStyle: 'part', hat: 'cap', topi: true, hatCol: '#ffffff', hatBand: '#d8dde4', outfit: 'suit', main: '#f4f6f8', second: '#ffffff', accent: '#c0392b', pants: '#3a3a48', apron: true, mustache: true, shoe: '#1a1618'},
 };
 
@@ -105,6 +124,22 @@ export const SHAPES: Record<Who, Shape> = {   // FACES: all heads are balls now 
   arjun:      {w: 1.02, h: 0.98, jaw: -0.02, sq: 2.05, sk: 0.03, lean: -0.01, tilt: 0.0},
   sardar:     {w: 0.99, h: 1.0, jaw: 0.1, sq: 2.15, sk: 0.0, lean: 0.01, tilt: 0.0},       // teardrop, full beard
   guddi:      {w: 1.03, h: 0.96, jaw: -0.02, sq: 2.0, sk: 0.02, lean: -0.01, tilt: 0.0},  // dome school girl
+
+  raju: {w: 0.97, h: 1.02, jaw: -0.08, sq: 2.05, sk: 0.02, lean: -0.01, tilt: 0.0},
+  milo: {w: 1.0, h: 1.0, jaw: 0.0, sq: 2.0, sk: 0.0, lean: 0.0, tilt: 0.0},
+  guard: {w: 1.08, h: 0.95, jaw: 0.14, sq: 2.45, sk: 0.0, lean: 0.0, tilt: 0.0},
+  rohan: {w: 0.94, h: 1.04, jaw: -0.12, sq: 2.1, sk: 0.03, lean: -0.015, tilt: 0.0},
+  officer: {w: 1.04, h: 0.97, jaw: 0.1, sq: 2.5, sk: 0.0, lean: 0.0, tilt: 0.0},
+  meera: {w: 0.97, h: 1.02, jaw: -0.09, sq: 2.0, sk: -0.02, lean: 0.01, tilt: 0.0},
+  dada: {w: 0.95, h: 1.05, jaw: 0.02, sq: 2.15, sk: -0.02, lean: 0.02, tilt: 0.0},
+  seth: {w: 1.06, h: 0.95, jaw: 0.12, sq: 2.3, sk: 0.02, lean: 0.015, tilt: 0.0},
+  sharma: {w: 0.96, h: 1.0, jaw: -0.1, sq: 2.2, sk: 0.04, lean: 0.0, tilt: 0.0},
+  priya: {w: 0.98, h: 1.01, jaw: -0.14, sq: 2.0, sk: -0.03, lean: -0.01, tilt: 0.0},
+  rohit: {w: 0.99, h: 1.0, jaw: 0.05, sq: 2.35, sk: 0.05, lean: -0.02, tilt: 0.0},
+  vendor: {w: 1.07, h: 0.96, jaw: 0.08, sq: 2.25, sk: 0.0, lean: 0.01, tilt: 0.0},
+  auto: {w: 1.02, h: 0.98, jaw: 0.1, sq: 2.4, sk: -0.04, lean: 0.0, tilt: 0.0},
+  nurse: {w: 0.98, h: 1.01, jaw: -0.05, sq: 2.3, sk: 0.01, lean: 0.008, tilt: 0.0},
+  chotu: {w: 1.04, h: 0.98, jaw: -0.04, sq: 2.0, sk: 0.02, lean: -0.01, tilt: 0.0},
   chef:       {w: 0.98, h: 1.01, jaw: 0.04, sq: 2.25, sk: -0.02, lean: 0.0, tilt: 0.0},   // capsule
   kisan:      {w: 1.06, h: 0.95, jaw: -0.04, sq: 2.1, sk: 0.02, lean: 0.01, tilt: 0.0},    // wedge, grey tau beard
 };

@@ -9,7 +9,7 @@ export const CAPS_SIZE = 118;
 export const OVERLAY = {
   badge: "DAY 14/30 ?! HAIRAAN",
   hud: "DO SUBAH?!",
-  voteAt: 37.002,
+  voteAt: 35.203,
   vote: '+ FOLLOW KARO',
   bigFn: (t: number) => t < 2.2 ? {text: "EK DESH DO SUBAH?!", top: 250, size: 84, col: '#ffd21f', scale: 1, rot: -2} : null,
 };
