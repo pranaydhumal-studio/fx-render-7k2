@@ -7,6 +7,7 @@ import { setLook } from './light.js';
 
 export * from './camera.js';
 export * from './caption.js';
+export * from './cine.js';
 export * from './card.js';
 export * from './cast.js';
 export * from './core.js';

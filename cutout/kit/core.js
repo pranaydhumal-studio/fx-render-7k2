@@ -44,11 +44,12 @@ export function blendKeepAlpha(mat, additive = false) {
 // ---------------------------------------------------------------- world
 /** A world is a scene + camera + things that change with time. Shots build one each. */
 export class World {
-  constructor({ grade = 'exterior' } = {}) {   // shadows param removed: NO shadows anywhere, ever (Pranay 26 Dec 16:45)
+  constructor({ grade = 'exterior', cinematic = false } = {}) { // cinematic (28 Dec): opt-in cast shadows; default NO shadows (Pranay 26 Dec)
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(65, W / H, 0.1, 1500);
     this.grade = grade;                  // 'exterior' | 'interior'
-    this.shadows = false;                // forced OFF at root: face/ground/background, forgetting a flag cannot bring shadows back
+    this.cinematic = cinematic;
+    this.shadows = cinematic;            // OFF unless cinematic:true — forgetting the flag cannot bring shadows back
     this.cameraFn = null;                // (t) => applies to this.camera
     this.updaters = [];
     this.cards = [];
@@ -142,7 +143,7 @@ export function createCore({ canvas, msaa = 4, captionFont = 'Montserrat', prese
   if (present && (canvas.width !== W || canvas.height !== H)) throw new Error(`the kit draws ${W}x${H} only (canvas is ${canvas.width}x${canvas.height})`);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, depth: true, stencil: false, powerPreference: 'high-performance', preserveDrawingBuffer: present });
   renderer.setPixelRatio(1); renderer.setSize(W, H, false);
-  renderer.shadowMap.enabled = false;   // NO shadows anywhere (Pranay 26 Dec 16:45) renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.shadowMap.enabled = false; renderer.shadowMap.type = THREE.PCFShadowMap; // per-world in renderFrame: cinematic worlds only
   renderer.info.autoReset = false;
   renderer.setClearColor(0x000000, 0);
   const gl = renderer.getContext();
@@ -185,6 +186,7 @@ export function createCore({ canvas, msaa = 4, captionFont = 'Montserrat', prese
   function renderFrame(world, t, { blur = 'standard', read = !present } = {}) {
     const N = BLUR[blur] ?? 1;
     renderer.info.reset();
+    renderer.shadowMap.enabled = !!world.cinematic;
     const t0 = performance.now();
     let src;
     renderer.shadowMap.autoUpdate = false;
