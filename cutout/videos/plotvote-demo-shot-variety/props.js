@@ -72,10 +72,10 @@ export function buildHub(w,{screen=['47 ORDERS','TOMORROW'],lightsOut=false}={})
   s.add(box(11,1.0,0.34,lightsOut?'#4a2e28':'#8a4b2a',0,0.5,-2.88));
   for(const x of [-3.3,-1.1,1.1,3.3]) s.add(box(0.28,4.6,0.14,'#fff2df',x,2.3,-2.72));
   // big sign
-  const shop=sign(['BURGER BARN'],3.4,0.62,{w:1024,h:192,bg:'#b33a1e',fg:'#ffe9b0',accent:'#ffe9b0'});
-  shop.position.set(-0.4,3.85,-2.7); s.add(shop);
-  const sub=sign(['ZOOM EATS PICKUP'],2.2,0.34,{w:768,h:128,bg:'#16283a',fg:'#7df9ff',accent:'#ffd23f'});
-  sub.position.set(-0.4,3.28,-2.7); s.add(sub);
+  const shop=sign(['BURGER BARN'],2.6,0.5,{w:1024,h:192,bg:'#b33a1e',fg:'#ffe9b0',accent:'#ffe9b0'});
+  shop.position.set(-0.7,3.85,-2.7); s.add(shop);
+  const sub=sign(['ZOOM EATS PICKUP'],1.9,0.3,{w:768,h:128,bg:'#16283a',fg:'#7df9ff',accent:'#ffd23f'});
+  sub.position.set(-0.7,3.32,-2.7); s.add(sub);
   // striped awning
   for(let i=0;i<8;i++){ const a=box(0.62,0.06,1.05,i%2?'#ffffff':'#d94f30',-2.6+i*0.63,2.78,-2.25); a.rotation.x=0.42; s.add(a); }
   // glass door + windows with warm interior + counter silhouettes
