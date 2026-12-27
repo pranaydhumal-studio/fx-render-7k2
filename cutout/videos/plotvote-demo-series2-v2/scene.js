@@ -46,10 +46,10 @@ const DEFS=[
   cam:{target:'leo',size:0.34,yaw:-0.3,x:0.5,fov:52}}),
  // 2 INTERIOR: Leo RUNS in with parcel past counter, Zara points (action, new location)
  make({i:1,set:'interior',screen:['ZOOM EATS','PICKUP'],gaze:'partner',
-  chars:[{who:'leo',pose:'run',expr:'surprised',pos:[2.3,0,0.5],move:[[2.3,0.5],[0.55,-0.15]],run:true,turn:-0.9,holdParcel:true},
-         {who:'zara',pose:'point',expr:'angry',pos:[-1.15,0,-1.15],turn:0.9}],
-  cam:{target:[0.3,0,-0.5],size:0.13,yaw:-0.08,x:0.5,fov:72,headAt:0.42},
-  camTo:{target:[-0.1,0,-0.6],size:0.16,yaw:0.12,x:0.5,fov:64,headAt:0.42}}),
+  chars:[{who:'leo',pose:'run',expr:'surprised',pos:[1.85,0,0.45],move:[[1.85,0.45],[0.45,-0.1]],run:true,turn:-0.9,holdParcel:true},
+         {who:'zara',pose:'point',expr:'angry',pos:[-0.95,0,-0.85],turn:0.9}],
+  cam:{target:[0.25,0,-0.45],size:0.115,yaw:-0.08,x:0.5,fov:72,headAt:0.42},
+  camTo:{target:[-0.15,0,-0.55],size:0.145,yaw:0.12,x:0.5,fov:64,headAt:0.42}}),
  // 3 PHONE MACRO insert interior, screen fills frame edge
  make({i:2,set:'interior',screen:['LEO','CRASH 9:14'],gaze:'camera',
   chars:[{who:'leo',pose:'hold',expr:'stunned',pos:[-0.25,0,-0.45],turn:0.3,holdPhone:true,phoneLines:['LEO','CRASH 9:14']}],
@@ -59,10 +59,10 @@ const DEFS=[
   chars:[{who:'zara',pose:'shout',expr:'shout',pos:[-0.85,0,-0.75],turn:-0.7,nod:true}],
   cam:{target:'zara',size:'close',yaw:0.32,x:0.46,fov:54}}),
  // 5 ROAD intersection: Leo runs crosswalk, car brakes toward him (near-miss)
- make({i:4,set:'road',screen:['9:14 PM',''],gaze:'camera',car:[-4.8,-1.55],
-  chars:[{who:'leo',pose:'run',expr:'surprised',pos:[1.5,0,0.85],move:[[1.5,0.85],[0.15,0.85]],run:true,turn:-0.9,holdParcel:true}],
-  cam:{target:[0.4,0,0.2],size:0.14,yaw:0.14,x:0.55,fov:72,headAt:0.44,angle:'low'},
-  camTo:{target:[-0.2,0,0.3],size:0.18,yaw:-0.05,x:0.5,fov:62,headAt:0.42,angle:'low'}}),
+ make({i:4,set:'road',screen:['9:14 PM',''],gaze:'camera',car:[-4.3,-1.75],
+  chars:[{who:'leo',pose:'run',expr:'surprised',pos:[1.15,0,0.85],move:[[1.15,0.85],[0.1,0.85]],run:true,turn:-0.9,holdParcel:true}],
+  cam:{target:[0.35,0,0.25],size:0.16,yaw:0.14,x:0.55,fov:72,headAt:0.44,angle:'low'},
+  camTo:{target:[-0.15,0,0.35],size:0.2,yaw:-0.05,x:0.5,fov:62,headAt:0.42,angle:'low'}}),
  // 6 ROAD low macro: car headlights/plate + Leo stunned, Zara shouts offscreen
  make({i:5,set:'road',screen:['STOP',''],gaze:'camera',car:[-1.55,-1.3],
   chars:[{who:'leo',pose:'stunned',expr:'stunned',pos:[0.35,0,0.55],turn:-0.6,holdParcel:true}],
