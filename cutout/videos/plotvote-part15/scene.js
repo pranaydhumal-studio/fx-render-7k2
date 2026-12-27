@@ -58,7 +58,7 @@ const DEFS = [
   shot({'milo': ['hold', 'neutral'], 'guard': ['point', 'angry'], 'yaw': 0.18, 'x': 0.5, 'holdBill': true, 'speak': 'guard', 'screen': ['10 YEARS', 'AGO']}),
   shot({'milo': ['push', 'shout'], 'guard': ['raise', 'shout'], 'size': 'close', 'yaw': -0.35, 'x': 0.44, 'miloPos': [0.05, 0, -0.75], 'gaze': 'atm', 'speak': 'milo', 'screen': ['READ IT', '']}),
   shot({'milo': ['stunned', 'surprised'], 'guard': ['point', 'surprised'], 'yaw': 0.25, 'x': 0.52, 'lightsOut': true, 'speak': 'guard', 'screen': ['PRESS 7', 'NEVER']}),
-  shot({'milo': ['hold', 'stunned'], 'guard': ['stand', 'neutral'], 'size': 'close', 'yaw': -0.25, 'x': 0.46, 'shakeMilo': true, 'lightsOut': true, 'speak': 'milo', 'screen': ['3 PRESSES', 'ONLY']}),
+  shot({'milo': ['hold', 'stunned'], 'guard': ['stand', 'neutral'], 'size': 'close', 'yaw': -0.25, 'x': 0.46, 'shakeMilo': true, 'lightsOut': true, 'speak': 'milo', 'screen': ['3 PRESSES', 'ONLY'], 'miloPos': [-0.36, 0, -0.45], 'guardPos': [-1.36, 0, -0.62]}),
   shot({'milo': ['lean', 'surprised'], 'guard': ['hips', 'angry'], 'yaw': 0.2, 'x': 0.5, 'lightsOut': true, 'speak': 'guard', 'screen': ['4 MORE', 'PRESSES']}),
   shot({'milo': ['point', 'surprised'], 'guard': ['lean', 'neutral'], 'yaw': -0.3, 'x': 0.44, 'gaze': 'atm', 'miloPos': [0.0, 0, -0.7], 'billOut': 1, 'speak': 'milo', 'screen': ['PRESS 4', '$2,000']}),
   shot({'milo': ['lean', 'neutral'], 'guard': ['point', 'neutral'], 'yaw': 0.15, 'x': 0.5, 'blackCard': true, 'gaze': 'atm', 'speak': 'guard', 'screen': ['IT KEEPS', 'YOU']}),
