@@ -10,7 +10,7 @@ const ZARA={id:'zara',body:'#12808a',accent:'#0d3a3e',hair:'ponytail',hairColor:
 const T=[0.12,2.282,4.615,6.755,8.725,10.781,12.461], END=15.0;
 const DUR=T.map((s,i)=>(i===T.length-1?END:T[i+1]-0.1)-(i===0?0:s-0.1));
 function dress(w,set){
-  cineAtmosphere(w,{fog:set==='road'?0x10131e:0x1c140e,near:8,far:30,ambK:0.32});
+  cineAtmosphere(w,{fog:set==='road'?0x10131e:0x1c140e,near:8,far:30,ambK:0.5});
   dustMotes(w,{});
   // textured foreground dressing: brick pier left, wood crates right (3rd depth layer)
   w.scene.add(cineBox('brick','#9a5a44',0.7,3.4,0.7,-2.9,1.7,0.9,0.2));
@@ -41,7 +41,7 @@ function make(o){ return ()=>{
   if(rigs.leo&&rigs.zara){rigs.leo.lookAt(rigs.zara);rigs.zara.lookAt(rigs.leo);}
   // cinematic light + fx per beat
   const hero=rigs.leo||rigs.zara, hp=hero.group.position;
-  spotCone(w,{at:[hp.x-1.4,4.4,hp.z+1.6],target:[hp.x,0.8,hp.z],intensity:o.set==='road'?70:48,opacity:0.07});
+  spotCone(w,{at:[hp.x-1.4,4.4,hp.z+1.6],target:[hp.x,0.8,hp.z],intensity:o.set==='road'?85:62,opacity:0.07});
   warmGlow(w,{at:[hp.x+1.7,1.9,hp.z-0.7],intensity:7,halo:0.7});
   if(o.fx==='sparkle')sparkle(w,{at:[hp.x,1.05,hp.z+0.25]});
   if(o.fx==='crack')crackLines(w,{at:[hp.x+0.75,1.5,-2.55],t0:0.55,r:0.85});
