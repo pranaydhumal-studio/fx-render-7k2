@@ -6,7 +6,9 @@ dead seconds, contrast/colour/detail, audio, format), first-3s flicker
 (A-B-A alternating frames), black/frozen frames, dead seconds
 (>2s silence or no movement), resolution/fps/duration, loudness approx.
 
-Usage: qc.py <video> [--min-score 90] [--out qc-report.json]
+Usage: qc.py <video> [--min-score 90] [--prev prev-episode.mp4] [--no-variety] [--out qc-report.json]
+Shot-variety gate (qc_shot_variety.py) is ON by default; --prev adds
+same-composition-vs-previous-episode check; --no-variety only for non-story formats.
 Exit code: 0 = PASS, 1 = FAIL (score gate / flicker / dead seconds)."""
 import argparse, array, json, math, os, statistics, subprocess, sys
 
@@ -106,6 +108,8 @@ def main():
     ap.add_argument('video')
     ap.add_argument('--min-score', type=int, default=90)
     ap.add_argument('--out', default='qc-report.json')
+    ap.add_argument('--prev', default=None, help='previous episode file for same-composition check')
+    ap.add_argument('--no-variety', action='store_true', help='skip shot-variety gate (non-story formats only)')
     args = ap.parse_args()
     path = args.video
     dur, w, h, fps, has_audio = probe(path)
@@ -166,6 +170,14 @@ def main():
                        'has_audio': has_audio, 'loudness_dbfs_approx': loud_db},
         'black_frame_gate': {'pass': len(black) == 0, 'black_seconds': black},
     }
+    variety = None
+    if not args.no_variety:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from qc_shot_variety import analyze as variety_analyze
+        variety = variety_analyze(path, args.prev)
+        gates['shot_variety_gate'] = {'pass': variety['pass'],
+                                      'score': variety['score'],
+                                      **{k: v for k, v in variety['gates'].items()}}
     passed = all(g['pass'] for g in gates.values())
     weak = sorted(per_sec, key=lambda p: p['motion'] + p['audio'] * 40)[:3]
     report = {
@@ -179,7 +191,7 @@ def main():
         'dead_seconds': dead, 'silent_seconds': silent,
         'black_seconds': black, 'frozen_seconds': frozen,
         'weakest_seconds': [p['sec'] for p in weak],
-        'gates': gates, 'per_second': per_sec,
+        'gates': gates, 'shot_variety': variety, 'per_second': per_sec,
         'note': 'Measurable signals only (motion/cuts/contrast/colour/detail/'
                 'audio/format/flicker). Caption spelling/sync and voice '
                 'acting still need ear/eye. No view guarantee.'}
@@ -192,6 +204,15 @@ def main():
     print(f"flicker: {'FAIL' if flick['flicker'] else 'ok'} "
           f"(aba={flick['aba_events']}, osc={flick['brightness_oscillations']})  "
           f"loudness~{loud_db} dBFS  weakest {report['weakest_seconds']}")
+    if variety:
+        vg = variety['gates']
+        print(f"shot-variety: {'PASS' if variety['pass'] else 'FAIL'} {variety['score']}/100 "
+              f"avg_shot={vg['avg_shot_gate']['avg_shot_s']}s "
+              f"same_frame={vg['same_composition_gate']['dup_frame_pct']}% "
+              f"locations={vg['location_gate']['locations']} "
+              f"static_run={vg['static_gate']['longest_static_run_s']}s"
+              + (f" prev_match={vg['prev_episode_gate']['prev_match_pct']}%"
+                 if 'prev_episode_gate' in vg else ''))
     for name, g in gates.items():
         print(f"  {name}: {'PASS' if g['pass'] else 'FAIL'}")
     print('report:', args.out)
