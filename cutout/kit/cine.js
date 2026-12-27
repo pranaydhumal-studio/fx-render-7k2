@@ -234,7 +234,7 @@ export function cineShot(kind, { target, targetB, dur = 2, size = 'medium', yaw 
   else if (kind === 'macro') { A = frameShot(T, { ...base, size: 0.5, fov: 44, yaw: yaw - 0.15 * A_ });
     B = frameShot(T, { ...base, size: 0.58, fov: 42, yaw: yaw + 0.15 * A_ }); }
   else if (kind === 'overShoulder') { A = frameShot(T, { ...base, yaw: yaw - 0.55 * A_, x: 0.34 });
-    B = frameShot(T, { ...base, yaw: yaw - 0.3 * A_8 * A_, x: 0.4, size: typeof size === 'number' ? size * 1.12 : size }); }
+    B = frameShot(T, { ...base, yaw: yaw - 0.38 * A_, x: 0.4, size: typeof size === 'number' ? size * 1.12 : size }); }
   else if (kind === 'whipPan' && targetB) { const U = Array.isArray(targetB) ? [targetB] : [targetB];
     A = frameShot(T, base); B = frameShot(U, { ...base, yaw: -yaw });
     return keyedCamera([{ t: 0, ...A }, { t: Math.max(0.2, dur * 0.45), ...A },
