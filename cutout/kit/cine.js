@@ -424,4 +424,6 @@ export class StickRig {
     this.pivot.rotation.y = Math.atan2(camera.position.x - p.x, camera.position.z - p.z);
   }
   light() {} // Lambert + emissive floor: scene lights do the work, face stays readable
+  headCenter(v = new THREE.Vector3()) { return v.copy(this.group.position).add(new THREE.Vector3(0, 1.75 * (1 - HEAD_Y / CH), 0)); }
+  headRadius() { return 1.75 * HEAD_R / CH; }
 }
