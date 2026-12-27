@@ -50,9 +50,9 @@ const DEFS=[
    cam:{target:'leo',size:'close',yaw:-0.28,x:0.5}}),
  // 2 WIDE entry: Leo walks in carrying parcel, Zara at door left pointing
  make({i:1,screen:['ZOOM EATS','PICKUP'],gaze:'partner',
-   chars:[{who:'leo',pose:'walk',expr:'neutral',pos:[1.95,0,0.6],move:[[1.95,0.6],[0.55,-0.3]],turn:-0.9,holdParcel:true,nod:true},
-          {who:'zara',pose:'point',expr:'angry',pos:[-1.45,0,-1.05],turn:0.9}],
-   cam:{target:[0.1,0,-0.5],size:'wide',yaw:-0.05,x:0.5,fov:75}}),
+   chars:[{who:'leo',pose:'walk',expr:'neutral',pos:[1.35,0,0.35],move:[[1.35,0.35],[0.4,-0.3]],turn:-0.9,holdParcel:true,nod:true},
+          {who:'zara',pose:'point',expr:'angry',pos:[-1.05,0,-0.95],turn:0.9}],
+   cam:{target:[0.05,0,-0.5],size:0.125,yaw:-0.05,x:0.5,fov:72,headAt:0.4}}),
  // 3 OVER-SHOULDER: Leo foreground, scooter + order board behind, phone up
  make({i:2,screen:['LEO','CRASH 9:14'],gaze:'scooter',
    chars:[{who:'leo',pose:'hold',expr:'surprised',pos:[-0.15,0,-0.45],turn:0.9,holdPhone:true,phoneLines:['LEO','CRASH 9:14']}],
