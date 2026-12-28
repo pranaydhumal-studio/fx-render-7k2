@@ -3,7 +3,7 @@
  "saturationK": 1.16,
  "contrastK": 1.35,
  "bloomK": 1.6,
- "warmK": 1.04,
+ "warmK": 1.092,
  "coneOpacityK": 0.35,
  "coneIntensityK": 1.0,
  "glowK": 1.0,
