@@ -39,11 +39,19 @@ CLAMPS = {  # param: (min, max) — taste guardrails, never clownish
     'captionOutline': (5, 10), 'captionPosY': (1240, 1420),
     'vignette': (0.0, 0.35), 'loudnessDb': (0.0, 8.0)}
 # small-detail exploration rotation when rules stall (coordinate ascent)
-EXPLORE = [('coneOpacityK', 0.85), ('dustK', 1.3), ('textureRepeatK', 1.25),
+_EXPLORE_BASE = [('coneOpacityK', 0.85), ('dustK', 1.3), ('textureRepeatK', 1.25),
            ('dressing', +1), ('headK', 1.03), ('limbK', 1.06), ('outlineK', 1.06),
            ('warmK', 1.05), ('captionSize', +3), ('vignette', +0.08),
            ('particleK', 1.25), ('exprTimeK', 0.9), ('coneIntensityK', 1.15),
-           ('bumpK', 1.25), ('glowK', 1.15), ('captionPosY', -25)]
+           ('bumpK', 1.25), ('glowK', 1.15), ('captionPosY', -25),
+           ('exposureK', 0.94), ('ambK', 0.92), ('saturationK', 1.08),
+           ('fogFarK', 1.2), ('captionOutline', +1)]
+# Bidirectional: rule-driven params saturate at clamps (28 Dec busy-loop root
+# cause), so exploration must also try the opposite direction of every knob.
+EXPLORE = _EXPLORE_BASE + [(k, -d if k in ('dressing', 'captionSize', 'captionPosY',
+                                           'vignette', 'captionOutline') else 1 / d)
+                           for k, d in _EXPLORE_BASE]
+ADDITIVE = ('dressing', 'captionSize', 'captionPosY', 'vignette', 'captionOutline')
 
 
 def run(cmd, cwd=None, check=False, timeout=None):
@@ -299,15 +307,27 @@ def main():
     best = {'score': bs, 'variety': bv, 'closeness': bc, 'file': os.path.abspath(a.video),
             'params': copy.deepcopy(params)}
     best_key = (bs, bv, bc)
-    log['iterations'].append({'iter': 0, 'score': bs, 'variety': bv, 'closeness': bc,
-                              'changes': [], 'params': copy.deepcopy(params),
-                              'at_ist': datetime.now(IST).isoformat()})
+    if not log['iterations']:
+        log['iterations'].append({'iter': 0, 'score': bs, 'variety': bv, 'closeness': bc,
+                                  'changes': [], 'params': copy.deepcopy(params),
+                                  'at_ist': datetime.now(IST).isoformat()})
     save_log(best)
     print(f"baseline QC {bs} variety {bv} closeness {bc}", flush=True)
 
-    step, explore_i, gh_fails, it = 1.0, 0, 0, 0
+    # Resume checkpoint from log so restarts continue, never restart counting.
+    state = {}
+    if os.path.exists(log_path):
+        try:
+            state = json.load(open(log_path)).get('state', {})
+        except Exception:
+            state = {}
+    step = state.get('step', 1.0)
+    explore_i = state.get('explore_i', 0)
+    tried = set(state.get('tried', []))
+    gh_fails, it = 0, max([i.get('iter', 0) for i in log['iterations']] + [0])
+    it_start = it
     cur_rep, cur_params = base_rep, copy.deepcopy(params)
-    while it < a.iterations or (until and datetime.now(IST) < until):
+    while (it - it_start) < a.iterations or (until and datetime.now(IST) < until):
         if (best['score'] >= a.target_score and best['variety'] >= a.target_variety
                 and best['closeness'] >= a.target_closeness):
             print('TARGET REACHED', flush=True); break
@@ -321,15 +341,38 @@ def main():
             pass
         trial = copy.deepcopy(cur_params)
         changes = rules(trial, cur_rep, ref, step)
-        if not changes:  # rules exhausted -> explore small details one at a time
-            k, d = EXPLORE[explore_i % len(EXPLORE)]; explore_i += 1
-            old = trial[k]
-            trial[k] = old + d if k in ('dressing', 'captionSize', 'captionPosY', 'vignette') \
-                else old * d
-            changes = [f'{k} {old:.3g}->{trial[k]:.3g} (explore small detail)']
         trial = clamp(trial)
-        if trial == cur_params:  # clamped out; force next explore
-            step = max(0.25, step * 0.7); continue
+        # ROOT-CAUSE FIX (28 Dec): rule params saturate at clamps, so rules
+        # report changes that clamp straight back to cur_params. Old code
+        # `continue`d here -> busy loop (iter 525243, no render, CPU burn).
+        # Now: fall through to bidirectional exploration, skip tried sets,
+        # and NEVER spin — every path either renders or sleeps.
+        def _key(p):
+            return json.dumps(p, sort_keys=True)
+        if trial == cur_params or _key(trial) in tried:
+            found = False
+            for _ in range(len(EXPLORE)):
+                k, d = EXPLORE[explore_i % len(EXPLORE)]; explore_i += 1
+                cand = copy.deepcopy(cur_params)
+                old = cand[k]
+                cand[k] = old + d if k in ADDITIVE else old * d
+                cand = clamp(cand)
+                if cand != cur_params and _key(cand) not in tried:
+                    trial, found = cand, True
+                    changes = [f'{k} {old:.3g}->{cand[k]:.3g} (explore small detail)']
+                    break
+            if not found:
+                print('all explore knobs clamped/tried; sleeping 10 min, '
+                      'clearing tried set', flush=True)
+                tried.clear(); step = 1.0
+                log['state'] = {'step': step, 'explore_i': explore_i,
+                                'tried': sorted(tried)}
+                save_log(best)
+                time.sleep(600)
+                continue
+        tried.add(_key(trial))
+        log['state'] = {'step': step, 'explore_i': explore_i, 'tried': sorted(tried)}
+        save_log(best)  # checkpoint BEFORE render: kill/restart resumes here
         json.dump(trial, open(params_path, 'w'), indent=1)
         try:
             if not git_push_params(a.slug, f'improver {a.slug} iter {it}'):
