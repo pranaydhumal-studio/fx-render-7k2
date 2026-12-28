@@ -147,7 +147,14 @@ def git_push_params(slug, msg):
     r = run(['git', 'commit', '-q', '-m', msg], cwd=REPO)
     if r.returncode != 0:
         return False
-    return run(['git', 'push', '-q', 'origin', 'HEAD'], cwd=REPO, timeout=180).returncode == 0
+    # Concurrent channel jobs push to same repo: rebase+retry, never fatal.
+    for attempt in range(4):
+        if run(['git', 'push', '-q', 'origin', 'HEAD'], cwd=REPO, timeout=180).returncode == 0:
+            return True
+        print(f'git push rejected (attempt {attempt+1}/4), pull --rebase', flush=True)
+        run(['git', 'pull', '--rebase', '--autostash', '-q', 'origin', 'HEAD'], cwd=REPO, timeout=300)
+        time.sleep(10 * (attempt + 1))
+    return False
 
 
 def gh_render(slug, total_frames, workdir):
@@ -307,6 +314,11 @@ def main():
         if until and datetime.now(IST) >= until:
             print('STOP TIME REACHED', flush=True); break
         it += 1
+        try:
+            open('/home/hatch/workspace/plotvote/improver-heartbeat.txt','w').write(
+                f"{datetime.now(IST).isoformat()} iter {it} best {best_key}\n")
+        except Exception:
+            pass
         trial = copy.deepcopy(cur_params)
         changes = rules(trial, cur_rep, ref, step)
         if not changes:  # rules exhausted -> explore small details one at a time
@@ -327,6 +339,7 @@ def main():
             assemble(chunks, a.video, a.subs, trial, out, workdir)
             gh_fails = 0
         except Exception as e:
+            json.dump(cur_params, open(params_path, 'w'), indent=1)  # no compounding
             gh_fails += 1
             print(f'iter {it} FAILED ({gh_fails}/3): {e}', flush=True)
             log['iterations'].append({'iter': it, 'score': None, 'variety': None,
