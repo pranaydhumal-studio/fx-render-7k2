@@ -29,6 +29,8 @@ function shot({ screen, lightsOut = false, blackCard = false, billOut = 0,
     if (speak === 'milo') g.nodding = true; else if (speak === 'guard') m.nodding = true;
     if (holdBill) m.hold(moneyBill(), { hand: 'hold' });
     if (holdKey) m.hold(goldenKey(), { hand: 'hold' });
+    if (solo && speak === 'milo') g.at(guardPos[0], 0, 2.2);
+    if (solo && speak === 'guard') m.at(miloPos[0], 0, 2.2);
     if (shakeMilo) { m.motion.rock = 0.045; m.motion.rockHz = 3.2; }
     if (swapsM.length) m.swaps(swapsM);
     if (swapsG.length) g.swaps(swapsG);
