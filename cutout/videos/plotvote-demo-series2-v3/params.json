@@ -15,7 +15,7 @@
  "particleK": 1.0,
  "cameraAmpK": 1.9,
  "headK": 1.14,
- "limbK": 1.35,
+ "limbK": 1.3382,
  "outlineK": 1.06,
  "dressing": 10,
  "exprTimeK": 1.0,
