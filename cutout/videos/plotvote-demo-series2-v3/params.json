@@ -18,7 +18,7 @@
  "limbK": 1.0,
  "outlineK": 1.06,
  "dressing": 10,
- "exprTimeK": 1.0,
+ "exprTimeK": 0.9,
  "captionSize": 64,
  "captionOutline": 7,
  "captionPosY": 1330,
