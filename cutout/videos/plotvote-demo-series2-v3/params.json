@@ -6,7 +6,7 @@
  "warmK": 1.04,
  "coneOpacityK": 0.35,
  "coneIntensityK": 1.0,
- "glowK": 1.15,
+ "glowK": 1.0,
  "ambK": 0.8145,
  "fogFarK": 1.0,
  "textureRepeatK": 3.2,
@@ -21,7 +21,7 @@
  "exprTimeK": 1.0,
  "captionSize": 64,
  "captionOutline": 7,
- "captionPosY": 1330,
+ "captionPosY": 1305,
  "vignette": 0.0,
  "loudnessDb": 8.0
 }
