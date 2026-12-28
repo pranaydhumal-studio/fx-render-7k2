@@ -16,7 +16,7 @@
  "cameraAmpK": 1.9,
  "headK": 1.0,
  "limbK": 1.0,
- "outlineK": 1.0,
+ "outlineK": 1.06,
  "dressing": 10,
  "exprTimeK": 1.0,
  "captionSize": 64,
