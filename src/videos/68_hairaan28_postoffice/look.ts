@@ -9,7 +9,7 @@ export const CAPS_SIZE = 118;
 export const OVERLAY = {
   badge: "?! HAIRAAN HUB",
   hud: "1.65 LAKH POST OFFICE",
-  voteAt: 36.833,
+  voteAt: 42.582,
   vote: '+ FOLLOW KARO',
   bigFn: (t: number) => t < 2.2 ? {text: "SABSE BADA DAK?!", top: 250, size: 84, col: '#ffd21f', scale: 1, rot: -2} : null,
 };

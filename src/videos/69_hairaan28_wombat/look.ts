@@ -9,7 +9,7 @@ export const CAPS_SIZE = 118;
 export const OVERLAY = {
   badge: "?! HAIRAAN HUB",
   hud: "WOMBAT CUBE?!",
-  voteAt: 35.134,
+  voteAt: 40.461,
   vote: '+ FOLLOW KARO',
   bigFn: (t: number) => t < 2.2 ? {text: "CUBE WALI POTTY?!", top: 250, size: 84, col: '#ffd21f', scale: 1, rot: -2} : null,
 };

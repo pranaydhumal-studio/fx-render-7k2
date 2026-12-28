@@ -9,7 +9,7 @@ export const CAPS_SIZE = 118;
 export const OVERLAY = {
   badge: "?! HAIRAAN HUB",
   hud: "MPEMBA EFFECT?!",
-  voteAt: 36.428,
+  voteAt: 40.229,
   vote: '+ FOLLOW KARO',
   bigFn: (t: number) => t < 2.2 ? {text: "GARAM PEHLE JAMTA?!", top: 250, size: 84, col: '#ffd21f', scale: 1, rot: -2} : null,
 };
