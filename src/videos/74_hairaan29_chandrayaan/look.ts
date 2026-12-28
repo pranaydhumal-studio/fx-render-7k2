@@ -11,5 +11,5 @@ export const OVERLAY = {
   hud: "CHANDRAYAAN-3 NO.1",
   voteAt: 42.868,
   vote: '+ FOLLOW KARO',
-  bigFn: (t: number) => t < 2.2 ? {text: "615 CRORE MEIN CHAAND?!", top: 250, size: 84, col: '#ffd21f', scale: 1, rot: -2} : null,
+  bigFn: (t: number) => t < 2.2 ? {text: "615 CRORE MEIN?!", top: 250, size: 84, col: '#ffd21f', scale: 1, rot: -2} : null,
 };
