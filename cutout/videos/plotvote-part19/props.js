@@ -211,11 +211,11 @@ export function goldenKey() {
 }
 
 /** Street outside bank at night: purple facade, glass door, lamp, buildings, screen board. */
-export function buildStreet(w, { screen = ['MAYA',''] } = {}) {
+export function buildStreet(w, { screen = ['MAYA',''], dawn = false } = {}) {
   const s = w.scene;
-  s.add(box(12, 0.12, 10, '#4a3a5e', 0, -0.06, 0.5));                       // pavement
+  s.add(box(12, 0.12, 10, dawn ? '#8a5a44' : '#4a3a5e', 0, -0.06, 0.5));                       // pavement
   for (let i = -4; i < 5; i++) s.add(box(0.06, 0.02, 9, '#6b5688', i * 1.2, 0.01, 0.5));
-  s.add(box(12, 5.2, 0.3, '#2e1a47', 0, 2.6, -3.0));                       // night sky wall
+  s.add(box(12, 5.2, 0.3, dawn ? '#ff9e57' : '#2e1a47', 0, 2.6, -3.0));                       // night sky wall
   for (let i = 0; i < 26; i++) { const st = new THREE.Mesh(new THREE.SphereGeometry(0.035, 6, 6),
     new THREE.MeshBasicMaterial({ color: '#ffe9a8' }));
     st.position.set(-5 + (i * 1.37) % 10, 3.4 + (i * 0.53) % 1.6, -2.8); s.add(st); }
@@ -223,7 +223,7 @@ export function buildStreet(w, { screen = ['MAYA',''] } = {}) {
     new THREE.MeshBasicMaterial({ color: '#fff3c4' }));
   moon.position.set(2.9, 4.35, -2.75); s.add(moon);
   // bank facade right with glass door + sign
-  s.add(box(3.4, 3.9, 0.35, '#5b2a86', 2.15, 1.95, -2.55));
+  s.add(box(3.4, 3.9, 0.35, dawn ? '#b84a39' : '#5b2a86', 2.15, 1.95, -2.55));
   s.add(box(1.25, 2.5, 0.1, '#bfe9ff', 1.55, 1.25, -2.34));
   s.add(box(0.08, 2.5, 0.12, '#ffd23f', 1.55, 1.25, -2.3));
   s.add(box(0.5, 0.07, 0.12, '#ffd23f', 1.85, 1.25, -2.28));
@@ -232,7 +232,7 @@ export function buildStreet(w, { screen = ['MAYA',''] } = {}) {
   // buildings left, lit windows
   for (let b = 0; b < 3; b++) {
     const bx = -3.3 + b * 1.55, bh = 2.6 + b * 0.7;
-    s.add(box(1.35, bh, 0.4, ['#3d2b63','#4a3278','#35245a'][b], bx, bh / 2, -2.6));
+    s.add(box(1.35, bh, 0.4, dawn ? ['#c46a4a','#a85438','#d98a5a'][b] : ['#3d2b63','#4a3278','#35245a'][b], bx, bh / 2, -2.6));
     for (let r = 0; r < 4; r++) for (let c = 0; c < 2; c++)
       if ((r + c + b) % 2 === 0) s.add(box(0.34, 0.4, 0.06, '#ffb84d', bx - 0.32 + c * 0.64, 0.7 + r * 0.72, -2.38));
   }
@@ -267,13 +267,13 @@ export function buildStreet(w, { screen = ['MAYA',''] } = {}) {
 }
 
 /** Vault interior: dark green/gold, giant round door, gold bars, memory boxes, screen. */
-export function buildVault(w, { screen = ['VAULT 7',''] } = {}) {
+export function buildVault(w, { screen = ['VAULT 7',''], bright = false } = {}) {
   const s = w.scene;
-  s.add(box(12, 0.12, 10, '#173d2e', 0, -0.06, 0.5));
+  s.add(box(12, 0.12, 10, bright ? '#b08a2e' : '#173d2e', 0, -0.06, 0.5));
   for (let i = -4; i < 5; i++) s.add(box(0.07, 0.02, 9, '#c9a227', i * 1.25, 0.01, 0.5));
-  s.add(box(12, 5.0, 0.3, '#0f2e22', 0, 2.5, -3.0));
-  s.add(box(0.3, 5.0, 9, '#123a2a', -3.7, 2.5, 0.5));
-  s.add(box(0.3, 5.0, 9, '#123a2a', 3.7, 2.5, 0.5));
+  s.add(box(12, 5.0, 0.3, bright ? '#8a6d1a' : '#0f2e22', 0, 2.5, -3.0));
+  s.add(box(0.3, 5.0, 9, bright ? '#a8842a' : '#123a2a', -3.7, 2.5, 0.5));
+  s.add(box(0.3, 5.0, 9, bright ? '#a8842a' : '#123a2a', 3.7, 2.5, 0.5));
   // giant round vault door right-back
   const door = new THREE.Mesh(place(new THREE.CylinderGeometry(1.45, 1.45, 0.28, 36).rotateX(Math.PI/2), [1.95, 1.75, -2.6]), M('#8a6d1a'));
   door.castShadow = true; s.add(door);
