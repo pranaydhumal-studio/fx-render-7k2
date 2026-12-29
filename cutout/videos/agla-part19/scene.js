@@ -58,7 +58,7 @@ const DEFS = [
   shot({ speak: 'officer', screen: ['ADVANCE ₹3,000!', 'SIGN KARO!'], rohan: ['hold', 'surprised'], officer: ['point', 'neutral'], holdRegister: true, yaw: -0.1, x: 0.48 }),
   shot({ speak: 'rohan', screen: ['SIGN KAR DIYA!', 'HAATH KAAMP RAHA!'], rohan: ['hold', 'surprised'], officer: ['stand', 'neutral'], holdRegister: true, size: 'close', yaw: -0.35, x: 0.4,
     swapsR: [{ t: 1.6, pose: 'lean', expr: 'shout' }] }),
-  shot({ speak: 'officer', screen: ['ADVANCE ₹3,000!', 'DAWAI PAKKI!'], rohan: ['raise', 'shout'], officer: ['point', 'neutral'], holdMoney: true, size: 'close', yaw: 0.2, x: 0.5 }),
+  shot({ speak: 'officer', screen: ['ADVANCE ₹3,000!', 'DAWAI PAKKI!'], rohan: ['raise', 'shout'], officer: ['point', 'neutral'], holdMoney: true, size: 'medium', yaw: -0.15, x: 0.46 }),
   shot({ speak: 'rohan', gaze: 'camera', screen: ['MAA, PAISA BHEJA!', 'DAWAI AAJ HI!'], rohan: ['point', 'happy'], officer: ['shrug', 'neutral'], holdPhone: true, yaw: -0.28, x: 0.44 }),
   shot({ speak: 'officer', screen: ['UDHAAR ₹2,000!', '8 DIN DUTY!'], rohan: ['hold', 'surprised'], officer: ['point', 'neutral'], holdPlate: true, yaw: 0.15, x: 0.5 }),
   shot({ speak: 'rohan', screen: ['8 DIN DUTY POORI!', 'SALARY ₹12,000?'], rohan: ['point', 'happy'], officer: ['stand', 'neutral'], holdSlip: true, yaw: -0.15, x: 0.46 }),
