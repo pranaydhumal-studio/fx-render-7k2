@@ -12,7 +12,7 @@
  "textureRepeatK": 3.2,
  "bumpK": 2.4,
  "dustK": 2.6,
- "particleK": 1.25,
+ "particleK": 1.0,
  "cameraAmpK": 1.9,
  "headK": 1.14,
  "limbK": 1.35,
