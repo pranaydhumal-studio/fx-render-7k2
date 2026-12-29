@@ -5,7 +5,7 @@
  "bloomK": 1.6,
  "warmK": 1.25,
  "coneOpacityK": 0.35,
- "coneIntensityK": 1.15,
+ "coneIntensityK": 1.0,
  "glowK": 1.15,
  "ambK": 0.8145,
  "fogFarK": 1.0,
