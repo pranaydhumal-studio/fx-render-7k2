@@ -8,7 +8,7 @@
  "coneIntensityK": 1.0,
  "glowK": 1.15,
  "ambK": 0.8145,
- "fogFarK": 1.2,
+ "fogFarK": 1.0,
  "textureRepeatK": 3.2,
  "bumpK": 2.4,
  "dustK": 2.6,
