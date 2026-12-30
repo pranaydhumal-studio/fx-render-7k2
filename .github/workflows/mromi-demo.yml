@@ -22,7 +22,7 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - name: Pin postprocessing version mromidev needs
-        run: npm install --no-audit --no-fund --legacy-peer-deps @react-three/postprocessing@3.0.4
+        run: npm install --no-audit --no-fund --legacy-peer-deps @react-three/postprocessing@3.0.4 three@0.182.0
       - name: Install chrome headless shell
         run: |
           npx @puppeteer/browsers install chrome-headless-shell@158.0.8127.107 --path .chrome
