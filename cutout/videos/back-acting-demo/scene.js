@@ -105,7 +105,7 @@ const ACTORS = [
             { t: 13.9, pose: 'stunned', expr: 'surprised' }] },
   { name: 'Kabir', expr: 'happy', turn: -1, z: -0.38, pose: 'stand',
     gaits: [{ kind: 'run', from: 8.95, to: 10.05, expr: 'happy' }],
-    move: [[0, 1.85], [8.95, 1.85], [10.15, 0.98], [TOTAL, 0.98]],
+    move: [[0, 2.35], [8.95, 2.35], [10.15, 0.98], [TOTAL, 0.98]],
     swaps: [{ t: 10.05, pose: 'wave', expr: 'happy', marks: { turn: -1 } },
             { t: 10.9, pose: 'point', expr: 'happy' },
             { t: 11.45, pose: 'cheer', expr: 'happy' },
