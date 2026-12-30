@@ -88,7 +88,7 @@ function makeShot(d, i) {
       }
       syncProp(t);
     });
-    const size = d.size === 'full' ? 0.145 : d.size === 'close' ? 0.185 : 0.165;
+    const size = d.size === 'full' ? 0.14 : d.size === 'close' ? 0.17 : 0.155;
     const yaw = [0.26, 0.16, 0.22, 0.30, 0.18][i % 5];
     const A = frameShot([L, R], { size, yaw, x: 0.5, angle: 'eye', fov: 72, headAt: 0.50 });
     const B = frameShot([L, R], { size: size * 0.88, yaw: yaw + 0.20, x: 0.52, angle: 'eye', fov: 74, headAt: 0.50 });
@@ -102,8 +102,8 @@ const DEFS = [
   { // Meera RUNS in with the copy, skids to a stop, lifts it at Arjun; Arjun walks in, recoils, points
     scene: 'dukaan', board: ['RATAN', 'KAUN?'], size: 'close', from: 0.0, to: 3.002,
     left: ['Meera', 'run', 'surprised'], right: ['Arjun', 'walk', 'surprised'],
-    moveL: [[0, -1.18], [1.1, -0.68], [3.0, -0.68]],
-    moveR: [[0, 1.18], [0.95, 0.72], [1.5, 0.82], [3.0, 0.82]],
+    moveL: [[0, -1.05], [1.1, -0.68], [3.0, -0.68]],
+    moveR: [[0, 1.05], [0.95, 0.72], [1.5, 0.82], [3.0, 0.82]],
     swapsL: [{ t: 1.15, pose: 'hold', expr: 'surprised' }, { t: 2.2, pose: 'lift', expr: 'shout' }],
     swapsR: [{ t: 0.5, pose: 'lean', expr: 'surprised' }, { t: 1.15, pose: 'stunned', expr: 'surprised' }, { t: 2.2, pose: 'point', expr: 'surprised' }],
     prop: { side: 'L', make: copyBook, phases: [[0, 'run'], [1.15, 'hold'], [2.2, 'lift']] },
@@ -122,7 +122,7 @@ const DEFS = [
     scene: 'dukaan', from: 5.91, to: 8.952,
     left: ['Meera', 'hold', 'surprised'], right: ['Papa', 'walk', 'angry'],
     moveL: [[0, -0.88], [1.3, -0.88], [1.9, -0.98], [3.04, -0.98]],
-    moveR: [[0, 1.18], [1.25, 0.55], [3.04, 0.55]],
+    moveR: [[0, 1.05], [1.25, 0.55], [3.04, 0.55]],
     swapsL: [{ t: 1.3, pose: 'stunned', expr: 'surprised' }],
     swapsR: [{ t: 0.6, pose: 'lean', expr: 'angry' }, { t: 1.3, pose: 'point', expr: 'angry' },
              { t: 2.1, pose: 'hips', expr: 'angry' }, { t: 2.55, pose: 'point', expr: 'shout' }],
@@ -132,8 +132,8 @@ const DEFS = [
   { // street: Kabir RUNS in waving, points down the gali, cheers with a hop; Arjun walks to meet him
     scene: 'street', board: ['RATAN', 'CHACHA'], size: 'full', from: 8.952, to: 11.753,
     left: ['Kabir', 'run', 'happy'], right: ['Arjun', 'walk', 'surprised'],
-    moveL: [[0, -1.2], [1.0, -0.55], [2.8, -0.55]],
-    moveR: [[0, 1.15], [1.0, 0.55], [2.8, 0.55]],
+    moveL: [[0, -1.05], [1.0, -0.55], [2.8, -0.55]],
+    moveR: [[0, 1.02], [1.0, 0.55], [2.8, 0.55]],
     swapsL: [{ t: 1.05, pose: 'wave', expr: 'happy' }, { t: 1.8, pose: 'point', expr: 'happy' }, { t: 2.35, pose: 'cheer', expr: 'happy' }],
     swapsR: [{ t: 1.05, pose: 'lean', expr: 'surprised' }, { t: 1.8, pose: 'point', expr: 'surprised' }, { t: 2.35, pose: 'thumb', expr: 'happy' }],
     hopL: { t0: 2.35, every: 10, dur: 0.45, h: 0.18 },
@@ -141,8 +141,8 @@ const DEFS = [
   { // Arjun strides in with the note, lifts it, points, fist up; Papa walks in, shrugs, recoils
     scene: 'dukaan', board: ['26 DIN', 'BACHE'], size: 'close', from: 11.753, to: 14.778,
     left: ['Arjun', 'walk', 'shout'], right: ['Papa', 'walk', 'surprised'],
-    moveL: [[0, -1.18], [1.05, -0.55], [3.03, -0.55]],
-    moveR: [[0, 1.18], [1.05, 0.72], [1.95, 0.72], [2.4, 0.85], [3.03, 0.85]],
+    moveL: [[0, -1.05], [1.05, -0.55], [3.03, -0.55]],
+    moveR: [[0, 1.05], [1.05, 0.72], [1.95, 0.72], [2.4, 0.85], [3.03, 0.85]],
     swapsL: [{ t: 1.1, pose: 'lift', expr: 'shout' }, { t: 1.9, pose: 'point', expr: 'shout' }, { t: 2.5, pose: 'raise', expr: 'shout' }],
     swapsR: [{ t: 1.1, pose: 'shrug', expr: 'surprised' }, { t: 1.9, pose: 'stunned', expr: 'surprised' }],
     prop: { side: 'L', make: () => rupeeNote('Rs.500'), phases: [[0, 'walk'], [1.1, 'lift'], [1.9, 'point'], [2.5, 'raise']] },
