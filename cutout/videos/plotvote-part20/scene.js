@@ -65,7 +65,7 @@ const DEFS = [
   shot({'loc': 'streetDawn', 'screen': ['GLOWING', ''], 'speak': 'maya', 'milo': ['stunned', 'stunned'], 'guard': ['hips', 'neutral'], 'maya': ['shrug', 'surprised'], 'size': 'medium', 'yaw': 0.18, 'x': 0.42, 'angle': 'eye', 'lightsOut': true, 'holdKey': false, 'gaze': 'partner', 'solo': true, 'shakeMilo': false}),
   shot({'loc': 'vaultBright', 'screen': ['NEW KEY', ''], 'speak': 'guard', 'milo': ['point', 'surprised'], 'guard': ['stunned', 'surprised'], 'maya': ['cheer', 'happy'], 'size': 'close', 'yaw': 0.18, 'x': 0.58, 'angle': 'low', 'lightsOut': false, 'holdKey': false, 'gaze': 'partner', 'solo': true, 'shakeMilo': false}),
   shot({'loc': 'bankDark', 'screen': ['NEW', 'SERIES'], 'speak': 'milo', 'milo': ['point', 'shout'], 'guard': ['raise', 'shout'], 'maya': ['hold', 'surprised'], 'size': 'medium', 'yaw': -0.18, 'x': 0.58, 'angle': 'eye', 'lightsOut': false, 'holdKey': true, 'gaze': 'partner', 'solo': true, 'shakeMilo': true}),
-  shot({'loc': 'bankDark', 'screen': ['YOUR VOTE', 'DECIDES'], 'speak': 'milo', 'milo': ['lean', 'surprised'], 'guard': ['lean', 'surprised'], 'maya': ['lean', 'surprised'], 'size': 'close', 'yaw': -0.18, 'x': 0.42, 'angle': 'eye', 'lightsOut': true, 'holdKey': false, 'gaze': 'camera', 'solo': false, 'shakeMilo': false}),
+  shot({'loc': 'bankDark', 'screen': ['YOUR VOTE', 'DECIDES'], 'speak': 'milo', 'milo': ['lean', 'surprised'], 'guard': ['lean', 'surprised'], 'maya': ['lean', 'surprised'], 'size': 'medium', 'yaw': -0.18, 'x': 0.42, 'angle': 'eye', 'lightsOut': true, 'holdKey': false, 'gaze': 'camera', 'solo': false, 'shakeMilo': false}),
 ];
 
 const shots = DEFS.map((build, i) => ({
