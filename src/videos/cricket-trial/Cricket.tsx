@@ -810,7 +810,7 @@ function actorsAt(t: number): ActorDef[] {
     const celeb = t > 26.55;
     return [
       { who: "armaan", x: 0, z, expr: celeb ? "laugh" : "grin", mode: celeb ? "stand" : "march", phase: walk(2.6), side: !celeb, mirror: true, wave: celeb ? 1 : 0, bob: celeb ? Math.abs(Math.sin(t * 9)) * 0.14 : 0 },
-      { who: "coach", x: 2.3, z: -4.6, s: 0.92, expr: celeb ? "shock" : "stern", mode: "stand", look: -1, bob: celeb ? Math.abs(Math.sin(t * 9)) * 0.12 : 0, tilt: celeb ? Math.sin(t * 9) * 0.07 : 0 },
+      { who: "coach", x: -2.3, z: -4.6, s: 0.92, expr: celeb ? "shock" : "stern", mode: "stand", look: -1, bob: celeb ? Math.abs(Math.sin(t * 9)) * 0.12 : 0, tilt: celeb ? Math.sin(t * 9) * 0.07 : 0 },
     ];
   }
   if (t < 31.6) return [
@@ -880,7 +880,7 @@ const Inner: React.FC = () => {
       {t >= 24.7 && t < 27.81 && ballFly > 0 && (
         <Ball p={[0, lerp(1.5, 0.35, ballFly) + Math.sin(ballFly * Math.PI) * 0.25, lerp(-3.4, -7.15, ballFly)]} />
       )}
-      {t >= 27.81 && t < 31.6 && <Shoe p={[0.15, 0.02, 0.15]} s={0.95} torn ry={-0.35} />}
+      
       {t >= 35.71 && t < 39.5 && <Ball p={[0.62, 2.15 + Math.abs(Math.sin(t * 5)) * 0.1, 0.25]} />}
       {actorsAt(t).map((ac, i) => <Actor key={i} t={t} a={ac} camPos={camPos} />)}
       {s.loc === "maidan" && <Crowd t={t} camPos={camPos} z={-11.5} n={14} />}
