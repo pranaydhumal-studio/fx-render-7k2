@@ -38,8 +38,8 @@ jobs:
           size=(total+n-1)//n; a=chunk*size; b=min(total-1,a+size-1)
           print('chunk',chunk,'frames',a,'-',b,flush=True)
           if a>b: sys.exit(0)
-          r=subprocess.run(['npx','remotion','render','src/index.ts','MromiBridge',f'chunk-{chunk}.mp4',
-            f'--frames={a}-{b}','--scale=0.4444','--gl=angle','--browser-executable='+os.path.abspath([x for x in __import__('glob').glob('.chrome/**/chrome-headless-shell',recursive=True) if os.path.isfile(x)][0]),'--concurrency=1','--codec=h264','--crf=20'])
+          r=subprocess.run(['xvfb-run','-a','npx','remotion','render','src/index.ts','MromiBridge',f'chunk-{chunk}.mp4',
+            f'--frames={a}-{b}','--scale=0.4444','--gl=angle','--browser-executable=/usr/bin/google-chrome','--concurrency=1','--codec=h264','--crf=20'])
           sys.exit(r.returncode)
           PY
           ffprobe -v error -show_entries stream=width,height,nb_frames -of csv=p=0 chunk-${{ matrix.chunk }}.mp4 || true
