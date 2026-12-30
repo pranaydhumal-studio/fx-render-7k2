@@ -48,7 +48,7 @@ function charTex(who: string, expr: Expr, mode: string, phase: number, side: boo
 type ActorDef = { who: string; x: number; z: number; s?: number; expr: Expr; mode?: string; phase?: number; side?: boolean; mirror?: boolean; wave?: number; look?: number; bob?: number };
 const Actor: React.FC<{ a: ActorDef; camPos: THREE.Vector3 }> = ({ a, camPos }) => {
   const tex = charTex(a.who, a.expr, a.mode ?? "stand", a.phase ?? 0, !!a.side, a.wave ?? 0, a.look ?? 0);
-  const s = a.s ?? 1;
+  const s = (a.s ?? 1) * 1.32;
   const yaw = Math.atan2(camPos.x - a.x, camPos.z - a.z);
   return (
     <mesh position={[a.x, 1.08 * s + (a.bob ?? 0), a.z]} rotation={[0, yaw, 0]} scale={[a.mirror ? -s : s, s, s]}>
@@ -192,11 +192,11 @@ const SHOTS: { a: number; b: number; s: Shot }[] = [
   { a: 12.43, b: 16.68, s: { loc: "ghar", camA: [-2.8, 1.8, 4.8], camB: [-1.7, 1.6, 3.6], look: [0.2, 1.2, -2] } },
   { a: 16.68, b: 21.13, s: { loc: "ghar", camA: [2.8, 1.7, 4.6], camB: [1.7, 1.55, 3.3], look: [0, 1.2, -2], board: "BAS EK MAUKA!", boardC: "#be185d" } },
   { a: 21.13, b: 24.7, s: { loc: "maidan", camA: [-3.6, 2.0, 5.8], camB: [-2.4, 1.8, 4.6], look: [0, 1.15, -1], board: "PHATE SHOES MEIN YORKER?", boardC: "#dc2626" } },
-  { a: 24.7, b: 27.81, s: { loc: "maidan", camA: [4.6, 2.2, 4.2], camB: [3.4, 1.9, 1.2], look: [0, 0.9, -3.4], board: "SPEED 120!", boardC: "#16a34a" } },
+  { a: 24.7, b: 27.81, s: { loc: "maidan", camA: [3.4, 1.8, 2.6], camB: [2.7, 1.55, -1.6], look: [0, 0.85, -4.6], board: "SPEED 120!", boardC: "#16a34a" } },
   { a: 27.81, b: 31.6, s: { loc: "maidan", camA: [2.9, 1.8, 4.8], camB: [1.9, 1.6, 3.6], look: [0, 1.2, -1], board: "SHOES PHATE = BAHAR!", boardC: "#dc2626" } },
   { a: 31.6, b: 35.71, s: { loc: "dukaan", camA: [-2.7, 1.9, 4.8], camB: [-1.6, 1.7, 3.5], look: [0, 1.2, -2], board: "₹900 KA JUGAAD KAHAAN SE?", boardC: "#b45309" } },
   { a: 35.71, b: 39.5, s: { loc: "maidan", camA: [0.4, 1.6, 5.4], camB: [0, 1.45, 3.8], look: [0, 1.3, 0], board: "7 DIN • EK TRIAL • POORA GHAR", boardC: "#2563eb" } },
-  { a: 39.5, b: 48.4, s: { loc: "maidan", camA: [-1.2, 2.1, 7.2], camB: [0, 1.9, 6.2], look: [0, 1.35, -1] } },
+  { a: 39.5, b: 48.4, s: { loc: "maidan", camA: [-1.0, 2.4, 7.4], camB: [0, 2.25, 6.6], look: [0, 1.75, -1] } },
 ];
 const shotAt = (t: number) => SHOTS.find((x) => t >= x.a && t < x.b) ?? SHOTS[SHOTS.length - 1];
 
@@ -217,13 +217,13 @@ function actorsAt(t: number): ActorDef[] {
   if (t < 16.68) {
     const u = seg(t, 12.43, 13.8);
     return [
-      { who: "maa", x: lerp(-3.2, -1.0, u), z: -2, expr: "nervous", mode: u < 1 ? "stroll" : "stand", phase: walk(1.1), look: 1 },
+      { who: "maa", x: lerp(-2.6, -0.85, u), z: -2, expr: "nervous", mode: u < 1 ? "stroll" : "stand", phase: walk(1.1), look: 1 },
       { who: "armaan", x: 1.0, z: -1.7, expr: "neutral", mode: "stand", look: -1 },
     ];
   }
   if (t < 21.13) return [
     { who: "armaan", x: -0.8, z: -1.6, expr: "grin", mode: "stand", wave: 1, look: 1, bob: Math.abs(Math.sin(t * 5)) * 0.04 },
-    { who: "maa", x: 1.1, z: -2, expr: t > 19 ? "relief" : "nervous", mode: "stand", look: -1 },
+    { who: "maa", x: 0.9, z: -2, expr: t > 19 ? "relief" : "nervous", mode: "stand", look: -1 },
   ];
   if (t < 24.7) return [
     { who: "coach", x: -1.25, z: -1.2, expr: "stern", mode: "stand", wave: 1, look: 1 },
@@ -249,9 +249,9 @@ function actorsAt(t: number): ActorDef[] {
   }
   if (t < 39.5) return [{ who: "armaan", x: 0, z: 0, s: 1.1, expr: "grin", mode: "stand", wave: 1, bob: Math.abs(Math.sin(t * 5)) * 0.05 }];
   return [
-    { who: "coach", x: -1.85, z: -1.4, expr: "grin", mode: "stand", wave: 1, look: 1 },
+    { who: "coach", x: -1.45, z: -1.4, expr: "grin", mode: "stand", wave: 1, look: 1 },
     { who: "armaan", x: 0, z: -0.9, s: 1.08, expr: "shock", mode: "stand", bob: Math.abs(Math.sin(t * 6)) * 0.06 },
-    { who: "maa", x: 1.85, z: -1.4, expr: "relief", mode: "stand", wave: 1, look: -1 },
+    { who: "maa", x: 1.45, z: -1.4, expr: "relief", mode: "stand", wave: 1, look: -1 },
   ];
 }
 
@@ -373,8 +373,8 @@ export const CricketTrial: React.FC = () => {
             const u = seg(t, at, at + 0.4);
             return u > 0 ? (
               <div key={k} style={{
-                background: c, color: "#fff", fontFamily: "'Archivo Black', sans-serif", fontSize: 50,
-                padding: "18px 36px", borderRadius: 22, border: "6px solid #241726", width: 820, textAlign: "center",
+                background: c, color: "#fff", fontFamily: "'Archivo Black', sans-serif", fontSize: 44,
+                padding: "14px 30px", borderRadius: 22, border: "6px solid #241726", width: 780, textAlign: "center",
                 transform: `scale(${0.8 + 0.2 * u})`, opacity: u, boxShadow: "0 10px 0 rgba(36,23,38,.85)",
               }}>{k}) {label}</div>
             ) : null;
