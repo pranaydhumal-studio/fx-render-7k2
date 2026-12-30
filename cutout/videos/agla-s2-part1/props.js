@@ -46,18 +46,18 @@ export function buildGround(w, { screen = ['TRIAL', '7 DIN'] } = {}) {
   // sky backdrop + boundary wall + trees
   s.add(box(16, 7, 0.3, '#8fd0f2', 0, 3.5, -4.2));
   s.add(box(16, 1.0, 0.35, '#e8f1f8', 0, 0.5, -3.6));
-  for (const x of [-3.4,-1.8,2.6,3.8]) {
+  for (const x of [-3.6,3.2,4.2]) {
     const trunk=new THREE.Mesh(place(new THREE.CylinderGeometry(0.09,0.13,1.2,8),[x,1.4,-3.3]),M('#6e4525')); s.add(trunk);
     const crown=new THREE.Mesh(place(new THREE.SphereGeometry(0.62,14,10),[x,2.45,-3.3]),M('#2e8b57')); crown.castShadow=true; s.add(crown);
     const crown2=new THREE.Mesh(place(new THREE.SphereGeometry(0.45,12,9),[x+0.4,2.1,-3.25]),M('#359145')); s.add(crown2);
   }
   // scoreboard with story screen
-  s.add(box(0.12,2.4,0.12,'#34479a',-2.35,1.2,-2.9)); s.add(box(0.12,2.4,0.12,'#34479a',-0.75,1.2,-2.9));
-  s.add(rbox(2.0,1.25,0.1,0.03,'#16283a',-1.55,2.85,-2.9));
+  s.add(box(0.12,2.6,0.12,'#34479a',0.55,1.3,-3.1)); s.add(box(0.12,2.6,0.12,'#34479a',2.15,1.3,-3.1));
+  s.add(rbox(1.9,1.15,0.1,0.03,'#16283a',1.35,3.05,-3.1));
   const scr=new THREE.Mesh(new THREE.PlaneGeometry(1.85,1.1),new THREE.MeshBasicMaterial({map:textTex(screen,{w:640,h:384})}));
-  scr.position.set(-1.55,2.85,-2.84); s.add(scr);
+  scr.position.set(1.35,3.05,-3.04); s.add(scr);
   const board=sign(['CRICKET GROUND'],1.7,0.34,{w:768,h:160,bg:'#ffd23f',fg:'#16283a',accent:'#16283a'});
-  board.position.set(1.9,3.35,-3.0); s.add(board);
+  board.position.set(-2.2,3.5,-3.2); s.add(board);
   // stumps at pitch end + bails
   for (const dx of [-0.14,0,0.14]) {
     const st=new THREE.Mesh(place(new THREE.CylinderGeometry(0.035,0.035,0.72,10),[0.9+dx,0.38,-2.2]),M('#ffd23f'));
