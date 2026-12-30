@@ -9,6 +9,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
 import { useThree } from "@react-three/fiber";
 import { Pen, bodyFront, bodySide, Outfit, Expr } from "../mromi-bridge/toon";
+import { grassHD, cobble, brick, facadeHD, roofHD, stoneHD, ctex, rep } from "../mromi-bridge/paint";
 
 export const CRICKET_FRAMES = 1452; // 48.4s @30fps (47.8 voice + 0.6 tail)
 const FPS = 30;
@@ -21,8 +22,11 @@ const seg = (t: number, a: number, b: number) => smooth((t - a) / (b - a));
 const ARMAAN: Outfit = { jacket: "#2563eb", pants: "#1e293b", boots: "#f4f1ea", hat: "hair", hair: "#171717", skin: "#c99067" };
 const COACH: Outfit = { jacket: "#f59e0b", pants: "#334155", boots: "#3b2a1a", hat: "cap", cap: "#dc2626", moustache: "#e5e7eb", skin: "#b57a4e", build: "stout" };
 const MAA: Outfit = { jacket: "#be185d", pants: "#7c2d4e", boots: "#5a3b2a", hat: "bonnet", dress: "#c25a7a", hair: "#2a1a12", skin: "#c99067" };
-const OUTFITS: Record<string, Outfit> = { armaan: ARMAAN, coach: COACH, maa: MAA };
-const SEEDS: Record<string, number> = { armaan: 3, coach: 5, maa: 2 };
+const KID1: Outfit = { jacket: "#16a34a", pants: "#f4f1ea", boots: "#3b2a1a", hat: "hair", hair: "#171717", skin: "#a66a42" };
+const KID2: Outfit = { jacket: "#e2453c", pants: "#2563eb", boots: "#f4f1ea", hat: "cap", cap: "#f59e0b", skin: "#c99067" };
+const KID3: Outfit = { jacket: "#7c3aed", pants: "#1e293b", boots: "#3b2a1a", hat: "hair", hair: "#2a1a12", skin: "#b57a4e" };
+const OUTFITS: Record<string, Outfit> = { armaan: ARMAAN, coach: COACH, maa: MAA, kid1: KID1, kid2: KID2, kid3: KID3 };
+const SEEDS: Record<string, number> = { armaan: 3, coach: 5, maa: 2, kid1: 7, kid2: 8, kid3: 9 };
 
 // ---------- character sprite textures (cached, quantized phase) ----------
 const texCache = new Map<string, THREE.CanvasTexture>();
@@ -70,22 +74,138 @@ const Sph: React.FC<{ p: [number, number, number]; rad: number; c: string; s?: [
   <mesh position={p} scale={s}><sphereGeometry args={[rad, 20, 16]} /><meshLambertMaterial color={c} /></mesh>
 );
 
-const House: React.FC<{ x: number; z: number; c: string; roof: string; w?: number; h?: number }> = ({ x, z, c, roof, w = 3.4, h = 2.6 }) => (
+// ---------- detailed set dressing (bridge-demo level: painted textures + depth layers) ----------
+const signTex = (key: string, text: string, bg: string, fg: string) => ctex("sign" + key, 1024, 256, (g) => {
+  g.fillStyle = bg; g.fillRect(0, 0, 1024, 256);
+  g.strokeStyle = fg; g.lineWidth = 14; g.strokeRect(18, 18, 988, 220);
+  g.fillStyle = fg; g.font = "900 104px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+  g.fillText(text, 512, 134);
+});
+const Sign: React.FC<{ p: [number, number, number]; w: number; text: string; bg: string; fg: string; ry?: number }> = ({ p, w, text, bg, fg, ry = 0 }) => (
+  <mesh position={p} rotation={[0, ry, 0]}><planeGeometry args={[w, w / 4]} />
+    <meshLambertMaterial map={signTex(text.replace(/\W/g, ""), text, bg, fg)} /></mesh>
+);
+const Ground: React.FC<{ tex: THREE.Texture; rx: number; ry: number; w: number; d: number; z: number }> = ({ tex, rx, ry, w, d, z }) => (
+  <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.01, z]}><planeGeometry args={[w, d]} />
+    <meshLambertMaterial map={rep(tex, rx, ry)} /></mesh>
+);
+const House: React.FC<{ x: number; z: number; c: string; roof: string; w?: number; h?: number; brickWall?: boolean }> = ({ x, z, c, roof, w = 3.4, h = 2.6, brickWall }) => (
   <group position={[x, 0, z]}>
     <Box p={[0, h / 2, 0]} s={[w, h, 2.6]} c={c} />
-    <mesh position={[0, h + 0.55, 0]} rotation={[0, Math.PI / 4, 0]}><coneGeometry args={[w * 0.78, 1.2, 4]} /><meshLambertMaterial color={roof} /></mesh>
-    <Box p={[-w / 4, 0.75, 1.32]} s={[0.7, 1.5, 0.06]} c="#5a3b2a" />
-    <Box p={[w / 4, 1.6, 1.32]} s={[0.8, 0.8, 0.06]} c="#bfe3f2" />
-    <Box p={[w / 4, 1.6, 1.36]} s={[0.08, 0.8, 0.04]} c="#5a3b2a" />
-    <Box p={[w / 4, 1.6, 1.36]} s={[0.8, 0.08, 0.04]} c="#5a3b2a" />
+    <mesh position={[0, h / 2, 1.32]}><planeGeometry args={[w, h]} />
+      <meshLambertMaterial map={facadeHD(`cr${x}_${z}_${c}`, w, h, { wall: c, shutter: roof, door: true, brick: brickWall })} /></mesh>
+    <mesh position={[0, h + 0.55, 0]} rotation={[0, Math.PI / 4, 0]}><coneGeometry args={[w * 0.8, 1.25, 4]} />
+      <meshLambertMaterial map={rep(roofHD(roof), 3, 1)} /></mesh>
+    <Box p={[w / 3, h + 0.75, -0.4]} s={[0.42, 1.0, 0.42]} c="#9a4f2e" />
+    <Box p={[w / 3, h + 1.3, -0.4]} s={[0.56, 0.14, 0.56]} c="#6b4423" />
+    <Box p={[0, 0.09, 1.55]} s={[w * 0.9, 0.18, 0.5]} c="#b7a98f" />
+    <Bush x={-w / 2 + 0.3} z={1.55} s={0.55} /><Bush x={w / 2 - 0.3} z={1.55} s={0.45} />
+    {[-0.7, 0, 0.7].map((dx, i) => <Sph key={i} p={[dx * w / 2, 0.22, 1.72]} rad={0.09} c={["#e2453c", "#f2c14e", "#f4a9b8"][i]} />)}
+  </group>
+);
+const Bush: React.FC<{ x: number; z: number; s?: number }> = ({ x, z, s = 1 }) => (
+  <group position={[x, 0, z]} scale={s}>
+    <Sph p={[0, 0.42, 0]} rad={0.55} c="#3e8e4f" s={[1.25, 0.8, 1]} />
+    <Sph p={[-0.45, 0.34, 0.15]} rad={0.4} c="#4da65e" s={[1.1, 0.75, 1]} />
+    <Sph p={[0.45, 0.36, -0.1]} rad={0.42} c="#357a44" s={[1.1, 0.75, 1]} />
+    {[[-0.3, 0.62, 0.35], [0.15, 0.7, 0.3], [0.5, 0.55, 0.25]].map(([px, py, pz], i) =>
+      <Sph key={i} p={[px, py, pz]} rad={0.07} c={["#f4a9b8", "#ffd93b", "#ffffff"][i]} />)}
   </group>
 );
 const Tree: React.FC<{ x: number; z: number; s?: number }> = ({ x, z, s = 1 }) => (
   <group position={[x, 0, z]} scale={s}>
-    <Cyl p={[0, 0.9, 0]} rt={0.14} rb={0.2} h={1.8} c="#6b4423" />
-    <Sph p={[0, 2.5, 0]} rad={1.15} c="#3e8e4f" />
-    <Sph p={[-0.8, 2.0, 0.2]} rad={0.8} c="#4da65e" />
-    <Sph p={[0.8, 2.1, -0.2]} rad={0.85} c="#357a44" />
+    <Cyl p={[0, 0.9, 0]} rt={0.13} rb={0.22} h={1.8} c="#6b4423" />
+    <Cyl p={[-0.35, 1.85, 0]} rt={0.06} rb={0.09} h={0.95} c="#6b4423" r={[0, 0, 0.65]} />
+    <Cyl p={[0.35, 1.9, 0.1]} rt={0.06} rb={0.09} h={0.95} c="#7a4f2a" r={[0.2, 0, -0.6]} />
+    <Sph p={[0, 2.75, 0]} rad={1.2} c="#3e8e4f" />
+    <Sph p={[-0.9, 2.25, 0.25]} rad={0.82} c="#4da65e" />
+    <Sph p={[0.9, 2.35, -0.2]} rad={0.88} c="#357a44" />
+    <Sph p={[0.15, 3.35, -0.3]} rad={0.78} c="#56b368" />
+    <Sph p={[-0.35, 2.5, 0.75]} rad={0.62} c="#46995a" />
+    {[[-0.7, 2.1, 0.8], [0.55, 2.6, 0.75], [0.05, 3.1, 0.65], [-1.15, 2.5, 0.4]].map(([px, py, pz], i) =>
+      <Sph key={i} p={[px, py, pz]} rad={0.09} c="#e2453c" />)}
+  </group>
+);
+const Lamp: React.FC<{ x: number; z: number }> = ({ x, z }) => (
+  <group position={[x, 0, z]}>
+    <Cyl p={[0, 1.5, 0]} rt={0.05} rb={0.08} h={3} c="#2f3a45" />
+    <Box p={[0, 3.15, 0]} s={[0.34, 0.46, 0.34]} c="#2f3a45" />
+    <Box p={[0, 3.15, 0]} s={[0.24, 0.34, 0.24]} c="#ffe9a8" />
+    <mesh position={[0, 3.52, 0]}><coneGeometry args={[0.34, 0.3, 4]} /><meshLambertMaterial color="#2f3a45" /></mesh>
+  </group>
+);
+const Bench: React.FC<{ x: number; z: number; ry?: number }> = ({ x, z, ry = 0 }) => (
+  <group position={[x, 0, z]} rotation={[0, ry, 0]}>
+    {[0, 1, 2].map((i) => <Box key={i} p={[0, 0.46, -0.18 + i * 0.18]} s={[1.8, 0.06, 0.14]} c="#a8724a" />)}
+    {[0, 1].map((i) => <Box key={i} p={[0, 0.78 + i * 0.24, -0.3]} s={[1.8, 0.13, 0.05]} c="#8c5a2b" />)}
+    {[-0.75, 0.75].map((dx, i) => <Box key={i} p={[dx, 0.23, 0]} s={[0.08, 0.46, 0.5]} c="#2f3a45" />)}
+  </group>
+);
+const Cycle: React.FC<{ x: number; z: number; ry?: number; c?: string }> = ({ x, z, ry = 0, c = "#c0392b" }) => (
+  <group position={[x, 0, z]} rotation={[0, ry, 0]}>
+    {[-0.55, 0.55].map((dx, i) => (
+      <group key={i} position={[dx, 0.42, 0]}>
+        <mesh><torusGeometry args={[0.42, 0.035, 8, 28]} /><meshLambertMaterial color="#241726" /></mesh>
+        {[0, 1, 2].map((k) => <Box key={k} p={[0, 0, 0]} s={[0.8, 0.025, 0.025]} c="#cbd5e1" r={[0, 0, k * Math.PI / 3]} />)}
+      </group>
+    ))}
+    <Box p={[-0.05, 0.72, 0]} s={[1.0, 0.06, 0.06]} c={c} r={[0, 0, 0.18]} />
+    <Box p={[-0.28, 0.62, 0]} s={[0.75, 0.06, 0.06]} c={c} r={[0, 0, -0.55]} />
+    <Box p={[0.42, 0.78, 0]} s={[0.65, 0.06, 0.06]} c={c} r={[0, 0, 0.95]} />
+    <Box p={[-0.38, 1.02, 0]} s={[0.34, 0.07, 0.2]} c="#5a3b2a" />
+    <Box p={[0.62, 1.12, 0]} s={[0.05, 0.05, 0.55]} c="#334155" />
+    <Box p={[0.78, 0.82, 0]} s={[0.3, 0.3, 0.42]} c="#c98a4b" />
+  </group>
+);
+const Bunting: React.FC<{ x1: number; x2: number; y: number; z: number }> = ({ x1, x2, y, z }) => {
+  const cols = ["#e2453c", "#f2c14e", "#2563eb", "#16a34a", "#f4a9b8"];
+  const n = Math.max(6, Math.round(Math.abs(x2 - x1) / 0.55));
+  return (
+    <group>
+      {Array.from({ length: n }, (_, i) => {
+        const u = i / (n - 1), x = lerp(x1, x2, u), yy = y - Math.sin(u * Math.PI) * 0.35;
+        return <mesh key={i} position={[x, yy - 0.14, z]} rotation={[0, 0, Math.PI]}>
+          <coneGeometry args={[0.17, 0.34, 3]} /><meshLambertMaterial color={cols[i % 5]} side={THREE.DoubleSide} /></mesh>;
+      })}
+    </group>
+  );
+};
+const Hills: React.FC = () => (
+  <group>
+    <Sph p={[-20, -1.5, -34]} rad={10} c="#6aa24e" s={[1.7, 0.55, 1]} />
+    <Sph p={[16, -2, -38]} rad={12} c="#78b257" s={[1.8, 0.5, 1]} />
+    <Sph p={[0, -3, -46]} rad={14} c="#8bbf63" s={[2.1, 0.45, 1]} />
+  </group>
+);
+const Clouds: React.FC = () => (
+  <group>
+    {[[-11, 8.2, -24, 1.6], [9, 9.2, -26, 1.4], [0, 10.5, -30, 1.9], [-17, 10, -28, 1.2], [16, 7.6, -22, 1.1]].map(([x, y, z, r], i) => (
+      <group key={i} position={[x, y, z]}>
+        <Sph p={[0, 0, 0]} rad={r} c="#ffffff" s={[1.8, 0.55, 1]} />
+        <Sph p={[-r * 0.9, -0.15, 0.2]} rad={r * 0.7} c="#f2f7fc" s={[1.5, 0.5, 1]} />
+        <Sph p={[r * 0.9, -0.1, -0.2]} rad={r * 0.75} c="#e8f1f9" s={[1.5, 0.5, 1]} />
+      </group>
+    ))}
+    <Sph p={[13.5, 10.8, -27]} rad={1.15} c="#ffd93b" />
+    {[[-6, 7.4, -20], [-4.8, 7.8, -21], [6.5, 8.1, -20]].map(([x, y, z], i) => (
+      <group key={i} position={[x, y, z]}>
+        <Box p={[-0.16, 0, 0]} s={[0.34, 0.045, 0.045]} c="#334155" r={[0, 0, 0.45]} />
+        <Box p={[0.16, 0, 0]} s={[0.34, 0.045, 0.045]} c="#334155" r={[0, 0, -0.45]} />
+      </group>
+    ))}
+  </group>
+);
+const Crate: React.FC<{ x: number; z: number; y?: number; ry?: number }> = ({ x, z, y = 0, ry = 0 }) => (
+  <group position={[x, y, z]} rotation={[0, ry, 0]}>
+    <Box p={[0, 0.3, 0]} s={[0.85, 0.6, 0.65]} c="#c98a4b" />
+    {[0.12, 0.3, 0.48].map((yy, i) => <Box key={i} p={[0, yy, 0.34]} s={[0.87, 0.07, 0.03]} c="#8c5a2b" />)}
+    {[-0.36, 0.36].map((dx, i) => <Box key={i} p={[dx, 0.3, 0.34]} s={[0.08, 0.6, 0.03]} c="#8c5a2b" />)}
+  </group>
+);
+const Pot: React.FC<{ x: number; z: number }> = ({ x, z }) => (
+  <group position={[x, 0, z]}>
+    <Cyl p={[0, 0.22, 0]} rt={0.3} rb={0.2} h={0.44} c="#b5653f" />
+    <Bush x={0} z={0} s={0.62} />
   </group>
 );
 const Stumps: React.FC<{ x: number; z: number; fallen: number }> = ({ x, z, fallen }) => (
@@ -119,67 +239,184 @@ const Shoe: React.FC<{ p: [number, number, number]; s?: number; torn?: boolean; 
 
 const Maidan: React.FC = () => (
   <group>
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.01, -6]}><planeGeometry args={[60, 44]} /><meshLambertMaterial color="#58a85c" /></mesh>
-    <Box p={[0, 0.02, -3]} s={[2.2, 0.05, 15]} c="#d9b878" />
-    <Box p={[0, 0.06, 2.6]} s={[2.2, 0.02, 0.14]} c="#ffffff" />
-    <Box p={[0, 0.06, -8.6]} s={[2.2, 0.02, 0.14]} c="#ffffff" />
-    <House x={-7.5} z={-13} c="#f2c14e" roof="#c0392b" />
-    <House x={-3.6} z={-14.5} c="#f6e3c5" roof="#8c5a2b" w={3} h={2.3} />
-    <House x={4.2} z={-14} c="#a8d8ea" roof="#2f5f6a" />
-    <House x={8.2} z={-12.5} c="#f4a9b8" roof="#7c2d4e" w={3} h={2.4} />
-    <Tree x={-5.6} z={-9} s={1.2} /><Tree x={6.2} z={-8.5} /><Tree x={-8.6} z={-5} s={0.9} /><Tree x={9} z={-4} s={1.1} />
-    <Sph p={[-11, 7.5, -22]} rad={1.6} c="#ffffff" s={[1.8, 0.55, 1]} />
-    <Sph p={[9, 8.6, -24]} rad={1.4} c="#ffffff" s={[1.9, 0.5, 1]} />
-    <Sph p={[13, 10, -26]} rad={1.1} c="#ffd93b" />
+    <Ground tex={grassHD()} rx={16} ry={12} w={70} d={50} z={-8} />
+    {/* mowed stripes */}
+    {[-9, -6, -3, 3, 6, 9].map((x, i) => (
+      <mesh key={i} rotation={[-Math.PI / 2, 0, 0]} position={[x, 0.005, -5]}>
+        <planeGeometry args={[2.9, 30]} /><meshLambertMaterial color={i % 2 ? "#6fae4e" : "#7fbc58"} transparent opacity={0.55} /></mesh>
+    ))}
+    {/* pitch + creases + worn patches */}
+    <Box p={[0, 0.03, -3]} s={[2.3, 0.06, 16]} c="#dcbd82" />
+    {[2.6, 3.8, -8.6, -9.8].map((z, i) => <Box key={i} p={[0, 0.075, z]} s={[2.3, 0.02, 0.13]} c="#ffffff" />)}
+    <Sph p={[-0.5, 0.06, -6]} rad={0.45} c="#c9a86a" s={[1, 0.12, 1.6]} />
+    <Sph p={[0.55, 0.06, 0.5]} rad={0.4} c="#c9a86a" s={[1, 0.12, 1.4]} />
+    {/* boundary rope */}
+    <mesh position={[0, 0.09, -3]} rotation={[Math.PI / 2, 0, 0]} scale={[1.25, 1, 1]}>
+      <torusGeometry args={[8.6, 0.045, 8, 64]} /><meshLambertMaterial color="#e2453c" /></mesh>
+    <Hills /><Clouds />
+    {/* back row houses (depth layer 2) */}
+    <House x={-12} z={-19} c="#f4a9b8" roof="#7c2d4e" w={4.4} h={3.6} />
+    <House x={-6.5} z={-20} c="#a8d8ea" roof="#2f5f6a" w={4.6} h={4.0} brickWall />
+    <House x={0.5} z={-20.5} c="#f6e3c5" roof="#c0392b" w={4.8} h={3.8} />
+    <House x={7.5} z={-20} c="#cdeac0" roof="#357a44" w={4.4} h={4.2} />
+    <House x={13} z={-19} c="#f2c14e" roof="#8c5a2b" w={4.2} h={3.5} brickWall />
+    {/* front row houses */}
+    <House x={-8.6} z={-13.5} c="#f2c14e" roof="#c0392b" w={3.8} h={3.0} />
+    <House x={-4.2} z={-14.5} c="#f6e3c5" roof="#8c5a2b" w={3.4} h={2.7} brickWall />
+    <House x={4.4} z={-14.5} c="#a8d8ea" roof="#2f5f6a" w={3.8} h={3.0} />
+    <House x={8.8} z={-13.5} c="#f4a9b8" roof="#7c2d4e" w={3.4} h={2.8} />
+    {/* scoreboard hut */}
+    <group position={[-6.8, 0, -10.5]} rotation={[0, 0.35, 0]}>
+      <Box p={[0, 1.1, 0]} s={[2.4, 2.2, 1.6]} c="#7a4f2a" />
+      <mesh position={[0, 1.35, 0.82]}><planeGeometry args={[2.0, 1.15]} />
+        <meshLambertMaterial map={signTex("score", "120 / 3", "#241726", "#ffd93b")} /></mesh>
+      <mesh position={[0, 2.55, 0]} rotation={[0, Math.PI / 4, 0]}><coneGeometry args={[2.0, 0.8, 4]} />
+        <meshLambertMaterial map={rep(roofHD("#c0392b"), 3, 1)} /></mesh>
+      <Sign p={[0, 2.28, 0.85]} w={1.9} text="MAIDAN" bg="#dc2626" fg="#ffffff" />
+    </group>
+    {/* trees: 3 depth layers */}
+    <Tree x={-6.2} z={-9.5} s={1.25} /><Tree x={6.6} z={-9} s={1.1} />
+    <Tree x={-10.5} z={-6} s={1.0} /><Tree x={10.8} z={-5.5} s={1.2} />
+    <Tree x={-12.5} z={-15} s={1.5} /><Tree x={12.8} z={-15.5} s={1.45} />
+    <Tree x={-3.2} z={-16.5} s={1.35} /><Tree x={3.4} z={-16.8} s={1.3} />
+    <Bush x={-4.8} z={-6.5} /><Bush x={5.0} z={-6.2} s={1.1} /><Bush x={-8.8} z={-3} s={0.9} /><Bush x={9.2} z={-2.5} />
+    <Lamp x={-5.4} z={-4.5} /><Lamp x={5.6} z={-4.2} />
+    <Bench x={-4.6} z={-5.6} ry={0.3} /><Bench x={4.9} z={-5.4} ry={-0.3} />
+    <Bunting x1={-6.2} x2={6.6} y={4.4} z={-9.3} />
+    <Bunting x1={-10.5} x2={-6.2} y={3.9} z={-7.5} />
+    <Bunting x1={6.6} x2={10.8} y={3.9} z={-7.2} />
+    {/* kit bag, bats, cones, cycle */}
+    <group position={[3.3, 0, -1.2]} rotation={[0, -0.4, 0]}>
+      <Box p={[0, 0.32, 0]} s={[1.25, 0.62, 0.55]} c="#1e3a8a" />
+      <Box p={[0, 0.66, 0]} s={[1.28, 0.1, 0.58]} c="#dc2626" />
+      <Box p={[-0.75, 0.62, 0.1]} s={[0.16, 1.25, 0.05]} c="#e8cfa4" r={[0, 0, 0.28]} />
+      <Box p={[-0.95, 0.58, -0.12]} s={[0.16, 1.15, 0.05]} c="#dcb87e" r={[0, 0, 0.42]} />
+    </group>
+    {[[-2.6, -5.5], [-2.6, -2.5], [2.6, -5.5], [2.6, -2.5]].map(([x, z], i) => (
+      <mesh key={i} position={[x, 0.22, z]}><coneGeometry args={[0.22, 0.45, 14]} /><meshLambertMaterial color="#f97316" /></mesh>
+    ))}
+    <Cycle x={-4.1} z={-1.6} ry={0.5} />
+    <Pot x={5.9} z={-7.6} /><Pot x={-5.9} z={-7.8} />
   </group>
 );
 const Dukaan: React.FC = () => (
   <group>
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.01, -4]}><planeGeometry args={[50, 34]} /><meshLambertMaterial color="#cbb59a" /></mesh>
-    <Box p={[0, 2.1, -7]} s={[11, 4.2, 0.5]} c="#f6e3c5" />
-    <Box p={[0, 4.45, -6.9]} s={[11.4, 0.55, 0.7]} c="#c0392b" />
-    <Box p={[0, 3.55, -6.2]} s={[10, 0.12, 1.9]} c="#e2453c" r={[0.28, 0, 0]} />
+    <Ground tex={cobble()} rx={18} ry={12} w={60} d={40} z={-5} />
+    <Hills /><Clouds />
+    {/* neighbouring shops + houses behind (depth) */}
+    <House x={-10.5} z={-11} c="#a8d8ea" roof="#2f5f6a" w={4.2} h={3.6} />
+    <House x={10.5} z={-11} c="#f2c14e" roof="#c0392b" w={4.2} h={3.6} brickWall />
+    <House x={-6} z={-14} c="#f4a9b8" roof="#7c2d4e" w={4.6} h={4.2} />
+    <House x={6.5} z={-14} c="#cdeac0" roof="#357a44" w={4.6} h={4.0} />
+    <Tree x={-8.2} z={-8} s={1.3} /><Tree x={8.4} z={-8} s={1.25} />
+    {/* main shop: painted brick facade */}
+    <mesh position={[0, 2.15, -6.72]}><planeGeometry args={[11.5, 4.3]} />
+      <meshLambertMaterial map={facadeHD("shopmain", 11.5, 4.3, { wall: "#f6e3c5", shutter: "#c0392b", brick: true })} /></mesh>
+    <Box p={[0, 2.15, -7.05]} s={[11.5, 4.3, 0.6]} c="#e8d3ae" />
+    <Sign p={[0, 4.72, -6.55]} w={7.6} text="SHARMA SPORTS" bg="#dc2626" fg="#ffd93b" />
+    <Box p={[0, 4.35, -6.7]} s={[11.9, 0.35, 0.8]} c="#8c5a2b" />
+    {/* striped awning */}
+    {Array.from({ length: 12 }, (_, i) => (
+      <Box key={i} p={[-5.25 + i * 0.95, 3.62, -6.05]} s={[0.95, 0.09, 2.1]} c={i % 2 ? "#ffffff" : "#e2453c"} r={[0.3, 0, 0]} />
+    ))}
+    {[-5.4, 5.4].map((x, i) => <Cyl key={i} p={[x, 1.65, -5.25]} rt={0.05} rb={0.05} h={3.3} c="#6b4423" />)}
+    {/* shelves with shoes + price tags */}
     {[-3.4, -1.15, 1.15, 3.4].map((x, i) => (
       <group key={i}>
-        <Box p={[x, 1.55, -6.55]} s={[1.9, 2.5, 0.18]} c="#8c5a2b" />
+        <Box p={[x, 1.55, -6.5]} s={[1.95, 2.55, 0.2]} c="#8c5a2b" />
         {[0.85, 1.55, 2.25].map((y, j) => (
           <group key={j}>
-            <Box p={[x, y - 0.28, -6.35]} s={[1.8, 0.07, 0.5]} c="#6b4423" />
-            <Shoe p={[x - 0.42, y - 0.24, -6.3]} s={0.85} ry={0.25} />
-            <Shoe p={[x + 0.42, y - 0.24, -6.3]} s={0.85} ry={-0.2} />
+            <Box p={[x, y - 0.28, -6.28]} s={[1.85, 0.07, 0.55]} c="#6b4423" />
+            <Shoe p={[x - 0.43, y - 0.24, -6.22]} s={0.88} ry={0.25} />
+            <Shoe p={[x + 0.43, y - 0.24, -6.22]} s={0.88} ry={-0.2} />
+            <Box p={[x, y - 0.42, -6.05]} s={[0.34, 0.2, 0.03]} c="#ffd93b" />
           </group>
         ))}
       </group>
     ))}
-    <House x={-8.6} z={-9} c="#a8d8ea" roof="#2f5f6a" w={3} h={2.4} />
-    <House x={8.6} z={-9} c="#f2c14e" roof="#c0392b" w={3} h={2.4} />
-    <Tree x={-6.4} z={-3.5} s={0.9} /><Tree x={6.6} z={-3} />
+    <Sign p={[-4.95, 2.5, -6.45]} w={1.7} text="SALE!" bg="#ffd93b" fg="#dc2626" />
+    <Sign p={[4.95, 2.5, -6.45]} w={1.7} text="₹1,200" bg="#16a34a" fg="#ffffff" />
+    {/* hanging shoes + bunting + wires */}
+    <Bunting x1={-5.4} x2={5.4} y={3.35} z={-5.2} />
+    {[-2.6, 0, 2.6].map((x, i) => (
+      <group key={i}>
+        <Cyl p={[x, 3.05, -5.5]} rt={0.015} rb={0.015} h={0.55} c="#334155" />
+        <Shoe p={[x, 2.62, -5.5]} s={0.8} ry={i * 0.5} />
+      </group>
+    ))}
+    {/* street dressing */}
+    <Crate x={-4.7} z={-4.4} ry={0.3} /><Crate x={-4.6} z={-4.35} y={0.62} ry={-0.15} /><Crate x={4.8} z={-4.5} ry={-0.25} />
+    <Sph p={[5.5, 0.38, -3.9]} rad={0.42} c="#d9c39a" s={[1, 0.9, 1]} />
+    <Sph p={[-5.5, 0.36, -3.8]} rad={0.4} c="#cbb59a" s={[1, 0.9, 1]} />
+    <Cycle x={-3.9} z={-2.9} ry={0.9} c="#2563eb" />
+    <Lamp x={-6.3} z={-3.2} /><Lamp x={6.5} z={-3.0} />
+    <Bench x={4.2} z={-2.7} ry={-0.4} />
+    <Pot x={-5.9} z={-5.6} /><Pot x={5.9} z={-5.6} />
+    <Bush x={-7.2} z={-4.6} /><Bush x={7.4} z={-4.4} s={1.1} />
+    <Tree x={-7.6} z={-2.2} s={0.95} /><Tree x={7.8} z={-2.0} />
   </group>
 );
 const Ghar: React.FC = () => (
   <group>
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.01, -3]}><planeGeometry args={[40, 28]} /><meshLambertMaterial color="#d9a066" /></mesh>
-    <Box p={[0, 2.3, -6.5]} s={[12, 4.6, 0.5]} c="#f7d9a8" />
-    <Box p={[0, 4.85, -6.4]} s={[12.5, 0.5, 0.8]} c="#b5653f" />
-    <Box p={[-3.2, 1.15, -6.15]} s={[1.3, 2.3, 0.15]} c="#6b4423" />
-    <Box p={[3.1, 2.5, -6.15]} s={[1.7, 1.5, 0.12]} c="#bfe3f2" />
-    <Box p={[3.1, 2.5, -6.05]} s={[0.09, 1.5, 0.06]} c="#6b4423" />
-    <Box p={[3.1, 2.5, -6.05]} s={[1.7, 0.09, 0.06]} c="#6b4423" />
+    <Ground tex={stoneHD()} rx={10} ry={8} w={46} d={34} z={-4} />
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.004, -2.2]}><planeGeometry args={[13, 7.5]} />
+      <meshLambertMaterial map={rep(cobble(), 7, 4)} /></mesh>
+    <Hills /><Clouds />
+    {/* neighbour houses behind */}
+    <House x={-9.5} z={-12} c="#a8d8ea" roof="#2f5f6a" w={4.2} h={3.8} />
+    <House x={9.5} z={-12} c="#f4a9b8" roof="#7c2d4e" w={4.2} h={3.6} brickWall />
+    <House x={0} z={-15} c="#cdeac0" roof="#357a44" w={5} h={4.4} />
+    <Tree x={-7.4} z={-7} s={1.35} /><Tree x={7.6} z={-7.2} s={1.3} />
+    {/* main house: painted facade + tiled roof edge */}
+    <Box p={[0, 2.3, -6.8]} s={[12, 4.6, 0.6]} c="#f0d2a0" />
+    <mesh position={[0, 2.3, -6.45]}><planeGeometry args={[12, 4.6]} />
+      <meshLambertMaterial map={facadeHD("ghar-main", 12, 4.6, { wall: "#f7d9a8", shutter: "#357a44", door: true })} /></mesh>
+    <mesh position={[0, 5.05, -6.55]} rotation={[0.35, 0, 0]}><boxGeometry args={[12.7, 0.16, 1.7]} />
+      <meshLambertMaterial map={rep(roofHD("#b5653f"), 8, 1)} /></mesh>
+    <Sign p={[-4.6, 3.6, -6.38]} w={2.0} text="ARMAAN KA GHAR" bg="#2563eb" fg="#ffffff" />
+    {/* clothesline */}
+    <group position={[4.3, 0, -4.6]}>
+      <Cyl p={[-1.7, 1.35, 0]} rt={0.04} rb={0.05} h={2.7} c="#6b4423" />
+      <Cyl p={[1.7, 1.35, 0]} rt={0.04} rb={0.05} h={2.7} c="#6b4423" />
+      <Box p={[0, 2.62, 0]} s={[3.45, 0.03, 0.03]} c="#334155" />
+      {[["#2563eb", -1.15], ["#ffffff", -0.35], ["#e2453c", 0.45], ["#f2c14e", 1.2]].map(([c, dx], i) => (
+        <Box key={i} p={[dx as number, 2.08, 0]} s={[0.62, 1.05, 0.04]} c={c as string} r={[0, 0, (i - 1.5) * 0.04]} />
+      ))}
+    </group>
     {/* charpai */}
-    <group position={[-2.9, 0, -3.4]} rotation={[0, 0.35, 0]}>
+    <group position={[-3.1, 0, -3.4]} rotation={[0, 0.35, 0]}>
       <Box p={[0, 0.5, 0]} s={[2.2, 0.1, 1]} c="#c98a4b" />
       {[0, 1, 2, 3, 4].map((i) => <Box key={i} p={[-0.9 + i * 0.45, 0.56, 0]} s={[0.16, 0.03, 0.95]} c={i % 2 ? "#e2453c" : "#f2c14e"} />)}
       {[[-1, -0.4], [1, -0.4], [-1, 0.4], [1, 0.4]].map(([x, z], i) => <Cyl key={i} p={[x, 0.25, z]} rt={0.05} rb={0.05} h={0.5} c="#6b4423" />)}
+      <Box p={[-0.75, 0.68, 0]} s={[0.55, 0.16, 0.7]} c="#f6e3c5" />
     </group>
-    {/* matka + thali table */}
-    <Sph p={[3.6, 0.42, -3.6]} rad={0.42} c="#b5653f" s={[1, 1.05, 1]} />
-    <Cyl p={[3.6, 0.92, -3.6]} rt={0.2} rb={0.26} h={0.22} c="#9a4f2e" />
-    <Box p={[1.9, 0.4, -2.6]} s={[1.1, 0.08, 0.8]} c="#8c5a2b" />
-    {[[-0.45, -0.3], [0.45, -0.3], [-0.45, 0.3], [0.45, 0.3]].map(([x, z], i) => <Cyl key={i} p={[1.9 + x, 0.2, -2.6 + z]} rt={0.04} rb={0.04} h={0.4} c="#6b4423" />)}
-    <Cyl p={[1.9, 0.5, -2.6]} rt={0.34} rb={0.26} h={0.07} c="#d7dde5" />
-    <Sph p={[1.82, 0.58, -2.62]} rad={0.13} c="#f6e3c5" s={[1, 0.55, 1]} />
-    <Sph p={[2.05, 0.58, -2.5]} rad={0.1} c="#e08a2e" s={[1, 0.6, 1]} />
-    <Tree x={-6.8} z={-4} /><Tree x={7} z={-4.5} s={1.15} />
+    {/* matka, buckets, handpump, tulsi */}
+    <Sph p={[3.7, 0.42, -3.7]} rad={0.42} c="#b5653f" s={[1, 1.05, 1]} />
+    <Cyl p={[3.7, 0.92, -3.7]} rt={0.2} rb={0.26} h={0.22} c="#9a4f2e" />
+    <Cyl p={[2.9, 0.26, -3.1]} rt={0.3} rb={0.23} h={0.52} c="#3b82f6" />
+    <Cyl p={[-4.9, 0.24, -2.7]} rt={0.28} rb={0.21} h={0.48} c="#e2453c" />
+    <group position={[-5.3, 0, -4.3]}>
+      <Cyl p={[0, 0.55, 0]} rt={0.11} rb={0.14} h={1.1} c="#2f6f4f" />
+      <Box p={[0.32, 0.98, 0]} s={[0.55, 0.11, 0.11]} c="#2f6f4f" />
+      <Box p={[-0.42, 1.22, 0]} s={[0.85, 0.07, 0.07]} c="#334155" r={[0, 0, 0.5]} />
+      <Box p={[0, 0.06, 0]} s={[0.9, 0.12, 0.9]} c="#b7a98f" />
+    </group>
+    <group position={[5.5, 0, -2.9]}>
+      <Box p={[0, 0.4, 0]} s={[0.65, 0.8, 0.65]} c="#c98a4b" />
+      <Bush x={0} z={0} s={0.7} />
+    </group>
+    {/* thali table */}
+    <Box p={[1.9, 0.4, -2.5]} s={[1.1, 0.08, 0.8]} c="#8c5a2b" />
+    {[[-0.45, -0.3], [0.45, -0.3], [-0.45, 0.3], [0.45, 0.3]].map(([x, z], i) => <Cyl key={i} p={[1.9 + x, 0.2, -2.5 + z]} rt={0.04} rb={0.04} h={0.4} c="#6b4423" />)}
+    <Cyl p={[1.9, 0.5, -2.5]} rt={0.34} rb={0.26} h={0.07} c="#d7dde5" />
+    <Sph p={[1.82, 0.58, -2.52]} rad={0.13} c="#f6e3c5" s={[1, 0.55, 1]} />
+    <Sph p={[2.05, 0.58, -2.4]} rad={0.1} c="#e08a2e" s={[1, 0.6, 1]} />
+    <Cycle x={-4.4} z={-1.5} ry={0.7} c="#16a34a" />
+    <Crate x={5.2} z={-4.7} ry={0.2} /><Crate x={-5.8} z={-5.6} ry={-0.3} />
+    <Pot x={-2.2} z={-5.7} /><Pot x={2.4} z={-5.7} /><Pot x={6.1} z={-5.5} />
+    <Bush x={-6.6} z={-3.4} s={1.1} /><Bush x={6.8} z={-3.6} />
+    <Bunting x1={-6} x2={6} y={4.35} z={-5.9} />
+    <Lamp x={-6.4} z={-1.8} /><Lamp x={6.6} z={-1.6} />
   </group>
 );
 
@@ -300,6 +537,19 @@ const Inner: React.FC = () => {
       {t >= 27.81 && t < 31.6 && <Shoe p={[0.15, 0.02, 0.15]} s={1.45} torn ry={-0.35} />}
       {t >= 35.71 && t < 39.5 && <Ball p={[0.62, 2.15 + Math.abs(Math.sin(t * 5)) * 0.1, 0.25]} />}
       {actorsAt(t).map((ac, i) => <Actor key={i} a={ac} camPos={camPos} />)}
+      {/* background people (bridge-demo crowd layer) */}
+      {s.loc === "maidan" && <>
+        <Actor a={{ who: "kid1", x: -4.4, z: -7.6, s: 0.72, expr: "grin", mode: "march", phase: (t * 1.4) % 1, look: 1 }} camPos={camPos} />
+        <Actor a={{ who: "kid2", x: 4.6, z: -8.0, s: 0.72, expr: "laugh", mode: "stand", wave: 1, look: -1, bob: Math.abs(Math.sin(t * 6)) * 0.05 }} camPos={camPos} />
+        <Actor a={{ who: "kid3", x: 6.1, z: -6.4, s: 0.66, expr: "neutral", mode: "stroll", phase: (t * 1.1 + 0.4) % 1, look: -1 }} camPos={camPos} />
+      </>}
+      {s.loc === "dukaan" && <>
+        <Actor a={{ who: "kid1", x: -4.9, z: -3.4, s: 0.8, expr: "neutral", mode: "stroll", phase: (t * 1.2) % 1, look: 1 }} camPos={camPos} />
+        <Actor a={{ who: "kid3", x: 5.1, z: -3.7, s: 0.8, expr: "grin", mode: "stand", look: -1 }} camPos={camPos} />
+      </>}
+      {s.loc === "ghar" && <>
+        <Actor a={{ who: "kid2", x: -5.6, z: -5.2, s: 0.7, expr: "laugh", mode: "stand", wave: 1, look: 1, bob: Math.abs(Math.sin(t * 7)) * 0.05 }} camPos={camPos} />
+      </>}
     </>
   );
 };
