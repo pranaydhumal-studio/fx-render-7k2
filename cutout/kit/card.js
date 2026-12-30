@@ -125,6 +125,28 @@ Object.assign(ARMS, {
   pointChest:{ L: [[118, 318], [76, 452], [112, 566]], R: [[394, 318], [428, 462], [304, 372]], finger: true },
 });
 for (let i = 0; i <= 16; i++) ARMS[`press${i}`] = pressAt(i / 16);
+// Smooth gait cycles (Pranay 30 Dec: "Movement smooth karo"): 12 quantised steps per cycle,
+// walk0..11 / run0..11, arms swinging opposite the same-side leg. A scene steps through them
+// on a swaps() timeline with a per-entry `blend` crossfade (Card.blendDur), so limbs travel
+// continuously instead of one static walk pose sliding across the set. Opt-in poses only:
+// existing scenes keep the old single walk/run pose exactly.
+const gaitArm = (u, run) => {
+  const arm = (s) => {
+    const th = Math.PI * 2 * (u + (s < 0 ? 0 : 0.5));
+    const swing = -Math.sin(th);                       // arm opposite its leg
+    const lift = Math.max(0, -swing);                  // hand rises as it swings back (pump)
+    return run
+      ? [[CX + s * 74, BODY_TOP + 76], [CX + s * (132 + swing * 26), BODY_TOP + 158 - lift * 26],
+         [CX + s * 148 + swing * 78, BODY_TOP + 196 - lift * 96]]
+      : [[CX + s * 74, BODY_TOP + 78], [CX + s * 136 + swing * 30, BODY_TOP + 152],
+         [CX + s * 144 + swing * 54, BODY_TOP + 234 - lift * 18]];
+  };
+  return { L: arm(-1), R: arm(1) };
+};
+for (let i = 0; i < 12; i++) {
+  ARMS[`walk${i}`] = { ...gaitArm(i / 12, false), legs: `walk${i}` };
+  ARMS[`run${i}`] = { ...gaitArm(i / 12, true), legs: `run${i}` };
+}
 const mirror = (p) => [CARD_W - p[0], p[1]];
 ARMS.pushL = { L: ARMS.push.R.map(mirror), R: ARMS.push.L.map(mirror) };
 ARMS.runL = { L: ARMS.run.R.map(mirror), R: ARMS.run.L.map(mirror), legs: 'runL' };
@@ -145,6 +167,17 @@ const LEGS = {
   knees: (s) => [[CX + s * 42, BODY_BOT - 14], [CX + s * 110, (BODY_BOT + FOOT_Y) / 2 + 30], [CX + s * 60, FOOT_Y - 10], s],
 };
 LEGS.runL = (s) => { const [h, k, f, d] = LEGS.run(-s); return [mirror(h), mirror(k), mirror(f), -d]; };
+// Gait legs matching gaitArm above: foot swings sin, lifts only on the swing-through
+// (cos > 0), knee bends with the lift — stance foot stays planted at FOOT_Y.
+const gaitLegs = (u, run) => (s) => {
+  const th = Math.PI * 2 * (u + (s < 0 ? 0 : 0.5));
+  const swing = Math.sin(th), lift = Math.max(0, Math.cos(th));
+  const amp = run ? 98 : 66, rise = run ? 118 : 48;
+  return [[CX + s * 42, BODY_BOT - 14],
+          [CX + s * 58 + swing * (run ? 52 : 38) + lift * (run ? 30 : 16), (BODY_BOT + FOOT_Y) / 2 - lift * (run ? 52 : 26)],
+          [CX + s * 54 + swing * amp, FOOT_Y - 10 - lift * rise], s];
+};
+for (let i = 0; i < 12; i++) { LEGS[`walk${i}`] = gaitLegs(i / 12, false); LEGS[`run${i}`] = gaitLegs(i / 12, true); }
 
 // ---------------------------------------------------------------- faces
 export const EXPRESSIONS = {
@@ -868,7 +901,9 @@ export class Card {
     }
     this.pivot.add(this.mesh);
     this.motion = { rock: 0.025, rockHz: 0.9, bob: 0.015, bobHz: 1.8, lean: 0, hop: null, phase: phaseOf(this.name) };   // seeded from the name: every worker page draws the same motion
-    this.timeline = [];              // [{ t, pose, expr, marks }] swaps, no in-betweens
+    this.timeline = [];              // [{ t, pose, expr, marks, blend? }] swaps
+    this.blendDur = 0;               // opt-in pose crossfade seconds (0 = old hard swap, every existing scene)
+    this._initial = { pose, expr, marks };
     this.set(pose, expr, marks);
   }
   set(pose, expr, marks = this.marks || {}) {
@@ -930,8 +965,26 @@ export class Card {
   /** Face swaps on a timeline: list of { t, pose?, expr?, marks? }. */
   swaps(list) { this.timeline = list.slice().sort((a, b) => a.t - b.t); return this; }
   update(t) {
-    let cur = null; for (const k of this.timeline) if (k.t <= t) cur = k;
-    if (cur) this.set(cur.pose ?? this.pose, cur.expr ?? this.expr, cur.marks ?? this.marks);
+    let idx = -1; for (let i = 0; i < this.timeline.length; i++) if (this.timeline[i].t <= t) idx = i;
+    const cur = idx >= 0 ? this.timeline[idx] : null;
+    // Resolve the full state at a timeline index (entries may set only pose or only expr).
+    const stateAt = (j) => {
+      let st = { ...this._initial };
+      for (let i = 0; i <= j; i++) { const k = this.timeline[i]; st = { pose: k.pose ?? st.pose, expr: k.expr ?? st.expr, marks: k.marks ?? st.marks }; }
+      return st;
+    };
+    if (cur) { const st = stateAt(idx); this.set(st.pose, st.expr, st.marks); }
+    // Pose crossfade (opt-in): pure function of t, so chunk workers seeking any frame agree.
+    // Per-entry `blend` overrides blendDur (short for gait steps, longer for acting beats).
+    if (this.lit && this.mat.uniforms?.blend) {
+      const dur = cur ? (cur.blend ?? this.blendDur) : 0;
+      if (cur && dur > 0 && t - cur.t < dur) {
+        const prev = stateAt(idx - 1);
+        this.mat.uniforms.prevMap.value = cardTextures(this.cfg, prev.pose, prev.expr, prev.marks).map;
+        const u = Math.max(0, Math.min(1, (t - cur.t) / dur));
+        this.mat.uniforms.blend.value = u * u * u * (u * (u * 6 - 15) + 10);   // smootherstep
+      } else this.mat.uniforms.blend.value = 1;
+    }
     const m = this.motion, ph = m.phase;
     this.pivot.rotation.z = m.lean + (this.gazeLean || 0) + m.rock * Math.sin((t * m.rockHz + ph) * Math.PI * 2);
     this.pivot.rotation.x = this.nodding ? 0.055 * Math.max(0, Math.sin((t * 1.35 + ph) * Math.PI * 2)) : 0;   // listener nod

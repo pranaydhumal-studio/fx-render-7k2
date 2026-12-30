@@ -54,7 +54,7 @@ void main() {
   #include <fog_vertex>
 }`;
 const FRAG = `
-uniform sampler2D map; uniform sampler2D normalMap;
+uniform sampler2D map; uniform sampler2D normalMap; uniform sampler2D prevMap; uniform float blend;
 uniform vec3 keyDir; uniform vec3 keyCol; uniform vec3 shadowCol; uniform vec3 rimCol; uniform float rimAmt; uniform float castK; uniform float gain; uniform vec2 ramp; uniform float selfBias;
 varying vec2 vUv;
 #include <common>
@@ -66,6 +66,11 @@ varying vec2 vUv;
 SHADOWMASK
 void main() {
   vec4 tex = texture2D(map, vUv);
+  if (blend < 1.0) {   // pose crossfade (opt-in Card.blendDur): premultiplied mix, silhouette unions then resolves
+    vec4 prev = texture2D(prevMap, vUv);
+    float a = mix(prev.a, tex.a, blend);
+    tex = vec4(mix(prev.rgb * prev.a, tex.rgb * tex.a, blend) / max(a, 0.001), a);
+  }
   if (tex.a < 0.5) discard;
   // FLAT card (Pranay 26 Dec 16:45: "Shadow qui hai face par aur peeche nahi chaiye nikal do"):
   // no dome shade-side, no lavender shadow colour, no rim, no cast shadow on the card — face is one clean flat colour.
@@ -78,7 +83,7 @@ const lum = (c) => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
 /** The lit card material (one per card; map and normalMap swap with the pose). */
 export function litCardMaterial() {
   const u = THREE.UniformsUtils.merge([THREE.UniformsLib.lights, THREE.UniformsLib.fog, {
-    map: { value: null }, normalMap: { value: null }, keyDir: { value: new THREE.Vector3(0.4, 0.7, 0.58).normalize() },
+    map: { value: null }, normalMap: { value: null }, prevMap: { value: null }, blend: { value: 1 }, keyDir: { value: new THREE.Vector3(0.4, 0.7, 0.58).normalize() },
     keyCol: { value: new THREE.Color(1, 1, 1) }, shadowCol: { value: new THREE.Color(0.85, 0.86, 0.94) }, rimCol: { value: new THREE.Color(LIT.card.rim) },
     rimAmt: { value: LIT.card.rimAmt }, ramp: { value: new THREE.Vector2(LIT.card.rampLo, LIT.card.rampHi) }, castK: { value: LIT.card.cast }, gain: { value: LIT.card.gain },
     selfBias: { value: LIT.card.selfShadow / 140 },
