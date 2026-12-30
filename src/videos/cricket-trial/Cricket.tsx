@@ -283,7 +283,7 @@ const Inner: React.FC = () => {
       {s.loc === "maidan" && <Stumps x={0} z={-8.6} fallen={t >= 24.7 && t < 27.81 ? fallen : 0} />}
       {s.loc === "maidan" && t < 24.7 && <Stumps x={0} z={2.6} fallen={0} />}
       {/* script props */}
-      {t < 3.82 && <Shoe p={[0.95, 0.02, 1.15]} s={1.5} torn ry={-0.5} />}
+      {t < 3.82 && <Shoe p={[1.0, 0.02, 0.75]} s={1.05} torn ry={-0.5} />}
       {t >= 3.82 && t < 8.05 && (
         <group position={[-0.55, 1.35, -0.85]} rotation={[0, 0.5, Math.sin(t * 6) * 0.08]}>
           <Box p={[0, 0, 0]} s={[0.5, 0.66, 0.03]} c="#ffffff" />
@@ -347,8 +347,8 @@ export const CricketTrial: React.FC = () => {
             <defs>
               <mask id="titleCut">
                 <rect x={0} y={0} width={1080} height={1920} fill="#ffffff" />
-                <text x={540} y={800} textAnchor="middle" fontFamily="'Archivo Black', sans-serif" fontSize={215} fill="#000000" letterSpacing={2}>CRICKET</text>
-                <text x={540} y={1040} textAnchor="middle" fontFamily="'Archivo Black', sans-serif" fontSize={215} fill="#000000" letterSpacing={14}>TRIAL</text>
+                <text x={540} y={800} textAnchor="middle" fontFamily="'Archivo Black', sans-serif" fontSize={182} fill="#000000" letterSpacing={2}>CRICKET</text>
+                <text x={540} y={1040} textAnchor="middle" fontFamily="'Archivo Black', sans-serif" fontSize={182} fill="#000000" letterSpacing={20}>TRIAL</text>
                 <text x={540} y={1185} textAnchor="middle" fontFamily="'Archivo Black', sans-serif" fontSize={74} fill="#000000" letterSpacing={6}>7 DIN • ₹300</text>
               </mask>
             </defs>
