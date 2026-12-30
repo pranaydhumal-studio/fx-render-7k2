@@ -105,3 +105,76 @@ export function phoneCall(){ const g=new THREE.Group();
   g.add(rbox(0.2,0.4,0.04,0.02,'#16283a',0,0,0));
   const t=sign(['MAA'],0.16,0.2,{w:192,h:240,bg:'#0a2e3f',fg:'#7df9ff',accent:'#ffd23f'}); t.position.z=0.03; g.add(t);
   g.userData.grips=[[-0.08,-0.14],[0.08,-0.14]]; return g; }
+
+// ---- v2 locations (Pranay 30 Dec: movement + background change) ----
+function lights(w){ const s=w.scene;
+  s.add(new THREE.HemisphereLight('#fff4e0','#8a6a4a',1.25));
+  const k=new THREE.DirectionalLight('#fff1dc',4.6); k.position.set(-3,5.5,4); k.castShadow=false; s.add(k,k.target); k.target.position.set(0,1,-1);
+  const p=new THREE.PointLight('#ffe9c4',3,7,1.8); p.position.set(0.4,2.4,0.6); s.add(p); }
+export function buildHome(w,{screen=['GHAR','']}={}){ const s=w.scene;
+  s.add(box(14,0.06,12,'#c98d5f',0,-0.03,0.5));
+  for(let i=-3;i<4;i++) s.add(box(1.8,0.02,12,i%2?'#bd8154':'#d49a68',i*1.8,0.005,0.5));
+  s.add(box(14,7,0.3,'#f3dfc2',0,3.5,-3.4));
+  s.add(box(14,0.5,0.34,'#b83a6e',0,0.25,-3.35));
+  // window with bars + curtain
+  s.add(rbox(1.5,1.7,0.1,0.03,'#8fd0f2',2.2,2.6,-3.2));
+  for(const dx of[-0.45,0,0.45]) s.add(box(0.06,1.7,0.06,'#5a3a22',2.2+dx,2.6,-3.12));
+  s.add(box(0.4,1.8,0.08,'#e67e22',1.35,2.6,-3.1)); s.add(box(0.4,1.8,0.08,'#e67e22',3.05,2.6,-3.1));
+  // door left (exit)
+  s.add(rbox(1.1,2.5,0.12,0.03,'#6e4525',-2.7,1.25,-3.2));
+  s.add(box(0.08,0.08,0.08,'#ffd23f',-2.3,1.25,-3.1));
+  const ds=sign(['GHAR'],0.8,0.3,{w:384,h:144,bg:'#ffd23f',fg:'#16283a',accent:'#16283a'}); ds.position.set(-2.7,2.85,-3.1); s.add(ds);
+  // charpai, matka, shelf with dabbe, photo frame, fan
+  s.add(rbox(1.9,0.18,0.8,0.04,'#2e8b57',1.9,0.45,-2.2));
+  for(const dx of[-0.85,0.85])for(const dz of[-0.3,0.3]) s.add(box(0.09,0.45,0.09,'#6e4525',1.9+dx,0.22,-2.2+dz));
+  const matka=new THREE.Mesh(place(new THREE.SphereGeometry(0.34,16,12),[-1.5,0.34,-2.4]),M('#b85c38')); s.add(matka);
+  s.add(box(1.7,0.08,0.4,'#6e4525',-0.2,2.5,-3.15));
+  ['#e67e22','#3f9a5c','#34479a','#ffd23f'].forEach((c,i)=>s.add(rbox(0.3,0.42,0.3,0.03,c,-0.8+i*0.42,2.76,-3.15)));
+  s.add(rbox(0.8,1.0,0.07,0.02,'#16283a',0.9,3.1,-3.2));
+  const ph=sign(['FAMILY'],0.68,0.86,{w:320,h:400,bg:'#ffe9c4',fg:'#b83a6e',accent:'#b83a6e'}); ph.position.set(0.9,3.1,-3.14); s.add(ph);
+  const scr=sign(screen,1.5,0.55,{w:640,h:240}); scr.position.set(-0.6,3.7,-3.15); s.add(scr);
+  lights(w); return {}; }
+export function buildGali(w,{screen=['SHOES','₹1,200']}={}){ const s=w.scene;
+  s.add(box(16,0.06,12,'#9aa0a8',0,-0.03,0.5));
+  for(let i=-4;i<5;i++) s.add(box(0.12,0.02,12,'#ffffff',i*1.6,0.005,0.5));
+  s.add(box(16,8,0.3,'#a8dcf5',0,4,-4.4));
+  // houses both sides receding
+  const cols=['#f2c14e','#e88ca0','#7fc8bc','#f2997a','#a3b8e8'];
+  cols.forEach((c,i)=>{ const x=-4.6+i*2.3;
+    s.add(box(2.0,3.4+(i%3)*0.7,0.5,c,x,1.9,-3.6));
+    s.add(rbox(0.7,1.5,0.1,0.03,'#6e4525',x-0.4,0.75,-3.3));
+    s.add(rbox(0.65,0.8,0.1,0.03,'#dff3ff',x+0.45,2.2,-3.3)); });
+  // shoe dukaan centre-right with awning + shoe shelf
+  s.add(box(2.6,2.9,0.5,'#fff3d6',2.0,1.45,-3.2));
+  const aw=box(2.9,0.1,1.0,'#c0392b',2.0,2.75,-2.8); aw.rotation.x=0.35; s.add(aw);
+  const bs=sign(['SHOE DUKAAN'],2.0,0.45,{w:768,h:176,bg:'#c0392b',fg:'#ffffff',accent:'#ffd23f'}); bs.position.set(2.0,3.25,-3.05); s.add(bs);
+  for(let r=0;r<3;r++){ s.add(box(2.2,0.07,0.35,'#6e4525',2.0,0.75+r*0.62,-2.95));
+    for(let i=0;i<4;i++) s.add(rbox(0.34,0.18,0.4,0.05,['#e8f1f8','#34479a','#e67e22','#3f9a5c'][(i+r)%4],1.25+i*0.5,0.9+r*0.62,-2.95)); }
+  const price=sign(screen,1.5,0.7,{w:640,h:300}); price.position.set(-1.9,3.3,-3.2); s.add(price);
+  // cycle, crates, lamp post
+  for(const dx of[-0.45,0.45]){ const wh=new THREE.Mesh(new THREE.TorusGeometry(0.34,0.035,8,24),M('#16283a')); wh.position.set(-3.1+dx,0.36,-1.6); s.add(wh); }
+  s.add(box(1.0,0.07,0.07,'#c0392b',-3.1,0.72,-1.6));
+  s.add(rbox(0.6,0.45,0.5,0.03,'#e67e22',-2.2,0.23,-1.2)); s.add(rbox(0.55,0.4,0.45,0.03,'#3f9a5c',-2.15,0.66,-1.2));
+  s.add(box(0.09,3.2,0.09,'#34479a',3.9,1.6,-1.4));
+  const lamp=new THREE.Mesh(place(new THREE.SphereGeometry(0.17,12,10),[3.9,3.3,-1.4]),M('#ffd23f')); s.add(lamp);
+  lights(w); return {}; }
+export function buildPitch(w,{screen=['SPEED','120!']}={}){ const s=w.scene;
+  s.add(box(16,0.06,14,'#3f9a4c',0,-0.03,0));
+  for(let i=-4;i<5;i++) s.add(box(1.8,0.02,14,i%2?'#359145':'#46a856',i*1.8,0.005,0));
+  s.add(box(1.7,0.05,11,'#e3c184',0.4,0.02,-0.8));
+  s.add(box(1.7,0.055,0.1,'#ffffff',0.4,0.035,-3.4)); s.add(box(1.7,0.055,0.1,'#ffffff',0.4,0.035,1.8));
+  s.add(box(16,8,0.3,'#8fd0f2',0,4,-5));
+  s.add(box(16,1.1,0.35,'#e8f1f8',0,0.55,-4.3));
+  for(const x of[-4,3.6,4.6]){ s.add(box(0.18,1.4,0.18,'#6e4525',x,1.5,-4.0));
+    const cr=new THREE.Mesh(place(new THREE.SphereGeometry(0.75,14,10),[x,2.7,-4.0]),M('#2e8b57')); s.add(cr); }
+  const scr=sign(screen,1.9,0.95,{w:640,h:320}); scr.position.set(-2.4,3.2,-4.2); s.add(scr);
+  const bs=sign(['PITCH'],1.2,0.4,{w:512,h:176,bg:'#ffd23f',fg:'#16283a',accent:'#16283a'}); bs.position.set(2.6,3.4,-4.2); s.add(bs);
+  lights(w); return {}; }
+export function stumpSet(){ const g=new THREE.Group();
+  for(const dx of[-0.16,0,0.16]){ const st=new THREE.Mesh(place(new THREE.CylinderGeometry(0.04,0.04,0.85,10),[dx,0.43,0]),M('#ffd23f')); g.add(st); }
+  g.add(box(0.4,0.05,0.06,'#e67e22',0,0.9,0)); return g; }
+export function thali(){ const g=new THREE.Group();
+  const p=new THREE.Mesh(new THREE.CylinderGeometry(0.34,0.26,0.06,20),M('#d9dee6')); g.add(p);
+  for(const [x,z,c] of [[-0.14,0,'#e8c98a'],[0.13,0.08,'#3f9a5c'],[0.05,-0.15,'#e67e22']]){
+    const f=new THREE.Mesh(place(new THREE.SphereGeometry(0.11,12,8),[x,0.06,z]),M(c)); g.add(f); }
+  g.userData.grips=[[-0.3,-0.05],[0.3,-0.05]]; return g; }
