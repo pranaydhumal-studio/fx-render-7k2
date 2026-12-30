@@ -19,9 +19,9 @@ const smooth = (x: number) => { const u = clamp01(x); return u * u * (3 - 2 * u)
 const seg = (t: number, a: number, b: number) => smooth((t - a) / (b - a));
 
 // ---------- cast (distinct silhouettes: slim kid / stout coach / dress maa) ----------
-const ARMAAN: Outfit = { jacket: "#2563eb", pants: "#1e293b", boots: "#f4f1ea", hat: "hair", hair: "#171717", skin: "#c99067", buttons: "#ffd93b", belt: "#f4f1ea" };
-const COACH: Outfit = { jacket: "#f59e0b", pants: "#334155", boots: "#3b2a1a", hat: "cap", cap: "#dc2626", moustache: "#e5e7eb", skin: "#b57a4e", build: "stout", buttons: "#7c2d12", belt: "#5a3b2a" };
-const MAA: Outfit = { jacket: "#be185d", pants: "#7c2d4e", boots: "#5a3b2a", hat: "bonnet", dress: "#c25a7a", hair: "#2a1a12", skin: "#c99067", buttons: "#ffd93b", belt: "#f2c14e" };
+const ARMAAN: Outfit = { jacket: "#2563eb", pants: "#1e293b", boots: "#f4f1ea", hat: "hair", hair: "#171717", skin: "#c99067", buttons: "#ffd93b" };
+const COACH: Outfit = { jacket: "#f59e0b", pants: "#334155", boots: "#3b2a1a", hat: "cap", cap: "#dc2626", moustache: "#e5e7eb", skin: "#b57a4e", build: "stout", buttons: "#7c2d12" };
+const MAA: Outfit = { jacket: "#be185d", pants: "#7c2d4e", boots: "#5a3b2a", hat: "bonnet", dress: "#c25a7a", hair: "#2a1a12", skin: "#c99067", buttons: "#ffd93b" };
 const KID1: Outfit = { jacket: "#16a34a", pants: "#f4f1ea", boots: "#3b2a1a", hat: "hair", hair: "#171717", skin: "#a66a42" };
 const KID2: Outfit = { jacket: "#e2453c", pants: "#2563eb", boots: "#f4f1ea", hat: "cap", cap: "#f59e0b", skin: "#c99067" };
 const KID3: Outfit = { jacket: "#7c3aed", pants: "#1e293b", boots: "#3b2a1a", hat: "hair", hair: "#2a1a12", skin: "#b57a4e" };
@@ -666,7 +666,7 @@ const SHOTS: { a: number; b: number; s: Shot }[] = [
   // challenge: wide orbit
   { a: 21.13, b: 24.7, s: { loc: "maidan", camA: [-5.8, 1.0, 8.6], camB: [-2.8, 0.8, 5.0], look: [0, 1.3, -1], fovA: 57, fovB: 50, board: "PHATE SHOES MEIN YORKER?", boardC: "#dc2626" } },
   // bowling: low tracking shot pitch ke saath, stumps ki taraf whip
-  { a: 24.7, b: 27.81, s: { loc: "maidan", camA: [3.2, 0.5, 4.6], camB: [2.2, 0.65, -2.6], look: [0, 1.0, -2], lookB: [0, 0.7, -8.4], fovA: 56, fovB: 52, board: "SPEED 120!", boardC: "#16a34a" } },
+  { a: 24.7, b: 27.81, s: { loc: "maidan", camA: [3.4, 0.5, 5.0], camB: [3.1, 0.7, -1.2], look: [0, 1.0, -1.5], lookB: [0, 0.8, -6.2], fovA: 56, fovB: 52, board: "SPEED 120!", boardC: "#16a34a" } },
   // warning: low angle, torn shoe foreground close
   { a: 27.81, b: 31.6, s: { loc: "maidan", camA: [3.0, 0.55, 5.0], camB: [1.7, 0.85, 3.7], look: [0, 1.45, -1], fovA: 55, fovB: 48, board: "SHOES PHATE = BAHAR!", boardC: "#dc2626" } },
   // jugaad: dukaan low tracking gali mein
