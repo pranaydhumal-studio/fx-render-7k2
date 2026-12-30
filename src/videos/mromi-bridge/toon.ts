@@ -233,12 +233,12 @@ type MouthK = "dash" | "frown" | "smirk" | "smile" | "smileWide" | "grin" | "lau
 /** eyes [back, front], brows [inner, outer] offsets in u (+ = down), mouth kind */
 const FACE: Record<Expr, { eye: [EyeK, EyeK]; brow: [number, number]; mouth: MouthK }> = {
   neutral: { eye: ["lid", "lid"], brow: [0, -1], mouth: "dash" },
-  stern: { eye: ["lid", "lid"], brow: [3, -2], mouth: "frown" },
-  grin: { eye: ["happy", "happy"], brow: [-3, -3], mouth: "grin" },
-  laugh: { eye: ["squeeze", "squeeze"], brow: [-4, -4], mouth: "laugh" },
+  stern: { eye: ["lid", "lid"], brow: [7, -5], mouth: "frown" },
+  grin: { eye: ["happy", "happy"], brow: [-5, -5], mouth: "grin" },
+  laugh: { eye: ["squeeze", "squeeze"], brow: [-7, -7], mouth: "laugh" },
   whistle: { eye: ["dash", "dash"], brow: [-2, -4], mouth: "o" },
-  nervous: { eye: ["small", "small"], brow: [-3, 2], mouth: "wave" },
-  shock: { eye: ["shock", "shock"], brow: [-7, -6], mouth: "O" },
+  nervous: { eye: ["small", "small"], brow: [-6, 4], mouth: "wave" },
+  shock: { eye: ["shock", "shock"], brow: [-11, -9], mouth: "O" },
   relief: { eye: ["happy", "happy"], brow: [-2, 1], mouth: "smileWide" },
   relief_open: { eye: ["happy", "happy"], brow: [-2, 1], mouth: "grin" },
   dazed: { eye: ["spiral", "spiral"], brow: [-3, 2], mouth: "wave" },
@@ -318,7 +318,7 @@ const faceFront = (p: Pen, cx: number, cy: number, W: number, expr: Expr, facing
     else taper(p, [x - side * 8.5 * u, by + dI * u], [x + side * 8.5 * u, by + dO * u], 5 * u, 2.5 * u);
   }
   const mx = cx + 8 * u * facing, my = cy + 20 * u;
-  mouth(p, F.mouth, mx, my, u);
+  mouth(p, F.mouth, mx, my, u, 1.3);
   if (moustache) for (const s of [-1, 1])
     taper(p, [mx + s * 1.5 * u, cy + 12.5 * u], [mx + s * (stout ? 19 : 15) * u, cy + (stout ? 10.5 : 15) * u], stout ? 5.5 * u : 4.5 * u, 1.6 * u, moustache);
   if (expr === "nervous") p.ell(cx + 40 * u * (facing || 1), cy - 22 * u, 3 * u, 5 * u, "#9fd4ff", 2 * u);

@@ -49,13 +49,13 @@ function charTex(who: string, expr: Expr, mode: string, phase: number, side: boo
   return tex;
 }
 
-type ActorDef = { who: string; x: number; z: number; s?: number; expr: Expr; mode?: string; phase?: number; side?: boolean; mirror?: boolean; wave?: number; look?: number; bob?: number };
+type ActorDef = { who: string; x: number; z: number; s?: number; expr: Expr; mode?: string; phase?: number; side?: boolean; mirror?: boolean; wave?: number; look?: number; bob?: number; tilt?: number };
 const Actor: React.FC<{ a: ActorDef; camPos: THREE.Vector3 }> = ({ a, camPos }) => {
   const tex = charTex(a.who, a.expr, a.mode ?? "stand", a.phase ?? 0, !!a.side, a.wave ?? 0, a.look ?? 0);
   const s = (a.s ?? 1) * 1.32;
   const yaw = Math.atan2(camPos.x - a.x, camPos.z - a.z);
   return (
-    <mesh position={[a.x, 1.08 * s + (a.bob ?? 0), a.z]} rotation={[0, yaw, 0]} scale={[a.mirror ? -s : s, s, s]}>
+    <mesh position={[a.x, 1.08 * s + (a.bob ?? 0), a.z]} rotation={[0, yaw, a.tilt ?? 0]} scale={[a.mirror ? -s : s, s, s]}>
       <planeGeometry args={[1.3, 2.16]} />
       <meshLambertMaterial map={tex} alphaTest={0.5} side={THREE.DoubleSide} />
     </mesh>
@@ -439,32 +439,32 @@ const shotAt = (t: number) => SHOTS.find((x) => t >= x.a && t < x.b) ?? SHOTS[SH
 
 function actorsAt(t: number): ActorDef[] {
   const walk = (speed = 1.6) => (t * speed) % 1;
-  if (t < 3.82) return [{ who: "armaan", x: 0, z: 0, s: 1.12, expr: "shock", mode: "stand", bob: Math.sin(t * 9) * 0.02 }];
+  if (t < 3.82) return [{ who: "armaan", x: 0, z: 0, s: 1.12, expr: t < 1.2 ? "shock" : t < 2.6 ? "nervous" : "shock", mode: "stand", bob: Math.abs(Math.sin(t * 9)) * 0.05, tilt: Math.sin(t * 9) * 0.045 }];
   if (t < 8.05) {
     const u = seg(t, 3.82, 5.2);
     return [
-      { who: "coach", x: lerp(-3.0, -0.95, u), z: -1, expr: "grin", mode: u < 1 ? "march" : "stand", phase: walk(), wave: t > 5.2 ? 1 : 0, look: 1 },
-      { who: "armaan", x: 1.1, z: -0.6, expr: t < 5.4 ? "neutral" : "shock", mode: "stand", look: -1, bob: t > 5.4 ? Math.abs(Math.sin(t * 7)) * 0.06 : 0 },
+      { who: "coach", x: lerp(-3.0, -0.95, u), z: -1, expr: t < 5.2 ? "grin" : "laugh", mode: u < 1 ? "march" : "stand", phase: walk(), wave: t > 5.2 ? 1 : 0, look: 1, bob: t > 5.2 ? Math.abs(Math.sin(t * 6)) * 0.07 : 0, tilt: t > 5.2 ? Math.sin(t * 6) * 0.05 : 0 },
+      { who: "armaan", x: 1.1, z: -0.6, expr: t < 5.0 ? "neutral" : t < 6.4 ? "shock" : "laugh", mode: "stand", look: -1, bob: t > 5.0 ? Math.abs(Math.sin(t * 8)) * 0.11 : 0, tilt: t > 5.0 ? Math.sin(t * 8) * 0.06 : 0 },
     ];
   }
   if (t < 12.43) return [
-    { who: "armaan", x: -0.95, z: -1.6, expr: "nervous", mode: "stand", look: 1 },
-    { who: "coach", x: 1.05, z: -1.9, expr: "stern", mode: "stand", look: -1 },
+    { who: "armaan", x: -0.95, z: -1.6, expr: t < 10 ? "nervous" : "shock", mode: "stand", look: 1, bob: Math.sin(t * 10) * 0.025, tilt: Math.sin(t * 10) * 0.04 },
+    { who: "coach", x: 1.05, z: -1.9, expr: t < 10.2 ? "neutral" : "stern", mode: "stand", look: -1, tilt: t > 10.2 ? -0.05 : 0 },
   ];
   if (t < 16.68) {
     const u = seg(t, 12.43, 13.8);
     return [
-      { who: "maa", x: lerp(-2.6, -0.85, u), z: -2, expr: "nervous", mode: u < 1 ? "stroll" : "stand", phase: walk(1.1), look: 1 },
-      { who: "armaan", x: 1.0, z: -1.7, expr: "neutral", mode: "stand", look: -1 },
+      { who: "maa", x: lerp(-2.6, -0.85, u), z: -2, expr: t < 14.5 ? "nervous" : "stern", mode: u < 1 ? "stroll" : "stand", phase: walk(1.1), look: 1, tilt: Math.sin(t * 5) * 0.035 },
+      { who: "armaan", x: 1.0, z: -1.7, expr: t < 14 ? "neutral" : "nervous", mode: "stand", look: -1, tilt: t > 14 ? 0.06 : 0 },
     ];
   }
   if (t < 21.13) return [
-    { who: "armaan", x: -0.8, z: -1.6, expr: "grin", mode: "stand", wave: 1, look: 1, bob: Math.abs(Math.sin(t * 5)) * 0.04 },
-    { who: "maa", x: 0.9, z: -2, expr: t > 19 ? "relief" : "nervous", mode: "stand", look: -1 },
+    { who: "armaan", x: -0.8, z: -1.6, expr: t < 18.5 ? "nervous" : "laugh", mode: "stand", wave: 1, look: 1, bob: Math.abs(Math.sin(t * 6)) * 0.08, tilt: Math.sin(t * 6) * 0.05 },
+    { who: "maa", x: 0.9, z: -2, expr: t > 19.4 ? "relief" : t > 18.5 ? "shock" : "nervous", mode: "stand", look: -1, bob: t > 19.4 ? Math.abs(Math.sin(t * 5)) * 0.05 : 0 },
   ];
   if (t < 24.7) return [
-    { who: "coach", x: -1.25, z: -1.2, expr: "stern", mode: "stand", wave: 1, look: 1 },
-    { who: "armaan", x: 1.0, z: -0.8, expr: "grin", mode: "stand", look: -1, bob: Math.abs(Math.sin(t * 6)) * 0.05 },
+    { who: "coach", x: -1.25, z: -1.2, expr: "stern", mode: "stand", wave: 1, look: 1, bob: Math.abs(Math.sin(t * 7)) * 0.05, tilt: Math.sin(t * 7) * 0.06 },
+    { who: "armaan", x: 1.0, z: -0.8, expr: t < 22.6 ? "shock" : "grin", mode: "stand", look: -1, bob: Math.abs(Math.sin(t * 7)) * 0.08, tilt: Math.sin(t * 7) * 0.05 },
   ];
   if (t < 27.81) {
     // bowling run-up (side view) toward stumps at z=-8.6, ball flies, celebrate
@@ -473,22 +473,22 @@ function actorsAt(t: number): ActorDef[] {
     const celeb = t > 26.55;
     return [
       { who: "armaan", x: 0, z, expr: celeb ? "laugh" : "stern", mode: celeb ? "stand" : "march", phase: walk(2.6), side: !celeb, mirror: true, wave: celeb ? 1 : 0, bob: celeb ? Math.abs(Math.sin(t * 9)) * 0.14 : 0 },
-      { who: "coach", x: 2.3, z: -4.6, s: 0.92, expr: celeb ? "shock" : "neutral", mode: "stand", look: -1 },
+      { who: "coach", x: 2.3, z: -4.6, s: 0.92, expr: celeb ? "shock" : "stern", mode: "stand", look: -1, bob: celeb ? Math.abs(Math.sin(t * 9)) * 0.12 : 0, tilt: celeb ? Math.sin(t * 9) * 0.07 : 0 },
     ];
   }
   if (t < 31.6) return [
-    { who: "coach", x: -1.1, z: -1.2, expr: "grin", mode: "stand", wave: 1, look: 1 },
-    { who: "armaan", x: 1.0, z: -0.9, expr: t < 29.6 ? "laugh" : "nervous", mode: "stand", look: -1 },
+    { who: "coach", x: -1.1, z: -1.2, expr: t < 29.4 ? "laugh" : "stern", mode: "stand", wave: 1, look: 1, bob: Math.abs(Math.sin(t * 6)) * 0.06, tilt: Math.sin(t * 6) * 0.05 },
+    { who: "armaan", x: 1.0, z: -0.9, expr: t < 29.4 ? "laugh" : "shock", mode: "stand", look: -1, bob: t > 29.4 ? Math.sin(t * 11) * 0.04 : Math.abs(Math.sin(t * 7)) * 0.07, tilt: Math.sin(t * 9) * 0.05 },
   ];
   if (t < 35.71) {
     const u = seg(t, 31.6, 34.6);
-    return [{ who: "armaan", x: lerp(-2.4, 0.4, u), z: -1.8, expr: "nervous", mode: "stroll", phase: walk(1.2), look: 1 }];
+    return [{ who: "armaan", x: lerp(-2.4, 0.4, u), z: -1.8, expr: t < 33.5 ? "nervous" : "shock", mode: "stroll", phase: walk(1.2), look: 1, tilt: Math.sin(t * 8) * 0.04 }];
   }
-  if (t < 39.5) return [{ who: "armaan", x: 0, z: 0, s: 1.1, expr: "grin", mode: "stand", wave: 1, bob: Math.abs(Math.sin(t * 5)) * 0.05 }];
+  if (t < 39.5) return [{ who: "armaan", x: 0, z: 0, s: 1.1, expr: t < 37.5 ? "grin" : "laugh", mode: "stand", wave: 1, bob: Math.abs(Math.sin(t * 6)) * 0.09, tilt: Math.sin(t * 6) * 0.05 }];
   return [
-    { who: "coach", x: -1.45, z: -1.4, expr: "grin", mode: "stand", wave: 1, look: 1 },
-    { who: "armaan", x: 0, z: -0.9, s: 1.08, expr: "shock", mode: "stand", bob: Math.abs(Math.sin(t * 6)) * 0.06 },
-    { who: "maa", x: 1.45, z: -1.4, expr: "relief", mode: "stand", wave: 1, look: -1 },
+    { who: "coach", x: -1.45, z: -1.4, expr: "laugh", mode: "stand", wave: 1, look: 1, bob: Math.abs(Math.sin(t * 6)) * 0.06, tilt: Math.sin(t * 6) * 0.05 },
+    { who: "armaan", x: 0, z: -0.9, s: 1.08, expr: t < 42 ? "shock" : "grin", mode: "stand", bob: Math.abs(Math.sin(t * 7)) * 0.09, tilt: Math.sin(t * 7) * 0.05 },
+    { who: "maa", x: 1.45, z: -1.4, expr: "laugh", mode: "stand", wave: 1, look: -1, bob: Math.abs(Math.sin(t * 6 + 1)) * 0.06, tilt: Math.sin(t * 6 + 1) * 0.05 },
   ];
 }
 
@@ -583,29 +583,6 @@ export const CricketTrial: React.FC = () => {
       <ThreeCanvas width={1080} height={1920} gl={{ antialias: true, stencil: false, powerPreference: "high-performance" }} camera={{ fov: 42, near: 0.1, far: 200 }}>
         <Inner />
       </ThreeCanvas>
-      {/* Gym-style intro (Pranay): title letters ke andar video, zoom-reveal full screen, ~3.2s.
-          Voice hook is NOT delayed — intro plays over the hook line, whoosh added in assembly. */}
-      {t < 3.2 && (() => {
-        const p = clamp01(t / 3.2);
-        const zoom = 1 + Math.pow(p, 2.2) * 8;
-        const fade = p > 0.78 ? 1 - (p - 0.78) / 0.22 : 1;
-        return (
-          <svg width={1080} height={1920} viewBox="0 0 1080 1920" style={{
-            position: "absolute", inset: 0, opacity: fade,
-            transform: `scale(${zoom})`, transformOrigin: "50% 46%",
-          }}>
-            <defs>
-              <mask id="titleCut">
-                <rect x={0} y={0} width={1080} height={1920} fill="#ffffff" />
-                <text x={540} y={800} textAnchor="middle" fontFamily="'Archivo Black', sans-serif" fontSize={182} fill="#000000" letterSpacing={2}>CRICKET</text>
-                <text x={540} y={1040} textAnchor="middle" fontFamily="'Archivo Black', sans-serif" fontSize={182} fill="#000000" letterSpacing={20}>TRIAL</text>
-                <text x={540} y={1185} textAnchor="middle" fontFamily="'Archivo Black', sans-serif" fontSize={74} fill="#000000" letterSpacing={6}>7 DIN • ₹300</text>
-              </mask>
-            </defs>
-            <rect x={-4000} y={-4000} width={9080} height={9920} fill="#14101f" mask="url(#titleCut)" />
-          </svg>
-        );
-      })()}
       {/* PART badge + money HUD */}
       <div style={{ position: "absolute", top: 44, left: 40, background: "#f59e0b", color: "#241726", fontFamily: "'Archivo Black', sans-serif", fontSize: 46, padding: "12px 26px", borderRadius: 18, border: "5px solid #241726" }}>
         PART 1
@@ -613,7 +590,7 @@ export const CricketTrial: React.FC = () => {
       <div style={{ position: "absolute", top: 44, right: 40, background: "rgba(36,23,38,.88)", color: "#ffd93b", fontFamily: "'Archivo Black', sans-serif", fontSize: 42, padding: "14px 24px", borderRadius: 18, border: "4px solid #ffd93b" }}>
         JEB ₹300
       </div>
-      {s.board && !vote && t >= 3.2 && <Board text={s.board} c={s.boardC ?? "#dc2626"} pop={pop} />}
+      {s.board && !vote && <Board text={s.board} c={s.boardC ?? "#dc2626"} pop={pop} />}
       {vote && (
         <div style={{ position: "absolute", top: 150, left: 0, right: 0, display: "flex", flexDirection: "column", alignItems: "center", gap: 22 }}>
           <div style={{ background: "#241726", color: "#ffd93b", fontFamily: "'Archivo Black', sans-serif", fontSize: 58, padding: "16px 40px", borderRadius: 22, border: "5px solid #ffd93b" }}>
