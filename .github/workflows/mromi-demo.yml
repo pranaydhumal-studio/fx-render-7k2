@@ -39,7 +39,7 @@ jobs:
           print('chunk',chunk,'frames',a,'-',b,flush=True)
           if a>b: sys.exit(0)
           r=subprocess.run(['xvfb-run','-a','npx','remotion','render','src/index.ts','MromiBridge',f'chunk-{chunk}.mp4',
-            f'--frames={a}-{b}','--scale=0.4444','--gl=angle','--browser-executable=/usr/bin/google-chrome','--concurrency=1','--codec=h264','--crf=20','--props={"post":{"ink":false}}'])
+            f'--frames={a}-{b}','--scale=0.4444','--gl=angle','--browser-executable=/usr/bin/google-chrome','--concurrency=1','--codec=h264','--crf=20','--props={"post":{"ink":false,"lens":false,"bloom":false,"grade":false}}'])
           sys.exit(r.returncode)
           PY
           ffprobe -v error -show_entries stream=width,height,nb_frames -of csv=p=0 chunk-${{ matrix.chunk }}.mp4 || true
