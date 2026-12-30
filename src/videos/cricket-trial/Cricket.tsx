@@ -19,9 +19,9 @@ const smooth = (x: number) => { const u = clamp01(x); return u * u * (3 - 2 * u)
 const seg = (t: number, a: number, b: number) => smooth((t - a) / (b - a));
 
 // ---------- cast (distinct silhouettes: slim kid / stout coach / dress maa) ----------
-const ARMAAN: Outfit = { jacket: "#2563eb", pants: "#1e293b", boots: "#f4f1ea", hat: "hair", hair: "#171717", skin: "#c99067", buttons: "#ffd93b", belt: "#f4f1ea", sash: "#ffffff" };
-const COACH: Outfit = { jacket: "#f59e0b", pants: "#334155", boots: "#3b2a1a", hat: "cap", cap: "#dc2626", moustache: "#e5e7eb", skin: "#b57a4e", build: "stout", buttons: "#7c2d12", belt: "#5a3b2a", sash: "#dc2626" };
-const MAA: Outfit = { jacket: "#be185d", pants: "#7c2d4e", boots: "#5a3b2a", hat: "bonnet", dress: "#c25a7a", hair: "#2a1a12", skin: "#c99067", buttons: "#ffd93b", belt: "#f2c14e", sash: "#f4a9b8" };
+const ARMAAN: Outfit = { jacket: "#2563eb", pants: "#1e293b", boots: "#f4f1ea", hat: "hair", hair: "#171717", skin: "#c99067", buttons: "#ffd93b", belt: "#f4f1ea" };
+const COACH: Outfit = { jacket: "#f59e0b", pants: "#334155", boots: "#3b2a1a", hat: "cap", cap: "#dc2626", moustache: "#e5e7eb", skin: "#b57a4e", build: "stout", buttons: "#7c2d12", belt: "#5a3b2a" };
+const MAA: Outfit = { jacket: "#be185d", pants: "#7c2d4e", boots: "#5a3b2a", hat: "bonnet", dress: "#c25a7a", hair: "#2a1a12", skin: "#c99067", buttons: "#ffd93b", belt: "#f2c14e" };
 const KID1: Outfit = { jacket: "#16a34a", pants: "#f4f1ea", boots: "#3b2a1a", hat: "hair", hair: "#171717", skin: "#a66a42" };
 const KID2: Outfit = { jacket: "#e2453c", pants: "#2563eb", boots: "#f4f1ea", hat: "cap", cap: "#f59e0b", skin: "#c99067" };
 const KID3: Outfit = { jacket: "#7c3aed", pants: "#1e293b", boots: "#3b2a1a", hat: "hair", hair: "#2a1a12", skin: "#b57a4e" };
@@ -248,9 +248,9 @@ const Shoe: React.FC<{ p: [number, number, number]; s?: number; torn?: boolean; 
 const Scatter: React.FC<{ kind: "grass" | "stone" }> = ({ kind }) => (
   <group>
     {Array.from({ length: 90 }, (_, i) => {
-      const x = Math.sin(i * 127.1) * 9.5, z = 3.5 - ((i * 37) % 17) * 0.85, r = 0.05 + ((i * 13) % 10) * 0.012;
+      const x0 = Math.sin(i * 127.1) * 9.5, x = Math.abs(x0) < 1.6 ? x0 + Math.sign(x0 || 1) * 1.8 : x0, z = 3.5 - ((i * 37) % 17) * 0.85, r = 0.035 + ((i * 13) % 10) * 0.008;
       return kind === "grass"
-        ? <mesh key={i} position={[x, 0.09, z]} rotation={[0, i, (i % 5 - 2) * 0.16]}><coneGeometry args={[r * 1.6, 0.2, 5]} /><meshLambertMaterial color={i % 3 ? "#4e9440" : "#6fae4e"} /></mesh>
+        ? <mesh key={i} position={[x, 0.09, z]} rotation={[0, i, (i % 5 - 2) * 0.16]}><coneGeometry args={[r * 1.4, 0.13, 5]} /><meshLambertMaterial color={i % 3 ? "#4e9440" : "#6fae4e"} /></mesh>
         : <mesh key={i} position={[x, 0.03, z]} scale={[1, 0.45, 1]}><sphereGeometry args={[r * 1.5, 8, 6]} /><meshLambertMaterial color={i % 3 ? "#9a8a76" : "#b7a98f"} /></mesh>;
     })}
     {Array.from({ length: 14 }, (_, i) => (
