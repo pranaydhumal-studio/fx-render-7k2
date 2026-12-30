@@ -192,7 +192,7 @@ const SHOTS: { a: number; b: number; s: Shot }[] = [
   { a: 12.43, b: 16.68, s: { loc: "ghar", camA: [-2.8, 1.8, 4.8], camB: [-1.7, 1.6, 3.6], look: [0.2, 1.2, -2] } },
   { a: 16.68, b: 21.13, s: { loc: "ghar", camA: [2.8, 1.7, 4.6], camB: [1.7, 1.55, 3.3], look: [0, 1.2, -2], board: "BAS EK MAUKA!", boardC: "#be185d" } },
   { a: 21.13, b: 24.7, s: { loc: "maidan", camA: [-3.6, 2.0, 5.8], camB: [-2.4, 1.8, 4.6], look: [0, 1.15, -1], board: "PHATE SHOES MEIN YORKER?", boardC: "#dc2626" } },
-  { a: 24.7, b: 27.81, s: { loc: "maidan", camA: [3.4, 1.8, 2.6], camB: [2.7, 1.55, -1.6], look: [0, 0.85, -4.6], board: "SPEED 120!", boardC: "#16a34a" } },
+  { a: 24.7, b: 27.81, s: { loc: "maidan", camA: [3.9, 1.9, 3.6], camB: [3.1, 1.65, 0.9], look: [0, 0.9, -3.4], board: "SPEED 120!", boardC: "#16a34a" } },
   { a: 27.81, b: 31.6, s: { loc: "maidan", camA: [2.9, 1.8, 4.8], camB: [1.9, 1.6, 3.6], look: [0, 1.2, -1], board: "SHOES PHATE = BAHAR!", boardC: "#dc2626" } },
   { a: 31.6, b: 35.71, s: { loc: "dukaan", camA: [-2.7, 1.9, 4.8], camB: [-1.6, 1.7, 3.5], look: [0, 1.2, -2], board: "₹900 KA JUGAAD KAHAAN SE?", boardC: "#b45309" } },
   { a: 35.71, b: 39.5, s: { loc: "maidan", camA: [0.4, 1.6, 5.4], camB: [0, 1.45, 3.8], look: [0, 1.3, 0], board: "7 DIN • EK TRIAL • POORA GHAR", boardC: "#2563eb" } },
@@ -206,7 +206,7 @@ function actorsAt(t: number): ActorDef[] {
   if (t < 8.05) {
     const u = seg(t, 3.82, 5.2);
     return [
-      { who: "coach", x: lerp(-3.4, -1.15, u), z: -1, expr: "grin", mode: u < 1 ? "march" : "stand", phase: walk(), wave: t > 5.2 ? 1 : 0, look: 1 },
+      { who: "coach", x: lerp(-3.0, -0.95, u), z: -1, expr: "grin", mode: u < 1 ? "march" : "stand", phase: walk(), wave: t > 5.2 ? 1 : 0, look: 1 },
       { who: "armaan", x: 1.1, z: -0.6, expr: t < 5.4 ? "neutral" : "shock", mode: "stand", look: -1, bob: t > 5.4 ? Math.abs(Math.sin(t * 7)) * 0.06 : 0 },
     ];
   }
@@ -285,7 +285,7 @@ const Inner: React.FC = () => {
       {/* script props */}
       {t < 3.82 && <Shoe p={[1.0, 0.02, 0.75]} s={1.05} torn ry={-0.5} />}
       {t >= 3.82 && t < 8.05 && (
-        <group position={[-0.55, 1.35, -0.85]} rotation={[0, 0.5, Math.sin(t * 6) * 0.08]}>
+        <group position={[-0.32, 1.45, -0.8]} rotation={[0, 0.5, Math.sin(t * 6) * 0.08]}>
           <Box p={[0, 0, 0]} s={[0.5, 0.66, 0.03]} c="#ffffff" />
           <Box p={[0, 0.2, 0.03]} s={[0.38, 0.07, 0.02]} c="#dc2626" />
           <Box p={[0, 0.02, 0.03]} s={[0.38, 0.05, 0.02]} c="#334155" />
