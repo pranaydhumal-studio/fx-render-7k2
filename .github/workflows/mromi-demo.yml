@@ -23,6 +23,8 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - name: Pin postprocessing version mromidev needs
         run: npm install --no-audit --no-fund --legacy-peer-deps @react-three/postprocessing@3.0.4
+      - name: Install chrome headless shell
+        run: npx @puppeteer/browsers install chrome-headless-shell@158.0.8127.107 --path .chrome
       - name: Render chunk 480p
         env:
           TOTAL: ${{ inputs.total_frames }}
@@ -35,7 +37,7 @@ jobs:
           print('chunk',chunk,'frames',a,'-',b,flush=True)
           if a>b: sys.exit(0)
           r=subprocess.run(['npx','remotion','render','src/index.ts','MromiBridge',f'chunk-{chunk}.mp4',
-            f'--frames={a}-{b}','--scale=0.4444','--gl=angle-egl','--concurrency=1','--codec=h264','--crf=20'])
+            f'--frames={a}-{b}','--scale=0.4444','--gl=angle','--browser-executable='+__import__('glob').glob('.chrome/**/chrome-headless-shell',recursive=True)[0],'--concurrency=1','--codec=h264','--crf=20'])
           sys.exit(r.returncode)
           PY
           ffprobe -v error -show_entries stream=width,height,nb_frames -of csv=p=0 chunk-${{ matrix.chunk }}.mp4 || true
