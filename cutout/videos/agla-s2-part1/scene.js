@@ -47,7 +47,7 @@ function make(o){
       const p=cards.coach||cards.maa; cards.armaan.lookAt(p); p.lookAt(cards.armaan);
     }
     if(o.ballFly){ // yorker: ball streaks to stumps, bails fly
-      const ball=cricketBall(); ball.scale.setScalar(1.15); w.scene.add(ball);
+      const ball=cricketBall(); ball.scale.setScalar(0.75); w.scene.add(ball);
       const st=stumpSet(); st.position.set(0.4,0,-3.35); w.scene.add(st);
       const dur=DUR[o.i];
       w.onUpdate((t)=>{ const u=Math.min(1,t/Math.max(0.2,dur*0.55));
@@ -102,9 +102,9 @@ make({i:5,loc:'gali',screen:['₹1,200 vs ₹300',''],
  camTo:{target:'armaan',size:'close',yaw:0.3,x:0.5}}),
 // 7 GHAR: Maa enters with thali, Armaan walks in
 make({i:6,loc:'home',screen:['GHAR KA','KHAANA?'],gaze:'partner',
- chars:[{who:'maa',pose:'walk',expr:'neutral',pos:[-1.7,0,-1.0],move:[[-1.7,-1.0],[-1.2,-0.85]],turn:0.85,holdThali:true},
-        {who:'armaan',pose:'walk',expr:'neutral',pos:[0.95,0,-0.3],move:[[0.95,-0.3],[0.1,-0.65]],turn:-0.85,holdBall:true,nod:true}],
- cam:{target:[-0.4,0.3,-0.8],size:0.19,yaw:0.08,x:0.5,fov:70,headAt:0.4},
+ chars:[{who:'maa',pose:'walk',expr:'neutral',pos:[-1.15,0,-1.0],move:[[-1.15,-1.0],[-0.85,-0.85]],turn:0.85,holdThali:true},
+        {who:'armaan',pose:'walk',expr:'neutral',pos:[0.55,0,-0.3],move:[[0.55,-0.3],[0.05,-0.65]],turn:-0.85,holdBall:true,nod:true}],
+ cam:{target:[-0.3,0.3,-0.8],size:0.20,yaw:0.08,x:0.5,fov:70,headAt:0.4},
  camTo:{target:[-0.55,0.3,-0.75],size:0.20,yaw:-0.1,x:0.5,headAt:0.4}}),
 // 8 Maa solo close, walks to charpai, shrug
 make({i:7,loc:'home',screen:['PET BHAREGA','KYA?'],
@@ -138,7 +138,7 @@ make({i:12,loc:'pitch',screen:['YE LO SIR!',''],ballFly:true,
  chars:[{who:'armaan',pose:'run',expr:'shout',pos:[0.15,0,0.75],move:[[0.15,0.75],[0.4,-0.15]],moveT1:0.75,turn:-0.4,bounce:0.09,hz:10,
    swaps:[{t:0.55,pose:'lift',expr:'shout'},{t:0.85,pose:'push',expr:'shout'},{t:1.2,pose:'cheer',expr:'happy'}]}],
  cam:{target:'armaan',size:'medium',yaw:-0.35,x:0.42},
- camTo:{target:[0.4,0.35,-2.6],size:'medium',yaw:0.1,x:0.5}}),
+ camTo:{target:[0.3,0.5,-1.9],size:0.16,yaw:0.35,x:0.5,fov:70,headAt:0.38}}),
 // 14 Stumps insert flying + coach cheer entry
 make({i:13,loc:'pitch',screen:['STUMPS UDD!','SPEED 120!'],stumps:[0.4,0,-3.35],
  chars:[{who:'coach',pose:'run',expr:'happy',pos:[-1.9,0,-1.8],move:[[-1.9,-1.8],[-0.9,-2.2]],turn:0.9,bounce:0.05,hz:8,swaps:[{t:0.9,pose:'cheer',expr:'happy'}]},
