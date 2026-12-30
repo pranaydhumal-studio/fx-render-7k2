@@ -103,7 +103,7 @@ const DEFS = [
     scene: 'dukaan', board: ['RATAN', 'KAUN?'], size: 'close', from: 0.0, to: 3.002,
     left: ['Meera', 'run', 'surprised'], right: ['Arjun', 'walk', 'surprised'],
     moveL: [[0, -1.05], [1.1, -0.68], [3.0, -0.68]],
-    moveR: [[0, 0.88], [0.95, 0.72], [1.5, 0.82], [3.0, 0.82]],
+    moveR: [[0, 0.84], [0.95, 0.72], [1.5, 0.82], [3.0, 0.82]],
     swapsL: [{ t: 1.15, pose: 'hold', expr: 'surprised' }, { t: 2.2, pose: 'lift', expr: 'shout' }],
     swapsR: [{ t: 0.5, pose: 'lean', expr: 'surprised' }, { t: 1.15, pose: 'stunned', expr: 'surprised' }, { t: 2.2, pose: 'point', expr: 'surprised' }],
     prop: { side: 'L', make: copyBook, phases: [[0, 'run'], [1.15, 'hold'], [2.2, 'lift']] },
