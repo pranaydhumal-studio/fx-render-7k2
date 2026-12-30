@@ -253,7 +253,7 @@ const Maidan: React.FC = () => (
     {/* boundary rope */}
     <mesh position={[0, 0.09, -3]} rotation={[Math.PI / 2, 0, 0]} scale={[1.25, 1, 1]}>
       <torusGeometry args={[8.6, 0.045, 8, 64]} /><meshLambertMaterial color="#e2453c" /></mesh>
-    <Hills /><Clouds />
+    <Hills />
     {/* back row houses (depth layer 2) */}
     <House x={-12} z={-19} c="#f4a9b8" roof="#7c2d4e" w={4.4} h={3.6} />
     <House x={-6.5} z={-20} c="#a8d8ea" roof="#2f5f6a" w={4.6} h={4.0} brickWall />
@@ -302,7 +302,7 @@ const Maidan: React.FC = () => (
 const Dukaan: React.FC = () => (
   <group>
     <Ground tex={cobble()} rx={18} ry={12} w={60} d={40} z={-5} />
-    <Hills /><Clouds />
+    <Hills />
     {/* neighbouring shops + houses behind (depth) */}
     <House x={-10.5} z={-11} c="#a8d8ea" roof="#2f5f6a" w={4.2} h={3.6} />
     <House x={10.5} z={-11} c="#f2c14e" roof="#c0392b" w={4.2} h={3.6} brickWall />
@@ -361,7 +361,7 @@ const Ghar: React.FC = () => (
     <Ground tex={stoneHD()} rx={10} ry={8} w={46} d={34} z={-4} />
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.004, -2.2]}><planeGeometry args={[13, 7.5]} />
       <meshLambertMaterial map={rep(cobble(), 7, 4)} /></mesh>
-    <Hills /><Clouds />
+    <Hills />
     {/* neighbour houses behind */}
     <House x={-9.5} z={-12} c="#a8d8ea" roof="#2f5f6a" w={4.2} h={3.8} />
     <House x={9.5} z={-12} c="#f4a9b8" roof="#7c2d4e" w={4.2} h={3.6} brickWall />
@@ -417,6 +417,210 @@ const Ghar: React.FC = () => (
     <Bush x={-6.6} z={-3.4} s={1.1} /><Bush x={6.8} z={-3.6} />
     <Bunting x1={-6} x2={6} y={4.35} z={-5.9} />
     <Lamp x={-6.4} z={-1.8} /><Lamp x={6.6} z={-1.6} />
+  </group>
+);
+
+
+// ---------- alive layer: hawa, movement, extra detailing (Pranay: jitna ho sake) ----------
+const SwayTree: React.FC<{ x: number; z: number; s?: number; t: number; ph?: number }> = ({ x, z, s = 1, t, ph = 0 }) => (
+  <group position={[x, 0, z]} rotation={[0, 0, Math.sin(t * 1.1 + ph) * 0.035]}>
+    <Tree x={0} z={0} s={s} />
+  </group>
+);
+const Leaves: React.FC<{ t: number }> = ({ t }) => (
+  <group>
+    {Array.from({ length: 26 }, (_, i) => {
+      const seed = i * 37.7;
+      const fall = ((t * 0.14 + (seed % 1)) % 1);
+      const x = -7 + ((seed * 1.37) % 14) + Math.sin(t * 1.6 + seed) * 0.55;
+      const y = 4.6 - fall * 4.4;
+      const z = -6.5 + ((seed * 0.71) % 6);
+      return <Sph key={i} p={[x, y, z]} rad={0.055} c={["#7fbc58", "#f2c14e", "#4da65e"][i % 3]} s={[1.6, 0.5, 1]} />;
+    })}
+  </group>
+);
+const FlyBirds: React.FC<{ t: number }> = ({ t }) => (
+  <group>
+    {[0, 1, 2, 3].map((i) => {
+      const x = -16 + ((t * (0.55 + i * 0.07) + i * 6) % 34);
+      const y = 7.6 + i * 0.45 + Math.sin(t * 2 + i) * 0.18;
+      const flap = Math.sin(t * 9 + i * 1.7) * 0.55;
+      return (
+        <group key={i} position={[x, y, -19 - i * 1.5]}>
+          <Box p={[-0.17, 0, 0]} s={[0.36, 0.045, 0.045]} c="#334155" r={[0, 0, 0.4 + flap]} />
+          <Box p={[0.17, 0, 0]} s={[0.36, 0.045, 0.045]} c="#334155" r={[0, 0, -0.4 - flap]} />
+        </group>
+      );
+    })}
+  </group>
+);
+const DriftClouds: React.FC<{ t: number }> = ({ t }) => (
+  <group position={[Math.sin(t * 0.07) * 2.2, 0, 0]}><Clouds /></group>
+);
+const PoleWires: React.FC<{ z: number }> = ({ z }) => (
+  <group>
+    {[-9, 9].map((x, i) => (
+      <group key={i} position={[x, 0, z]}>
+        <Cyl p={[0, 2.6, 0]} rt={0.07} rb={0.1} h={5.2} c="#5a4632" />
+        <Box p={[0, 4.85, 0]} s={[1.5, 0.09, 0.09]} c="#5a4632" />
+        <Box p={[0, 4.35, 0]} s={[1.1, 0.08, 0.08]} c="#5a4632" />
+      </group>
+    ))}
+    {[4.85, 4.35].map((y, j) => (
+      <group key={j}>
+        {Array.from({ length: 18 }, (_, i) => {
+          const u = i / 17, x = lerp(-9, 9, u), yy = y - Math.sin(u * Math.PI) * 0.55;
+          return <Box key={i} p={[x, yy, z]} s={[1.05, 0.025, 0.025]} c="#241726" r={[0, 0, Math.cos(u * Math.PI) * -0.19]} />;
+        })}
+      </group>
+    ))}
+  </group>
+);
+const Poster: React.FC<{ p: [number, number, number]; text: string; bg: string; fg: string; ry?: number }> = ({ p, text, bg, fg, ry = 0 }) => (
+  <group position={p} rotation={[0, ry, 0.03]}>
+    <Box p={[0, 0, -0.02]} s={[0.95, 1.3, 0.03]} c="#ffffff" />
+    <Sign p={[0, 0.28, 0.01]} w={0.85} text={text} bg={bg} fg={fg} />
+    <Box p={[0, -0.32, 0.01]} s={[0.7, 0.08, 0.02]} c="#334155" />
+    <Box p={[0, -0.5, 0.01]} s={[0.55, 0.08, 0.02]} c="#94a3b8" />
+  </group>
+);
+const BatRack: React.FC<{ x: number; z: number; ry?: number }> = ({ x, z, ry = 0 }) => (
+  <group position={[x, 0, z]} rotation={[0, ry, 0]}>
+    <Box p={[0, 0.65, 0]} s={[1.5, 1.3, 0.12]} c="#6b4423" />
+    {[-0.55, -0.2, 0.15, 0.5].map((dx, i) => (
+      <group key={i} position={[dx, 0, 0.16]} rotation={[0, 0, (i - 1.5) * 0.09]}>
+        <Box p={[0, 0.52, 0]} s={[0.2, 1.0, 0.05]} c={["#e8cfa4", "#dcb87e", "#e8cfa4", "#cfa96e"][i]} />
+        <Cyl p={[0, 1.18, 0]} rt={0.035} rb={0.035} h={0.36} c="#241726" />
+        <Box p={[0, 0.62, 0.04]} s={[0.14, 0.3, 0.02]} c={["#dc2626", "#2563eb", "#16a34a", "#f59e0b"][i]} />
+      </group>
+    ))}
+  </group>
+);
+const BallBasket: React.FC<{ x: number; z: number }> = ({ x, z }) => (
+  <group position={[x, 0, z]}>
+    <Cyl p={[0, 0.3, 0]} rt={0.48} rb={0.36} h={0.6} c="#c98a4b" />
+    {[[-0.2, 0.62, 0.1], [0.18, 0.64, -0.05], [0, 0.78, 0.12], [-0.05, 0.6, -0.25]].map(([px, py, pz], i) =>
+      <Ball key={i} p={[px, py, pz]} />)}
+  </group>
+);
+const JerseyLine: React.FC<{ x: number; y: number; z: number; t: number }> = ({ x, y, z, t }) => (
+  <group position={[x, y, z]}>
+    <Box p={[0, 0.42, 0]} s={[2.6, 0.035, 0.035]} c="#334155" />
+    {["#2563eb", "#dc2626", "#16a34a", "#f59e0b"].map((c, i) => (
+      <group key={i} position={[-0.95 + i * 0.64, 0, 0]} rotation={[Math.sin(t * 2.2 + i * 1.3) * 0.09, 0, Math.sin(t * 1.7 + i) * 0.06]}>
+        <Box p={[0, 0, 0]} s={[0.5, 0.78, 0.04]} c={c} />
+        <Box p={[-0.34, 0.24, 0]} s={[0.2, 0.34, 0.04]} c={c} r={[0, 0, 0.5]} />
+        <Box p={[0.34, 0.24, 0]} s={[0.2, 0.34, 0.04]} c={c} r={[0, 0, -0.5]} />
+        <Box p={[0, 0.05, 0.03]} s={[0.34, 0.1, 0.02]} c="#ffffff" />
+      </group>
+    ))}
+  </group>
+);
+const Auto: React.FC<{ x: number; z: number; ry?: number }> = ({ x, z, ry = 0 }) => (
+  <group position={[x, 0, z]} rotation={[0, ry, 0]}>
+    <Box p={[0, 0.62, 0]} s={[1.55, 0.85, 2.5]} c="#16a34a" />
+    <Box p={[0, 1.32, 0.25]} s={[1.45, 0.75, 1.9]} c="#f2c14e" />
+    <Box p={[0, 1.38, 1.05]} s={[1.25, 0.6, 0.08]} c="#a8d8ea" />
+    <Box p={[0, 0.95, 1.28]} s={[1.3, 0.5, 0.1]} c="#241726" />
+    <Sph p={[-0.45, 0.72, 1.34]} rad={0.13} c="#ffe9a8" /><Sph p={[0.45, 0.72, 1.34]} rad={0.13} c="#ffe9a8" />
+    {[[-0.72, 0.85], [0.72, 0.85], [0, -1.05]].map(([px, pz], i) => (
+      <mesh key={i} position={[px, 0.32, pz]} rotation={[0, 0, Math.PI / 2]}>
+        <torusGeometry args={[0.3, 0.11, 8, 20]} /><meshLambertMaterial color="#241726" /></mesh>
+    ))}
+    <Sign p={[0, 1.78, 1.22]} w={1.1} text="AUTO" bg="#241726" fg="#ffd93b" />
+  </group>
+);
+const ChaiStall: React.FC<{ x: number; z: number; t: number }> = ({ x, z, t }) => (
+  <group position={[x, 0, z]} rotation={[0, -0.25, 0]}>
+    <Box p={[0, 0.55, 0]} s={[1.7, 1.1, 0.9]} c="#8c5a2b" />
+    {[-0.75, 0.75].map((dx, i) => <Cyl key={i} p={[dx, 1.5, 0.35]} rt={0.04} rb={0.04} h={1.9} c="#6b4423" />)}
+    {Array.from({ length: 6 }, (_, i) => <Box key={i} p={[-0.75 + i * 0.3, 2.42, 0.1]} s={[0.3, 0.06, 1.35]} c={i % 2 ? "#ffffff" : "#2563eb"} r={[0.22, 0, 0]} />)}
+    <Sign p={[0, 2.05, 0.5]} w={1.5} text="CHAI ₹10" bg="#b45309" fg="#ffffff" />
+    <Cyl p={[-0.45, 1.28, 0.15]} rt={0.2} rb={0.16} h={0.36} c="#d7dde5" />
+    <Sph p={[-0.45, 1.62 + Math.sin(t * 3) * 0.05, 0.15]} rad={0.14} c="#ffffff" s={[1, 0.7, 1]} />
+    {[0.05, 0.35, 0.62].map((dx, i) => <Cyl key={i} p={[dx, 1.2, 0.3]} rt={0.07} rb={0.055} h={0.16} c="#f6e3c5" />)}
+    <Sph p={[0.55, 1.32, -0.15]} rad={0.22} c="#e08a2e" s={[1, 0.75, 1]} />
+  </group>
+);
+const Alive: React.FC<{ loc: string; t: number }> = ({ loc, t }) => (
+  <group>
+    <DriftClouds t={t} /><FlyBirds t={t} /><Leaves t={t} />
+    <SwayTree x={-6.9} z={-3.4} s={0.92} t={t} ph={0} />
+    <SwayTree x={7.1} z={-3.1} s={0.98} t={t} ph={2.1} />
+    <PoleWires z={loc === "maidan" ? -12.5 : -9.5} />
+    {loc === "maidan" && <>
+      <BatRack x={-3.6} z={-3.2} ry={0.35} />
+      <BallBasket x={3.9} z={-2.6} />
+      <Poster p={[-5.55, 1.7, -4.35]} text="TRIAL" bg="#dc2626" fg="#ffffff" ry={0.25} />
+      <Poster p={[5.75, 1.7, -4.05]} text="7 DIN" bg="#2563eb" fg="#ffd93b" ry={-0.25} />
+      {/* helmet + pads + bottles + towel on bench */}
+      <group position={[-4.45, 0.62, -5.45]}>
+        <Sph p={[0, 0.12, 0]} rad={0.3} c="#1e3a8a" s={[1, 0.8, 1]} />
+        <Box p={[0, 0.02, 0.3]} s={[0.5, 0.2, 0.05]} c="#94a3b8" />
+      </group>
+      {[4.55, 4.9].map((x, i) => <Box key={i} p={[x, 0.55, -5.35]} s={[0.3, 0.85, 0.14]} c="#f4f1ea" r={[0.15, 0, (i - 0.5) * 0.2]} />)}
+      {[-3.1, -2.85, 3.15].map((x, i) => <Cyl key={i} p={[x, 0.28, -1.9]} rt={0.07} rb={0.08} h={0.5} c={["#3b82f6", "#e2453c", "#16a34a"][i]} />)}
+      <Box p={[4.95, 0.95, -5.62]} s={[0.65, 0.5, 0.05]} c="#f4a9b8" r={[0, -0.3, Math.sin(t * 2.4) * 0.07]} />
+      {/* kite in sky */}
+      <group position={[5.5 + Math.sin(t * 0.6) * 1.2, 6.4 + Math.sin(t * 1.3) * 0.35, -15]} rotation={[0, 0, Math.sin(t * 1.8) * 0.3]}>
+        <mesh rotation={[0, 0, Math.PI / 4]}><planeGeometry args={[0.85, 0.85]} /><meshLambertMaterial color="#e2453c" side={THREE.DoubleSide} /></mesh>
+        <Box p={[0, -0.75, 0]} s={[0.05, 0.9, 0.03]} c="#f2c14e" r={[0, 0, Math.sin(t * 3) * 0.25]} />
+      </group>
+    </>}
+    {loc === "dukaan" && <>
+      <BatRack x={-4.15} z={-5.7} ry={0.15} />
+      <BallBasket x={4.25} z={-5.55} />
+      <JerseyLine x={0} y={2.95} z={-5.05} t={t} />
+      <Poster p={[-6.15, 1.65, -4.9]} text="OFFER" bg="#16a34a" fg="#ffffff" ry={0.3} />
+      <Poster p={[6.3, 1.65, -4.8]} text="SHOES" bg="#dc2626" fg="#ffd93b" ry={-0.3} />
+      <ChaiStall x={-6.9} z={-3.4} t={t} />
+      <Auto x={7.3} z={-3.2} ry={-0.5} />
+      {/* shoe boxes stack + helmets */}
+      {[0, 1, 2].map((i) => <Box key={i} p={[3.55, 0.22 + i * 0.42, -4.15]} s={[0.95, 0.4, 0.6]} c={["#2563eb", "#dc2626", "#f59e0b"][i]} r={[0, i * 0.14, 0]} />)}
+      {[-2.2, 2.2].map((x, i) => (
+        <group key={i} position={[x, 2.92, -6.25]}>
+          <Sph p={[0, 0, 0]} rad={0.34} c={i ? "#dc2626" : "#1e3a8a"} s={[1, 0.82, 1]} />
+          <Box p={[0, -0.12, 0.32]} s={[0.55, 0.22, 0.05]} c="#94a3b8" />
+        </group>
+      ))}
+      {/* gali: drain, stones, parked scooter-ish boxes */}
+      <Box p={[0, 0.03, -1.15]} s={[13, 0.05, 0.45]} c="#64748b" />
+      {[-4, -1.5, 1.8, 4.4].map((x, i) => <Sph key={i} p={[x, 0.09, -0.55 - (i % 2) * 0.5]} rad={0.16} c="#9aa5b1" s={[1.3, 0.55, 1]} />)}
+    </>}
+    {loc === "ghar" && <>
+      <Poster p={[-6.3, 1.7, -4.6]} text="TRIAL" bg="#2563eb" fg="#ffffff" ry={0.3} />
+      <JerseyLine x={-3.4} y={2.75} z={-5.15} t={t} />
+      {/* rangoli */}
+      {[0.95, 0.7, 0.45].map((r, i) => (
+        <mesh key={i} position={[0.4, 0.02 + i * 0.004, -1.15]} rotation={[-Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[r, 0.055, 8, 40]} /><meshLambertMaterial color={["#e2453c", "#f2c14e", "#16a34a"][i]} /></mesh>
+      ))}
+      {/* gas cylinder, broom, utensils, swing */}
+      <Cyl p={[6.15, 0.52, -4.9]} rt={0.3} rb={0.3} h={1.05} c="#dc2626" />
+      <Cyl p={[6.15, 1.12, -4.9]} rt={0.11} rb={0.11} h={0.18} c="#94a3b8" />
+      <group position={[-6.15, 0, -2.9]} rotation={[0, 0, 0.32]}>
+        <Cyl p={[0, 0.75, 0]} rt={0.035} rb={0.035} h={1.5} c="#8c5a2b" />
+        <mesh position={[0, 0.08, 0]}><coneGeometry args={[0.24, 0.5, 10]} /><meshLambertMaterial color="#d9b45b" /></mesh>
+      </group>
+      {[-1.4, -0.95, -0.5].map((x, i) => <Cyl key={i} p={[x, 0.16, -5.75]} rt={0.19} rb={0.14} h={0.3} c="#d7dde5" />)}
+      <group position={[6.4, 0, -6.2]}>
+        <Cyl p={[-0.85, 1.35, 0]} rt={0.05} rb={0.06} h={2.7} c="#6b4423" />
+        <Cyl p={[0.85, 1.35, 0]} rt={0.05} rb={0.06} h={2.7} c="#6b4423" />
+        <Box p={[0, 2.72, 0]} s={[1.9, 0.09, 0.09]} c="#6b4423" />
+        <group rotation={[Math.sin(t * 1.5) * 0.16, 0, 0]}>
+          <Cyl p={[-0.55, 1.85, 0]} rt={0.02} rb={0.02} h={1.7} c="#334155" />
+          <Cyl p={[0.55, 1.85, 0]} rt={0.02} rb={0.02} h={1.7} c="#334155" />
+          <Box p={[0, 0.98, 0]} s={[1.35, 0.09, 0.5]} c="#c98a4b" />
+        </group>
+      </group>
+      {/* diyas */}
+      {[-2.6, 2.9].map((x, i) => (
+        <group key={i} position={[x, 0, -1.7]}>
+          <Cyl p={[0, 0.09, 0]} rt={0.2} rb={0.11} h={0.17} c="#b5653f" />
+          <Sph p={[0, 0.3 + Math.sin(t * 7 + i * 2) * 0.03, 0]} rad={0.09} c="#ffd93b" s={[0.8, 1.5, 0.8]} />
+        </group>
+      ))}
+    </>}
   </group>
 );
 
@@ -517,6 +721,11 @@ const Inner: React.FC = () => {
       {s.loc === "maidan" && <Maidan />}
       {s.loc === "dukaan" && <Dukaan />}
       {s.loc === "ghar" && <Ghar />}
+      <Alive loc={s.loc} t={t} />
+      {/* background log movement: gali/maidan mein chalte log */}
+      <Actor a={{ who: "kid1", x: -9 + ((t * 0.85) % 18), z: -8.8, s: 0.78, expr: "grin", mode: "march", phase: (t * 1.7) % 1, look: 1 }} camPos={camPos} />
+      <Actor a={{ who: "kid3", x: 9 - ((t * 0.65 + 7) % 18), z: -7.4, s: 0.72, expr: "neutral", mode: "stroll", phase: (t * 1.3) % 1, look: -1 }} camPos={camPos} />
+      <Actor a={{ who: "kid2", x: -8 + ((t * 0.5 + 11) % 16), z: -10.6, s: 0.68, expr: "laugh", mode: "march", phase: (t * 1.5) % 1, wave: 1, look: 1 }} camPos={camPos} />
       {s.loc === "maidan" && <Stumps x={0} z={-8.6} fallen={t >= 24.7 && t < 27.81 ? fallen : 0} />}
       {s.loc === "maidan" && t < 24.7 && <Stumps x={0} z={2.6} fallen={0} />}
       {/* script props */}
