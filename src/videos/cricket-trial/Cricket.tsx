@@ -68,7 +68,7 @@ const Actor: React.FC<{ a: ActorDef; camPos: THREE.Vector3; t?: number }> = ({ a
       {/* clothes detail + anger/tension (ref: purple face, steam puffs, sweat) */}
       <group position={[a.x, a.bob ?? 0, a.z]} rotation={[0, yaw, 0]}>
         {a.who === "armaan" && !a.side && <>
-          <mesh position={[0.17 * s, 1.28 * s, 0.03]}><planeGeometry args={[0.3 * s, 0.3 * s]} /><meshBasicMaterial map={signTex("num7", "7", "#ffffff", "#dc2626")} /></mesh>
+          <mesh position={[0.19 * s, 1.24 * s, 0.03]}><planeGeometry args={[0.17 * s, 0.17 * s]} /><meshBasicMaterial map={signTex("num7", "7", "#ffffff", "#dc2626")} /></mesh>
           <Box p={[0, 1.02 * s, 0.03]} s={[0.52 * s, 0.07 * s, 0.02]} c="#ffd93b" />
           <Box p={[-0.2 * s, 1.42 * s, 0.03]} s={[0.16 * s, 0.16 * s, 0.02]} c="#1d4ed8" />
         </>}
@@ -82,14 +82,14 @@ const Actor: React.FC<{ a: ActorDef; camPos: THREE.Vector3; t?: number }> = ({ a
           <Box p={[0, 0.72 * s, 0.03]} s={[0.7 * s, 0.05 * s, 0.02]} c="#ffffff" />
         </>}
         {a.expr === "stern" && <>
-          <mesh position={[0, 1.82 * s, 0.045]}><circleGeometry args={[0.31 * s, 24]} /><meshBasicMaterial color="#7c3aed" transparent opacity={0.42} depthWrite={false} /></mesh>
+          <mesh position={[0, 1.66 * s, 0.045]}><circleGeometry args={[0.3 * s, 24]} /><meshBasicMaterial color="#7c3aed" transparent opacity={0.38} depthWrite={false} /></mesh>
           {[-1, 1].map((sd) => [0, 1, 2].map((k) => {
             const u = ((t * 1.4 + k / 3) % 1);
             return <Sph key={sd + "-" + k} p={[sd * (0.42 + u * 0.28) * s, (1.95 + u * 0.42) * s, 0.05]} rad={(0.07 + u * 0.09) * s} c="#ffffff" />;
           }))}
         </>}
         {(a.expr === "nervous" || a.expr === "shock") && <>
-          <mesh position={[0, 1.82 * s, 0.045]}><circleGeometry args={[0.31 * s, 24]} /><meshBasicMaterial color="#f97316" transparent opacity={0.18} depthWrite={false} /></mesh>
+          <mesh position={[0, 1.66 * s, 0.045]}><circleGeometry args={[0.3 * s, 24]} /><meshBasicMaterial color="#f97316" transparent opacity={0.16} depthWrite={false} /></mesh>
           {[-1, 1].map((sd) => [0, 1].map((k) => {
             const u = ((t * 1.8 + k / 2 + (sd > 0 ? 0.25 : 0)) % 1);
             return <Sph key={sd + "-" + k} p={[sd * 0.36 * s, (2.02 - u * 0.5) * s, 0.06]} rad={0.045 * s} c="#7dd3fc" s={[0.8, 1.5, 0.8]} />;
@@ -739,9 +739,9 @@ type Shot = { loc: "maidan" | "dukaan" | "ghar"; camA: [number, number, number];
 // prop close-ups, deep perspective leading lines (pitch/gali). Eye-level flat framing removed.
 const SHOTS: { a: number; b: number; s: Shot }[] = [
   // hook: low angle dolly-in, pitch leading line, torn shoe foreground
-  { a: 0, b: 3.82, s: { loc: "maidan", camA: [5.2, 2.6, 12.5], camB: [1.1, 0.8, 4.2], look: [0, 1.45, 0], fovA: 54, fovB: 48, board: "DISTRICT TRIAL • 7 DIN!", boardC: "#dc2626" } },
+  { a: 0, b: 3.82, s: { loc: "maidan", camA: [3.8, 1.8, 9.0], camB: [1.1, 0.8, 4.2], look: [0, 1.45, 0], fovA: 54, fovB: 48, board: "DISTRICT TRIAL • 7 DIN!", boardC: "#dc2626" } },
   // letter: WIDE scale shot (chhota character, badi duniya) orbit karke paas
-  { a: 3.82, b: 8.05, s: { loc: "maidan", camA: [-11, 5.0, 17], camB: [-2.6, 0.85, 5.2], look: [0, 1.3, -1], fovA: 64, fovB: 50, board: "TRIAL KA LETTER AA GAYA!", boardC: "#2563eb" } },
+  { a: 3.82, b: 8.05, s: { loc: "maidan", camA: [-8.5, 3.8, 13.5], camB: [-2.6, 0.85, 5.2], look: [0, 1.3, -1], fovA: 64, fovB: 50, board: "TRIAL KA LETTER AA GAYA!", boardC: "#2563eb" } },
   // dukaan: low angle gali perspective, shoe shelves upar tower karein
   { a: 8.05, b: 12.43, s: { loc: "dukaan", camA: [6.5, 3.2, 11.5], camB: [1.6, 0.85, 3.6], look: [-0.2, 1.6, -2.4], fovA: 56, fovB: 50, board: "NAYE SHOES ₹1,200 • JEB ₹300", boardC: "#b45309" } },
   // ghar maa: orbit arc
