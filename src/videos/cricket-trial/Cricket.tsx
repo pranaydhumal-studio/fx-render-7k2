@@ -313,7 +313,7 @@ const Dukaan: React.FC = () => (
     <mesh position={[0, 2.15, -6.72]}><planeGeometry args={[11.5, 4.3]} />
       <meshLambertMaterial map={facadeHD("shopmain", 11.5, 4.3, { wall: "#f6e3c5", shutter: "#c0392b", brick: true })} /></mesh>
     <Box p={[0, 2.15, -7.05]} s={[11.5, 4.3, 0.6]} c="#e8d3ae" />
-    <Sign p={[0, 4.72, -6.55]} w={7.6} text="SHARMA SPORTS" bg="#dc2626" fg="#ffd93b" />
+    <Sign p={[0, 4.52, -6.55]} w={6.6} text="SHARMA SPORTS" bg="#dc2626" fg="#ffd93b" />
     <Box p={[0, 4.35, -6.7]} s={[11.9, 0.35, 0.8]} c="#8c5a2b" />
     {/* striped awning */}
     {Array.from({ length: 12 }, (_, i) => (
@@ -529,7 +529,7 @@ const Inner: React.FC = () => {
           <Box p={[0, -0.14, 0.03]} s={[0.3, 0.05, 0.02]} c="#334155" />
         </group>
       )}
-      {t >= 8.05 && t < 12.43 && <Shoe p={[0, 0.02, -0.4]} s={1.35} torn ry={0.4} />}
+      {t >= 8.05 && t < 12.43 && <Shoe p={[0, 0.02, -0.7]} s={0.95} torn ry={0.4} />}
       {t >= 21.13 && t < 24.7 && <Ball p={[1.45, 1.25 + Math.abs(Math.sin(t * 5)) * 0.18, -0.55]} />}
       {t >= 24.7 && t < 27.81 && ballFly > 0 && (
         <Ball p={[0, lerp(1.5, 0.35, ballFly) + Math.sin(ballFly * Math.PI) * 0.25, lerp(-3.4, -8.55, ballFly)]} />
