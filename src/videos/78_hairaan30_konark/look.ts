@@ -9,7 +9,7 @@ export const CAPS_SIZE = 118;
 export const OVERLAY = {
   badge: "?! HAIRAAN HUB",
   hud: "KONARK SURYA RATH",
-  voteAt: 41.508,
+  voteAt: 38.384,
   vote: '+ FOLLOW KARO',
   bigFn: (t: number) => t < 2.2 ? {text: "24 PAHIYE?!", top: 250, size: 84, col: '#ffd21f', scale: 1, rot: -2} : null,
 };
