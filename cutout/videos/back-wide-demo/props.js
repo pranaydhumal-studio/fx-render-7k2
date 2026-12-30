@@ -1,19 +1,19 @@
 // Back to 2010 India — LightEngine detailed bright sets (dukaan / ghar / street), code-built 3D, no external models.
 import * as THREE from 'three';
-import { contactShadow, lambert, merge, place, roundedBox, makeSky, makeClouds } from 'cutout';
+import { lambert, merge, place, roundedBox, makeSky, makeClouds } from 'cutout';
 
 const M = (c, o) => lambert(c, o);
 function box(w, h, d, c, x, y, z, ry = 0) {
   const m = new THREE.Mesh(place(new THREE.BoxGeometry(w, h, d), [x, y, z], [0, ry, 0]), M(c));
-  m.castShadow = true; m.receiveShadow = true; return m;
+  m.castShadow = false; m.receiveShadow = false; return m; // NO shadows (Pranay)
 }
 function rbox(w, h, d, r, c, x, y, z, ry = 0) {
   const m = new THREE.Mesh(place(roundedBox(w, h, d, r), [x, y, z], [0, ry, 0]), M(c));
-  m.castShadow = true; m.receiveShadow = true; return m;
+  m.castShadow = false; m.receiveShadow = false; return m; // NO shadows (Pranay)
 }
 function cyl(rt, rb, h, c, x, y, z, seg = 14) {
   const m = new THREE.Mesh(place(new THREE.CylinderGeometry(rt, rb, h, seg), [x, y, z]), M(c));
-  m.castShadow = true; m.receiveShadow = true; return m;
+  m.castShadow = false; m.receiveShadow = false; return m; // NO shadows (Pranay)
 }
 function textTex(lines, { w = 512, h = 256, bg = '#fff6e0', fg = '#20242e', accent = '#e3262b' } = {}) {
   const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
@@ -34,13 +34,13 @@ export function sign(lines, w, h, opts) {
   return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: textTex(lines, opts) }));
 }
 function lights(s, warm = 10) {
-  s.add(new THREE.HemisphereLight('#ffffff', '#a87f52', 1.65));
-  const key = new THREE.DirectionalLight('#fff0d6', 4.2);
-  key.position.set(-2.2, 4.1, 3.2); key.castShadow = true;
-  key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0005; key.shadow.normalBias = 0.02;
-  key.shadow.camera.left = -7; key.shadow.camera.right = 7; key.shadow.camera.top = 8; key.shadow.camera.bottom = -3;
+  // NO shadows anywhere (Pranay): flat bright ambient fill, weak key only for slight depth, nothing casts.
+  s.add(new THREE.AmbientLight('#ffffff', 1.55));
+  s.add(new THREE.HemisphereLight('#ffffff', '#ffe9c9', 1.15));
+  const key = new THREE.DirectionalLight('#fff0d6', 0.85);
+  key.position.set(-2.2, 4.1, 3.2); key.castShadow = false;
   s.add(key, key.target); key.target.position.set(0, 1, -1.2);
-  const pt = new THREE.PointLight('#ffd9a0', warm, 10, 1.8); pt.position.set(0, 3.6, 0.8); s.add(pt);
+  const pt = new THREE.PointLight('#ffd9a0', warm * 0.3, 10, 1.8); pt.position.set(0, 3.6, 0.8); pt.castShadow = false; s.add(pt);
   return key;
 }
 const PACK = ['#e3262b', '#ffd23f', '#2e8b57', '#2470c9', '#ff7a1a', '#7b2d5b', '#12a5a5', '#f4f6f8'];
@@ -94,14 +94,13 @@ function counter(x, z) {
     g.add(cyl(0.1, 0.1, 0.3, '#dff2ff', -0.25 + i * 0.26, 1.18, -0.22, 12));
     g.add(cyl(0.105, 0.105, 0.05, PACK[(i + 2) % 8], -0.25 + i * 0.26, 1.36, -0.22, 12));
   }
-  const sh = contactShadow(3, 1.3); sh.position.set(0, 0.02, 0.15); g.add(sh);
   g.position.set(x, 0, z); return g;
 }
 function cycle(x, z, ry = 0.4) {
   const g = new THREE.Group();
   for (const dx of [-0.52, 0.52]) {
     const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.028, 8, 28), M('#20242e'));
-    wheel.position.set(dx, 0.34, 0); wheel.castShadow = true; g.add(wheel);
+    wheel.position.set(dx, 0.34, 0); wheel.castShadow = false; g.add(wheel);
     for (let i = 0; i < 6; i++) {
       const sp = box(0.015, 0.64, 0.015, '#c9ced6', dx, 0.34, 0); sp.rotation.z = i * Math.PI / 6; g.add(sp);
     }
@@ -121,7 +120,6 @@ function cycle(x, z, ry = 0.4) {
   const bell = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 8), M('#ffd23f'));
   bell.position.set(0.46, 1.1, 0.12); g.add(bell);
   g.add(box(0.42, 0.03, 0.3, '#8a8f99', -0.58, 0.74, 0)); // carrier
-  const sh = contactShadow(1.7, 0.7); sh.position.set(0, 0.02, 0); g.add(sh);
   g.position.set(x, 0, z); g.rotation.y = ry; return g;
 }
 function fan(x, y, z) {
@@ -143,7 +141,7 @@ export function buildDukaan(w, { board = null } = {}) {
   const tiles = [];
   for (let ix = -5; ix < 5; ix++) for (let iz = -4; iz < 5; iz++)
     tiles.push(place(new THREE.BoxGeometry(0.98, 0.06, 0.98), [ix + 0.5, -0.03, iz + 0.5]));
-  const floor = new THREE.Mesh(merge(tiles), M('#e8dcc4')); floor.receiveShadow = true; s.add(floor);
+  const floor = new THREE.Mesh(merge(tiles), M('#e8dcc4')); floor.receiveShadow = false; s.add(floor);
   s.add(box(11, 4.6, 0.3, '#ffe3b3', 0, 2.3, -3.0));            // back wall warm
   s.add(box(11, 1.0, 0.34, '#0f766e', 0, 0.5, -2.98));          // teal wainscot
   s.add(box(0.3, 4.6, 9, '#ffd9a0', -3.8, 2.3, 0.4));
@@ -172,7 +170,7 @@ export function buildDukaan(w, { board = null } = {}) {
   for (let i = 0; i < 3; i++) s.add(rbox(0.62, 0.42, 0.48, 0.03, ['#2470c9', '#e3262b', '#2e8b57'][i], 2.9, 0.21 + (i === 2 ? 0.44 : 0), -0.7 + (i % 2) * 0.75));
   for (let i = 0; i < 2; i++) {
     const sack = new THREE.Mesh(place(new THREE.SphereGeometry(0.34, 12, 10), [-3.0 + i * 0.62, 0.3, -0.55]), M('#d9c39a'));
-    sack.scale.y = 0.85; sack.castShadow = true; s.add(sack);
+    sack.scale.y = 0.85; sack.castShadow = false; s.add(sack);
   }
   // table + chairs left
   s.add(rbox(1.15, 0.07, 0.75, 0.02, '#8a5a34', -2.35, 0.74, 0.55));
@@ -202,7 +200,7 @@ export function buildHome(w) {
   const tiles = [];
   for (let ix = -5; ix < 5; ix++) for (let iz = -4; iz < 5; iz++)
     tiles.push(place(new THREE.BoxGeometry(0.98, 0.06, 0.98), [ix + 0.5, -0.03, iz + 0.5]));
-  const floor = new THREE.Mesh(merge(tiles), M('#e5cfa8')); floor.receiveShadow = true; s.add(floor);
+  const floor = new THREE.Mesh(merge(tiles), M('#e5cfa8')); floor.receiveShadow = false; s.add(floor);
   s.add(box(3.6, 0.03, 2.0, '#c81e3a', 0, 0.02, -0.6)); // rug
   s.add(box(11, 4.6, 0.3, '#ffe8c2', 0, 2.3, -3.0));
   s.add(box(11, 1.0, 0.34, '#b85c38', 0, 0.5, -2.98));
@@ -322,7 +320,7 @@ export function buildStreet(w, { board = null } = {}) {
   // crates + sacks near dukaan
   for (let i = 0; i < 2; i++) s.add(rbox(0.62, 0.42, 0.48, 0.03, ['#2470c9', '#2e8b57'][i], 2.75, 0.31 + i * 0.44, -0.75));
   const sack = new THREE.Mesh(place(new THREE.SphereGeometry(0.34, 12, 10), [-1.95, 0.38, -0.7]), M('#d9c39a'));
-  sack.scale.y = 0.85; sack.castShadow = true; s.add(sack);
+  sack.scale.y = 0.85; sack.castShadow = false; s.add(sack);
   if (board) {
     const b = sign(board, 1.6, 1.0, { w: 640, h: 400, bg: '#ffd23f', fg: '#20242e', accent: '#e3262b' });
     b.position.set(-1.95, 1.45, -0.8); b.rotation.y = 0.22; s.add(b);
