@@ -1,4 +1,8 @@
-// Back to 2010 — SMOOTH acting demo (Pranay 30 Dec: "Movement smooth karo").
+// Back to 2010 — CONTINUOUS scene demo (Pranay 30 Dec: "Cut wala scene abhi bhi ho raha hai").
+// ONE shot, ONE dukaan set, ZERO cuts for the full 14.78s: Meera runs in with the copy,
+// Arjun reacts, Papa steps forward from behind, Kabir runs in from the right, Arjun
+// turns to Papa — all in the same continuous space. Only the camera moves (slow pan /
+// pull-back / push-in keys, eased). Smooth gait + pose crossfade from the smooth demo.
 // Same 5 lines/timings/wide framing/shadows as the acting demo; movement rebuilt smooth:
 //  - real walk/run gait cycles (walk0..11 / run0..11, arms opposite legs) instead of a
 //    static walk pose sliding across the set;
@@ -57,156 +61,167 @@ function gaitEntries(g, expr) {
   return out;
 }
 
-function makeShot(d, i) {
-  return () => {
-    const w = new World({ grade: 'exterior', cinematic: true });
-    const refs = (d.scene === 'street' ? buildStreet : buildDukaan)(w, { board: d.board || null }) || {};
-    if (refs.fanRotor) w.onUpdate((t) => { refs.fanRotor.rotation.y = t * 7; });
-    const gy = d.scene === 'street' ? 0.10 : 0;
-    const shotLen = d.to - d.from;
 
-    const mkActor = (a, x0, turn, phase) => {
-      const c = CHARS[a.name];
-      const startPose = a.gait && a.gait.from === 0 ? `${a.gait.kind}0` : a.pose;
-      const card = w.addCard(new Card(c.cfg, { pose: startPose, expr: a.expr, name: a.name, marks: { turn }, contact: true })).at(x0, gy, -0.55);
-      card.group.scale.set(...c.scale);
-      card.blendDur = 0.24;
-      const run = a.gait?.kind === 'run';
-      card.motion.phase = phase;
-      card.motion.bobHz = run ? 2.4 : 1.7;
-      card.motion.rockHz = run ? 1.2 : 0.85;
-      card.motion.hop = null;
-      const entries = [
-        ...(a.gait ? gaitEntries(a.gait, a.expr) : []),
-        ...(a.swaps || []).map((s) => ({ blend: 0.24, ...s })),
-      ].sort((p, q) => p.t - q.t);
-      card.swaps(entries.filter((e, k) => k === entries.length - 1 || entries[k + 1].t > e.t + 0.001));
-      return { a, card, baseScale: c.scale, x: trackX(a.move), actingTimes: (a.swaps || []).map((s) => s.t) };
-    };
-    const L = mkActor(d.left, -0.72, 1, 0.13);
-    const R = mkActor(d.right, 0.72, -1, 0.41);
-    L.card.lookAt(R.card); R.card.lookAt(L.card);
+const TOTAL = 14.778;
 
-    let propAt = null;
-    if (d.prop) {
-      const holder = (d.prop.side === 'L' ? L : R).card;
-      const targets = d.prop.phases.map(([pt, hand]) => {
-        holder.hold(d.prop.make(), { hand });
-        return { t: pt, pos: holder.held.position.clone(), rotZ: holder.held.rotation.z,
-                 fists: holder.fists.map((f) => f.position.clone()) };
-      });
-      const held = holder.held, fists = holder.fists;
-      propAt = (t) => {
-        let k = 0; while (k < targets.length - 1 && t >= targets[k + 1].t) k++;
-        const cur = targets[k], prev = targets[Math.max(0, k - 1)];
-        const u = k === 0 ? 1 : ease((t - cur.t) / 0.3);
-        const g = (d.prop.side === 'L' ? d.left : d.right).gait;
-        let sx = 0, sy = 0;
-        if (g && t >= g.from && t < g.to) {
-          const step = g.kind === 'run' ? 0.075 : 0.1, cyc = step * 12;
-          const th = Math.PI * 2 * ((t - g.from) / cyc + 0.5);
-          const fade = Math.min(1, (t - g.from) / 0.25, (g.to - t) / 0.25);
-          sx = -Math.sin(th) * 0.038 * Math.max(0, fade);
-          sy = Math.max(0, Math.sin(th)) * 0.016 * Math.max(0, fade);
-        }
-        held.position.lerpVectors(prev.pos, cur.pos, u); held.position.x += sx; held.position.y += sy;
-        held.rotation.z = lerp(prev.rotZ, cur.rotZ, u);
-        fists.forEach((f, j) => {
-          const a = prev.fists[Math.min(j, prev.fists.length - 1)], b = cur.fists[Math.min(j, cur.fists.length - 1)];
-          f.position.lerpVectors(a, b, u); f.position.x += sx; f.position.y += sy;
-        });
-      };
-    }
-
-    w.onUpdate((t) => {
-      for (const A of [L, R]) {
-        const x = A.x(t), vx = (A.x(t + 0.02) - A.x(t - 0.02)) / 0.04;
-        const amp = Math.min(1, Math.abs(vx) / 0.5);
-        A.card.group.position.x = x;
-        let hopY = 0;
-        if (A.a.hop) { const u = (t - A.a.hop.t0) / A.a.hop.dur; if (u > 0 && u < 1) hopY = A.a.hop.h * Math.sin(Math.PI * u) ** 2; }
-        A.card.group.position.y = gy + hopY;
-        A.card.motion.bob = lerp(0.011, A.a.gait?.kind === 'run' ? 0.04 : 0.032, amp);
-        A.card.motion.rock = lerp(0.018, 0.05, amp);
-        A.card.motion.lean = Math.max(-0.07, Math.min(0.07, -vx * 0.14));
-        let sy = 1;
-        for (const ts of A.actingTimes) {
-          sy -= 0.03 * Math.exp(-(((t - (ts - 0.07)) / 0.07) ** 2));
-          const dt = t - ts;
-          if (dt > 0 && dt < 0.45) sy += 0.025 * Math.sin(dt * 14) * Math.exp(-dt * 7);
-        }
-        A.card.group.scale.set(A.baseScale[0] * (2 - sy) ** 0.5, A.baseScale[1] * sy, A.baseScale[2]);
-      }
-      if (propAt) propAt(t);
-    });
-
-    const size = d.size === 'full' ? 0.13 : d.size === 'close' ? 0.155 : 0.145;
-    const yaw = [0.26, 0.16, 0.22, 0.30, 0.18][i % 5];
-    const A = frameShot([L.card, R.card], { size, yaw, x: 0.5, angle: 'eye', fov: 72, headAt: 0.50 });
-    const B = frameShot([L.card, R.card], { size: size * 0.9, yaw: yaw + 0.16, x: 0.52, angle: 'eye', fov: 74, headAt: 0.50 });
-    w.cameraFn = keyedCamera([{ t: 0, ...A }, { t: shotLen, ...B }], { drift: [0, 0, 0], wobble: 0.045, seed: 7 + i });
-    return w;
-  };
-}
-
-const DEFS = [
-  {
-    scene: 'dukaan', board: ['RATAN', 'KAUN?'], size: 'close', from: 0.0, to: 3.002,
-    left: { name: 'Meera', expr: 'surprised', gait: { kind: 'run', from: 0, to: 1.25 },
-            move: [[0, -1.02], [1.35, -0.68], [3.0, -0.68]],
-            swaps: [{ t: 1.25, pose: 'hold', expr: 'surprised' }, { t: 2.25, pose: 'lift', expr: 'shout' }] },
-    right: { name: 'Arjun', expr: 'surprised', gait: { kind: 'walk', from: 0, to: 1.15 },
-             move: [[0, 0.86], [1.2, 0.74], [1.85, 0.84], [3.0, 0.84]],
-             swaps: [{ t: 1.15, pose: 'stunned', expr: 'surprised' }, { t: 2.25, pose: 'point', expr: 'surprised' }] },
-    prop: { side: 'L', make: copyBook, phases: [[0, 'run'], [1.25, 'hold'], [2.25, 'lift']] },
-  },
-  {
-    scene: 'dukaan', board: ['RATAN', 'KAUN?'], from: 3.002, to: 5.91,
-    left: { name: 'Meera', pose: 'hold', expr: 'surprised', gait: { kind: 'walk', from: 0.85, to: 1.6 },
-            move: [[0, -0.68], [0.8, -0.72], [1.75, -0.9], [2.9, -0.9]],
-            swaps: [{ t: 1.6, pose: 'lift', expr: 'shout' }] },
-    right: { name: 'Arjun', expr: 'surprised', gait: { kind: 'walk', from: 0, to: 1.05 },
-             move: [[0, 0.84], [1.1, 0.3], [1.95, 0.3], [2.7, 0.58], [2.9, 0.58]],
-             swaps: [{ t: 1.05, pose: 'peek', expr: 'surprised' }, { t: 2.0, pose: 'stunned', expr: 'surprised' }],
-             hop: { t0: 2.0, dur: 0.5, h: 0.15 } },
-    prop: { side: 'L', make: copyBook, phases: [[0, 'hold'], [0.85, 'walk'], [1.6, 'lift']] },
-  },
-  {
-    scene: 'dukaan', from: 5.91, to: 8.952,
-    left: { name: 'Meera', pose: 'hold', expr: 'surprised',
-            move: [[0, -0.88], [1.25, -0.88], [2.1, -0.99], [3.04, -0.99]],
-            swaps: [{ t: 1.35, pose: 'stunned', expr: 'surprised' }],
-            hop: { t0: 1.35, dur: 0.45, h: 0.11 } },
-    right: { name: 'Papa', expr: 'angry', gait: { kind: 'walk', from: 0, to: 1.3 },
-             move: [[0, 0.88], [1.4, 0.55], [3.04, 0.55]],
-             swaps: [{ t: 1.3, pose: 'point', expr: 'angry' }, { t: 2.1, pose: 'hips', expr: 'angry' },
-                     { t: 2.55, pose: 'point', expr: 'shout' }] },
-    prop: { side: 'L', make: copyBook, phases: [[0, 'hold'], [1.35, 'stunned']] },
-  },
-  {
-    scene: 'street', board: ['RATAN', 'CHACHA'], size: 'full', from: 8.952, to: 11.753,
-    left: { name: 'Kabir', expr: 'happy', gait: { kind: 'run', from: 0, to: 1.05 },
-            move: [[0, -1.02], [1.15, -0.55], [2.8, -0.55]],
-            swaps: [{ t: 1.05, pose: 'wave', expr: 'happy' }, { t: 1.8, pose: 'point', expr: 'happy' },
-                    { t: 2.35, pose: 'cheer', expr: 'happy' }],
-            hop: { t0: 2.35, dur: 0.5, h: 0.17 } },
-    right: { name: 'Arjun', expr: 'surprised', gait: { kind: 'walk', from: 0, to: 1.05 },
-             move: [[0, 0.98], [1.15, 0.55], [2.8, 0.55]],
-             swaps: [{ t: 1.05, pose: 'lean', expr: 'surprised' }, { t: 1.8, pose: 'point', expr: 'surprised' },
-                     { t: 2.35, pose: 'thumb', expr: 'happy' }] },
-  },
-  {
-    scene: 'dukaan', board: ['26 DIN', 'BACHE'], size: 'close', from: 11.753, to: 14.778,
-    left: { name: 'Arjun', expr: 'shout', gait: { kind: 'walk', from: 0, to: 1.1 },
-            move: [[0, -0.98], [1.2, -0.55], [3.03, -0.55]],
-            swaps: [{ t: 1.1, pose: 'lift', expr: 'shout' }, { t: 1.9, pose: 'point', expr: 'shout' },
-                    { t: 2.5, pose: 'raise', expr: 'shout' }] },
-    right: { name: 'Papa', expr: 'surprised', gait: { kind: 'walk', from: 0, to: 1.1 },
-             move: [[0, 0.86], [1.2, 0.72], [1.9, 0.72], [2.6, 0.86], [3.03, 0.86]],
-             swaps: [{ t: 1.1, pose: 'shrug', expr: 'surprised' }, { t: 1.9, pose: 'stunned', expr: 'surprised' }] },
-    prop: { side: 'L', make: () => rupeeNote('Rs.500'), phases: [[0, 'walk'], [1.1, 'lift'], [1.9, 'point'], [2.5, 'raise']] },
-  },
+// One continuous scene. Every actor lives in the same dukaan for the whole demo;
+// entrances are walks/runs inside the frame, never a cut to another set/shot.
+const ACTORS = [
+  { name: 'Meera', expr: 'surprised', turn: 1, z: -0.28,
+    gaits: [{ kind: 'run', from: 0, to: 1.25, expr: 'surprised' },
+            { kind: 'walk', from: 6.6, to: 7.3, expr: 'surprised' }],
+    move: [[0, -1.02], [1.35, -0.80], [6.6, -0.80], [7.4, -0.92], [TOTAL, -0.92]],
+    swaps: [{ t: 1.25, pose: 'hold', expr: 'surprised' }, { t: 2.25, pose: 'lift', expr: 'shout' },
+            { t: 3.4, pose: 'hold', expr: 'surprised' }, { t: 4.6, pose: 'lift', expr: 'shout' },
+            { t: 7.3, pose: 'stunned', expr: 'surprised' }, { t: 9.6, pose: 'hold', expr: 'surprised' },
+            { t: 12.4, pose: 'lift', expr: 'happy', marks: { turn: 1 } }],
+    hop: { t0: 7.3, dur: 0.45, h: 0.10 } },
+  { name: 'Arjun', expr: 'surprised', turn: -1, z: -0.55,
+    gaits: [{ kind: 'walk', from: 0, to: 1.15, expr: 'surprised' },
+            { kind: 'walk', from: 3.1, to: 3.95, expr: 'surprised' },
+            { kind: 'walk', from: 5.15, to: 5.8, expr: 'surprised' },
+            { kind: 'walk', from: 11.9, to: 12.6, expr: 'shout' }],
+    move: [[0, 0.30], [1.25, 0.02], [3.1, 0.02], [4.05, -0.28], [5.15, -0.28], [5.9, -0.02],
+           [11.9, -0.02], [12.7, 0.06], [TOTAL, 0.06]],
+    swaps: [{ t: 1.15, pose: 'stunned', expr: 'surprised' }, { t: 2.25, pose: 'point', expr: 'surprised' },
+            { t: 3.95, pose: 'peek', expr: 'surprised' }, { t: 4.9, pose: 'stunned', expr: 'surprised' },
+            { t: 5.8, pose: 'lean', expr: 'surprised', marks: { turn: 1 } },
+            { t: 7.6, pose: 'stunned', expr: 'surprised' },
+            { t: 9.8, pose: 'point', expr: 'surprised' },
+            { t: 12.6, pose: 'point', expr: 'shout', marks: { turn: 1 } },
+            { t: 13.5, pose: 'raise', expr: 'shout', marks: { turn: 1 } }],
+    hop: { t0: 4.9, dur: 0.5, h: 0.14 } },
+  { name: 'Papa', expr: 'angry', turn: -1, z: -0.95, pose: 'hips',
+    gaits: [{ kind: 'walk', from: 5.95, to: 7.25, expr: 'angry' },
+            { kind: 'walk', from: 13.2, to: 13.9, expr: 'surprised' }],
+    move: [[0, 0.68], [5.95, 0.68], [7.35, 0.42], [13.2, 0.42], [14.0, 0.56], [TOTAL, 0.56]],
+    zmove: [[0, -0.95], [5.95, -0.95], [7.35, -0.55], [TOTAL, -0.55]],
+    swaps: [{ t: 7.25, pose: 'point', expr: 'angry', marks: { turn: -1 } },
+            { t: 8.0, pose: 'hips', expr: 'angry' },
+            { t: 8.55, pose: 'point', expr: 'shout' },
+            { t: 9.9, pose: 'stunned', expr: 'surprised', marks: { turn: 1 } },
+            { t: 11.0, pose: 'lean', expr: 'surprised' },
+            { t: 12.7, pose: 'shrug', expr: 'surprised', marks: { turn: -1 } },
+            { t: 13.9, pose: 'stunned', expr: 'surprised' }] },
+  { name: 'Kabir', expr: 'happy', turn: -1, z: -0.38, pose: 'stand',
+    gaits: [{ kind: 'run', from: 8.95, to: 10.05, expr: 'happy' }],
+    move: [[0, 1.42], [8.95, 1.42], [10.15, 0.92], [TOTAL, 0.92]],
+    swaps: [{ t: 10.05, pose: 'wave', expr: 'happy', marks: { turn: -1 } },
+            { t: 10.9, pose: 'point', expr: 'happy' },
+            { t: 11.45, pose: 'cheer', expr: 'happy' },
+            { t: 12.6, pose: 'thumb', expr: 'happy', marks: { turn: -1 } }],
+    hop: { t0: 11.45, dur: 0.5, h: 0.16 } },
 ];
 
-const shots = DEFS.map((d, i) => ({ from: d.from, to: d.to, build: makeShot(d, i) }));
-export default film({ words: [], caption: false, shots });
+function buildContinuous() {
+  const w = new World({ grade: 'exterior', cinematic: true });
+  const refs = buildDukaan(w, { board: ['RATAN', 'KAUN?'] }) || {};
+  if (refs.fanRotor) w.onUpdate((t) => { refs.fanRotor.rotation.y = t * 7; });
+
+  const actors = ACTORS.map((a, i) => {
+    const c = CHARS[a.name];
+    const startPose = a.gaits[0] && a.gaits[0].from === 0 ? `${a.gaits[0].kind}0` : (a.pose || 'stand');
+    const card = w.addCard(new Card(c.cfg, { pose: startPose, expr: a.expr, name: a.name, marks: { turn: a.turn }, contact: true }))
+      .at(a.move[0][1], 0, a.z);
+    card.group.scale.set(...c.scale);
+    card.blendDur = 0.24;
+    const run = a.gaits.some((g) => g.kind === 'run');
+    card.motion.phase = [0.13, 0.41, 0.67, 0.29][i];
+    card.motion.bobHz = run ? 2.4 : 1.7;
+    card.motion.rockHz = run ? 1.2 : 0.85;
+    card.motion.hop = null;
+    const entries = [
+      ...a.gaits.flatMap((g) => gaitEntries(g, g.expr || a.expr)),
+      ...(a.swaps || []).map((s) => ({ blend: 0.24, ...s })),
+    ].sort((p, q) => p.t - q.t);
+    card.swaps(entries.filter((e, k) => k === entries.length - 1 || entries[k + 1].t > e.t + 0.001));
+    return { a, card, baseScale: c.scale, x: trackX(a.move), z: trackX(a.zmove || [[0, a.z], [TOTAL, a.z]]),
+             actingTimes: (a.swaps || []).map((s) => s.t) };
+  });
+  const byName = Object.fromEntries(actors.map((A) => [A.a.name, A.card]));
+
+  // Copy stays in Meera's hands the whole scene; grip glides between poses, swings while running.
+  const meera = actors[0];
+  const copyPhases = [[0, 'run'], [1.25, 'hold'], [2.25, 'lift'], [3.4, 'hold'], [4.6, 'lift'],
+                     [6.6, 'walk'], [7.3, 'stunned'], [9.6, 'hold'], [12.4, 'lift']];
+  const targets = copyPhases.map(([pt, hand]) => {
+    meera.card.hold(copyBook(), { hand });
+    return { t: pt, pos: meera.card.held.position.clone(), rotZ: meera.card.held.rotation.z,
+             fists: meera.card.fists.map((f) => f.position.clone()) };
+  });
+  const held = meera.card.held, fists = meera.card.fists;
+  const propAt = (t) => {
+    let k = 0; while (k < targets.length - 1 && t >= targets[k + 1].t) k++;
+    const cur = targets[k], prev = targets[Math.max(0, k - 1)];
+    const u = k === 0 ? 1 : ease((t - cur.t) / 0.3);
+    let sx = 0, sy = 0;
+    if (t < 1.25) {
+      const th = Math.PI * 2 * (t / 0.9 + 0.5);
+      const fade = Math.min(1, t / 0.25, (1.25 - t) / 0.25);
+      sx = -Math.sin(th) * 0.038 * Math.max(0, fade);
+      sy = Math.max(0, Math.sin(th)) * 0.016 * Math.max(0, fade);
+    }
+    held.position.lerpVectors(prev.pos, cur.pos, u); held.position.x += sx; held.position.y += sy;
+    held.rotation.z = lerp(prev.rotZ, cur.rotZ, u);
+    fists.forEach((f, j) => {
+      const p = prev.fists[Math.min(j, prev.fists.length - 1)], q = cur.fists[Math.min(j, cur.fists.length - 1)];
+      f.position.lerpVectors(p, q, u); f.position.x += sx; f.position.y += sy;
+    });
+  };
+
+  // Eye-lines follow the conversation inside the one scene (pure function of t).
+  const gaze = (t) => {
+    byName.Meera.lookAt(t < 5.91 ? byName.Arjun : t < 8.95 ? byName.Papa : byName.Kabir);
+    byName.Arjun.lookAt(t < 5.91 ? byName.Meera : t < 8.95 ? byName.Papa : t < 11.75 ? byName.Kabir : byName.Papa);
+    byName.Papa.lookAt(t < 8.95 ? byName.Meera : t < 11.75 ? byName.Kabir : byName.Arjun);
+    byName.Kabir.lookAt(byName.Arjun);
+  };
+
+  w.onUpdate((t) => {
+    gaze(t);
+    for (const A of actors) {
+      const x = A.x(t), vx = (A.x(t + 0.02) - A.x(t - 0.02)) / 0.04;
+      const amp = Math.min(1, Math.abs(vx) / 0.5);
+      A.card.group.position.x = x;
+      A.card.group.position.z = A.z(t);
+      let hopY = 0;
+      if (A.a.hop) { const u = (t - A.a.hop.t0) / A.a.hop.dur; if (u > 0 && u < 1) hopY = A.a.hop.h * Math.sin(Math.PI * u) ** 2; }
+      A.card.group.position.y = hopY;
+      const running = A.a.gaits.some((g) => g.kind === 'run' && t >= g.from && t < g.to);
+      A.card.motion.bob = lerp(0.011, running ? 0.04 : 0.032, amp);
+      A.card.motion.rock = lerp(0.018, 0.05, amp);
+      A.card.motion.lean = Math.max(-0.07, Math.min(0.07, -vx * 0.14));
+      let sy = 1;
+      for (const ts of A.actingTimes) {
+        sy -= 0.03 * Math.exp(-(((t - (ts - 0.07)) / 0.07) ** 2));
+        const dt = t - ts;
+        if (dt > 0 && dt < 0.45) sy += 0.025 * Math.sin(dt * 14) * Math.exp(-dt * 7);
+      }
+      A.card.group.scale.set(A.baseScale[0] * (2 - sy) ** 0.5, A.baseScale[1] * sy, A.baseScale[2]);
+    }
+    propAt(t);
+  });
+
+  // Camera: ONE continuous move — keys only, eased between them, never a cut.
+  // Frame on the group at each beat by temporarily placing cards at their beat positions.
+  const keyAt = (t, size, yaw, x) => {
+    const saved = actors.map((A) => A.card.group.position.clone());
+    actors.forEach((A) => A.card.group.position.set(A.x(t), 0, A.z(t)));
+    // Kabir is off-frame right before his entrance; exclude him so the opening stays wide-but-readable.
+    const targets = t < 8.9 ? actors.slice(0, 3).map((A) => A.card) : actors.map((A) => A.card);
+    const k = frameShot(targets, { size, yaw, x, angle: 'eye', fov: 72, headAt: 0.50 });
+    actors.forEach((A, i) => A.card.group.position.copy(saved[i]));
+    return { t, ...k };
+  };
+  w.cameraFn = keyedCamera([
+    keyAt(0, 0.145, 0.24, 0.50),
+    keyAt(3.0, 0.140, 0.17, 0.50),
+    keyAt(5.91, 0.138, 0.22, 0.51),
+    keyAt(8.95, 0.135, 0.28, 0.52),
+    keyAt(11.75, 0.132, 0.20, 0.51),
+    keyAt(TOTAL, 0.138, 0.15, 0.50),
+  ], { drift: [0, 0, 0], wobble: 0.045, seed: 7 });
+  return w;
+}
+
+export default film({ words: [], caption: false, shots: [{ from: 0, to: TOTAL, build: buildContinuous }] });
