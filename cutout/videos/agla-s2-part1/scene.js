@@ -12,7 +12,7 @@ function shot({ screen, a = ['stand', 'neutral'], b = ['stand', 'neutral'],
   holdBall = false, holdLetter = false, holdShoes = false, holdMoney = false, moneyLabel = '₹300', holdPhone = false,
   swapsA = [], speak = 'armaan', gaze = 'partner', partner = 'coach' }) {
   return () => {
-    const w = new World({ grade: 'exterior' });
+    const w = new World({ grade: 'exterior', shadows: false });
     buildGround(w, { screen });
     const turnA = gaze === 'camera' ? 0.4 : -1;
     const turnB = gaze === 'camera' ? -0.35 : 1;
