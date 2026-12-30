@@ -50,7 +50,7 @@ function charTex(who: string, expr: Expr, mode: string, phase: number, side: boo
 }
 
 type ActorDef = { who: string; x: number; z: number; s?: number; expr: Expr; mode?: string; phase?: number; side?: boolean; mirror?: boolean; wave?: number; look?: number; bob?: number; tilt?: number };
-const Actor: React.FC<{ a: ActorDef; camPos: THREE.Vector3 }> = ({ a, camPos }) => {
+const Actor: React.FC<{ a: ActorDef; camPos: THREE.Vector3; t?: number }> = ({ a, camPos, t = 0 }) => {
   const tex = charTex(a.who, a.expr, a.mode ?? "stand", a.phase ?? 0, !!a.side, a.wave ?? 0, a.look ?? 0);
   const s = (a.s ?? 1) * 1.32;
   const yaw = Math.atan2(camPos.x - a.x, camPos.z - a.z);
@@ -65,6 +65,37 @@ const Actor: React.FC<{ a: ActorDef; camPos: THREE.Vector3 }> = ({ a, camPos }) 
         <planeGeometry args={[1.3, 2.16]} />
         <meshLambertMaterial map={tex} alphaTest={0.5} side={THREE.DoubleSide} />
       </mesh>
+      {/* clothes detail + anger/tension (ref: purple face, steam puffs, sweat) */}
+      <group position={[a.x, a.bob ?? 0, a.z]} rotation={[0, yaw, 0]}>
+        {a.who === "armaan" && !a.side && <>
+          <mesh position={[0.17 * s, 1.28 * s, 0.03]}><planeGeometry args={[0.3 * s, 0.3 * s]} /><meshBasicMaterial map={signTex("num7", "7", "#ffffff", "#dc2626")} /></mesh>
+          <Box p={[0, 1.02 * s, 0.03]} s={[0.52 * s, 0.07 * s, 0.02]} c="#ffd93b" />
+          <Box p={[-0.2 * s, 1.42 * s, 0.03]} s={[0.16 * s, 0.16 * s, 0.02]} c="#1d4ed8" />
+        </>}
+        {a.who === "coach" && !a.side && <>
+          <mesh position={[0, 1.34 * s, 0.04]} rotation={[0.4, 0, 0]}><torusGeometry args={[0.17 * s, 0.018 * s, 8, 24]} /><meshBasicMaterial color="#ffd93b" /></mesh>
+          <Box p={[0.12 * s, 1.16 * s, 0.05]} s={[0.13 * s, 0.07 * s, 0.04]} c="#d7dde5" />
+          <Box p={[0, 2.13 * s, 0.03]} s={[0.5 * s, 0.07 * s, 0.02]} c="#ffffff" />
+        </>}
+        {a.who === "maa" && !a.side && <>
+          <Box p={[0, 0.55 * s, 0.03]} s={[0.78 * s, 0.09 * s, 0.02]} c="#ffd93b" />
+          <Box p={[0, 0.72 * s, 0.03]} s={[0.7 * s, 0.05 * s, 0.02]} c="#ffffff" />
+        </>}
+        {a.expr === "stern" && <>
+          <mesh position={[0, 1.82 * s, 0.045]}><circleGeometry args={[0.31 * s, 24]} /><meshBasicMaterial color="#7c3aed" transparent opacity={0.42} depthWrite={false} /></mesh>
+          {[-1, 1].map((sd) => [0, 1, 2].map((k) => {
+            const u = ((t * 1.4 + k / 3) % 1);
+            return <Sph key={sd + "-" + k} p={[sd * (0.42 + u * 0.28) * s, (1.95 + u * 0.42) * s, 0.05]} rad={(0.07 + u * 0.09) * s} c="#ffffff" />;
+          }))}
+        </>}
+        {(a.expr === "nervous" || a.expr === "shock") && <>
+          <mesh position={[0, 1.82 * s, 0.045]}><circleGeometry args={[0.31 * s, 24]} /><meshBasicMaterial color="#f97316" transparent opacity={0.18} depthWrite={false} /></mesh>
+          {[-1, 1].map((sd) => [0, 1].map((k) => {
+            const u = ((t * 1.8 + k / 2 + (sd > 0 ? 0.25 : 0)) % 1);
+            return <Sph key={sd + "-" + k} p={[sd * 0.36 * s, (2.02 - u * 0.5) * s, 0.06]} rad={0.045 * s} c="#7dd3fc" s={[0.8, 1.5, 0.8]} />;
+          }))}
+        </>}
+      </group>
     </group>
   );
 };
@@ -245,9 +276,21 @@ const Shoe: React.FC<{ p: [number, number, number]; s?: number; torn?: boolean; 
 );
 
 // ground texture detail: pathar, ghaas ke guchhe, mitti ke dhabbe (deterministic scatter)
+const GravelFG: React.FC = () => (
+  <group>
+    {Array.from({ length: 70 }, (_, i) => {
+      const x = -7 + ((i * 53) % 140) / 10, z = 3.4 - ((i * 29) % 30) / 10, r = 0.05 + ((i * 7) % 10) * 0.014;
+      return <mesh key={i} position={[x, 0.035, z]} scale={[1.25, 0.5, 1]}><sphereGeometry args={[r, 9, 7]} /><meshLambertMaterial color={["#9a8a76", "#b7a98f", "#7d6f5c", "#c9b99b"][i % 4]} /></mesh>;
+    })}
+    {Array.from({ length: 26 }, (_, i) => (
+      <mesh key={"g" + i} position={[-6.5 + ((i * 61) % 130) / 10, 0.1, 3.2 - ((i * 17) % 26) / 10]} rotation={[0, i, (i % 5 - 2) * 0.22]}>
+        <coneGeometry args={[0.07, 0.22, 5]} /><meshLambertMaterial color={i % 2 ? "#4e9440" : "#7fbc58"} /></mesh>
+    ))}
+  </group>
+);
 const Scatter: React.FC<{ kind: "grass" | "stone" }> = ({ kind }) => (
   <group>
-    {Array.from({ length: 90 }, (_, i) => {
+    {Array.from({ length: 170 }, (_, i) => {
       const x0 = Math.sin(i * 127.1) * 9.5, x = Math.abs(x0) < 1.6 ? x0 + Math.sign(x0 || 1) * 1.8 : x0, z = 3.5 - ((i * 37) % 17) * 0.85, r = 0.035 + ((i * 13) % 10) * 0.008;
       return kind === "grass"
         ? <mesh key={i} position={[x, 0.09, z]} rotation={[0, i, (i % 5 - 2) * 0.16]}><coneGeometry args={[r * 1.4, 0.13, 5]} /><meshLambertMaterial color={i % 3 ? "#4e9440" : "#6fae4e"} /></mesh>
@@ -263,7 +306,7 @@ const Scatter: React.FC<{ kind: "grass" | "stone" }> = ({ kind }) => (
 );
 const Maidan: React.FC = () => (
   <group>
-    <Ground tex={grassHD()} rx={16} ry={12} w={70} d={50} z={-8} /><Scatter kind="grass" />
+    <Ground tex={grassHD()} rx={16} ry={12} w={70} d={50} z={-8} /><Scatter kind="grass" /><GravelFG />
     {/* mowed stripes */}
     {[-9, -6, -3, 3, 6, 9].map((x, i) => (
       <mesh key={i} rotation={[-Math.PI / 2, 0, 0]} position={[x, 0.005, -5]}>
@@ -325,7 +368,7 @@ const Maidan: React.FC = () => (
 );
 const Dukaan: React.FC = () => (
   <group>
-    <Ground tex={cobble()} rx={18} ry={12} w={60} d={40} z={-5} /><Scatter kind="stone" />
+    <Ground tex={cobble()} rx={18} ry={12} w={60} d={40} z={-5} /><Scatter kind="stone" /><GravelFG />
     <Hills />
     {/* neighbouring shops + houses behind (depth) */}
     <House x={-10.5} z={-11} c="#a8d8ea" roof="#2f5f6a" w={4.2} h={3.6} />
@@ -359,7 +402,7 @@ const Dukaan: React.FC = () => (
       </group>
     ))}
     <Sign p={[-4.95, 2.5, -6.45]} w={1.7} text="SALE!" bg="#ffd93b" fg="#dc2626" />
-    <Sign p={[4.95, 2.5, -6.45]} w={1.7} text="₹1,200" bg="#16a34a" fg="#ffffff" />
+    <Sign p={[4.95, 2.5, -6.45]} w={1.7} text="₹1,200" bg="#16a34a" fg="#ffffff" /><Newspaper p={[-6.15, 1.6, -5.75]} ry={0.28} headline="SHOES SALE" /><InteriorWindow p={[6.2, 2.4, -6.35]} />
     {/* hanging shoes + bunting + wires */}
     <Bunting x1={-5.4} x2={5.4} y={3.35} z={-5.2} />
     {[-2.6, 0, 2.6].map((x, i) => (
@@ -382,7 +425,7 @@ const Dukaan: React.FC = () => (
 );
 const Ghar: React.FC = () => (
   <group>
-    <Ground tex={stoneHD()} rx={10} ry={8} w={46} d={34} z={-4} /><Scatter kind="stone" />
+    <Ground tex={stoneHD()} rx={10} ry={8} w={46} d={34} z={-4} /><Scatter kind="stone" /><GravelFG />
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.004, -2.2]}><planeGeometry args={[13, 7.5]} />
       <meshLambertMaterial map={rep(cobble(), 7, 4)} /></mesh>
     <Hills />
@@ -397,7 +440,7 @@ const Ghar: React.FC = () => (
       <meshLambertMaterial map={facadeHD("ghar-main", 12, 4.6, { wall: "#f7d9a8", shutter: "#357a44", door: true })} /></mesh>
     <mesh position={[0, 5.05, -6.55]} rotation={[0.35, 0, 0]}><boxGeometry args={[12.7, 0.16, 1.7]} />
       <meshLambertMaterial map={rep(roofHD("#b5653f"), 8, 1)} /></mesh>
-    <Sign p={[-4.6, 3.6, -6.38]} w={2.0} text="ARMAAN KA GHAR" bg="#2563eb" fg="#ffffff" />
+    <Sign p={[-4.6, 3.6, -6.38]} w={2.0} text="ARMAAN KA GHAR" bg="#2563eb" fg="#ffffff" /><InteriorWindow p={[4.15, 2.35, -6.32]} /><Newspaper p={[-5.9, 1.55, -5.9]} ry={0.18} headline="TRIAL NEWS" />
     {/* clothesline */}
     <group position={[4.3, 0, -4.6]}>
       <Cyl p={[-1.7, 1.35, 0]} rt={0.04} rb={0.05} h={2.7} c="#6b4423" />
@@ -445,6 +488,48 @@ const Ghar: React.FC = () => (
 );
 
 
+const Newspaper: React.FC<{ p: [number, number, number]; ry?: number; headline: string }> = ({ p, ry = 0, headline }) => (
+  <group position={p} rotation={[0, ry, -0.04]}>
+    <Box p={[0, 0, -0.03]} s={[1.15, 1.55, 0.04]} c="#f6efdd" />
+    <Sign p={[0, 0.52, 0.01]} w={1.05} text={headline} bg="#241726" fg="#ffd93b" />
+    {[0.18, -0.02, -0.22, -0.42, -0.62].map((y, i) => <Box key={i} p={[-0.22, y, 0.01]} s={[0.62, 0.07, 0.02]} c={i % 2 ? "#94a3b8" : "#475569"} />)}
+    <Box p={[0.36, -0.18, 0.01]} s={[0.3, 0.55, 0.02]} c="#a8d8ea" />
+    <Sph p={[0.36, -0.05, 0.04]} rad={0.11} c="#c0272d" />
+    <Box p={[0.36, -0.55, 0.01]} s={[0.3, 0.07, 0.02]} c="#dc2626" />
+  </group>
+);
+const CoinStack: React.FC<{ p: [number, number, number]; label?: string }> = ({ p, label = "₹300" }) => (
+  <group position={p}>
+    {[0, 1, 2, 3, 4].map((i) => <Cyl key={i} p={[0, 0.06 + i * 0.11, 0]} rt={0.34} rb={0.34} h={0.1} c={i % 2 ? "#f2c14e" : "#ffd93b"} />)}
+    {[[-0.55, 0.3], [0.55, -0.2]].map(([x, z], i) => <Cyl key={i} p={[x, 0.05, z]} rt={0.26} rb={0.26} h={0.09} c="#f2c14e" />)}
+    <Sign p={[0, 0.95, 0.1]} w={1.0} text={label} bg="#241726" fg="#ffd93b" />
+  </group>
+);
+const InteriorWindow: React.FC<{ p: [number, number, number] }> = ({ p }) => (
+  <group position={p}>
+    <Box p={[0, 0, 0]} s={[2.3, 2.7, 0.12]} c="#7a4f2a" />
+    <Box p={[0, 0, 0.08]} s={[1.95, 2.35, 0.06]} c="#3b2415" />
+    <Box p={[0, 0, 0.12]} s={[1.75, 2.15, 0.04]} c="#f7b267" />
+    <Box p={[-0.62, 0.15, 0.16]} s={[0.42, 2.1, 0.03]} c="#be185d" />
+    <Box p={[0.62, 0.15, 0.16]} s={[0.42, 2.1, 0.03]} c="#be185d" />
+    <Box p={[0, 0.45, 0.17]} s={[0.85, 0.08, 0.03]} c="#6b4423" />
+    {[-0.28, 0, 0.28].map((x, i) => <Cyl key={i} p={[x, 0.68, 0.18]} rt={0.09} rb={0.11} h={0.34} c={["#e2453c", "#f2c14e", "#16a34a"][i]} />)}
+    <Sph p={[0.3, -0.35, 0.2]} rad={0.17} c="#ffe9a8" />
+    <Cyl p={[0.3, -0.72, 0.2]} rt={0.05} rb={0.16} h={0.45} c="#8c5a2b" />
+    <Box p={[-0.32, -0.62, 0.18]} s={[0.55, 0.7, 0.03]} c="#5a3b2a" />
+    <Box p={[0, 1.42, 0.05]} s={[2.55, 0.22, 0.2]} c="#5a3b2a" />
+  </group>
+);
+const Crowd: React.FC<{ t: number; camPos: THREE.Vector3; z: number; n?: number }> = ({ t, camPos, z, n = 12 }) => (
+  <group>
+    {Array.from({ length: n }, (_, i) => {
+      const who = ["kid1", "kid2", "kid3"][i % 3];
+      const x = -8.2 + i * (16.4 / Math.max(1, n - 1)) + Math.sin(i * 7.3) * 0.25;
+      const zz = z - (i % 3) * 0.85;
+      return <Actor key={i} t={t} a={{ who, x, z: zz, s: 0.62 + (i % 4) * 0.05, expr: i % 4 === 0 ? "laugh" : i % 3 === 0 ? "shock" : "grin", mode: "stand", wave: i % 2 ? 1 : 0, look: x < 0 ? 1 : -1, bob: Math.abs(Math.sin(t * 6 + i * 1.3)) * 0.07, tilt: Math.sin(t * 6 + i) * 0.05 }} camPos={camPos} />;
+    })}
+  </group>
+);
 // ---------- alive layer: hawa, movement, extra detailing (Pranay: jitna ho sake) ----------
 const SwayTree: React.FC<{ x: number; z: number; s?: number; t: number; ph?: number }> = ({ x, z, s = 1, t, ph = 0 }) => (
   <group position={[x, 0, z]} rotation={[0, 0, Math.sin(t * 1.1 + ph) * 0.035]}>
@@ -654,27 +739,27 @@ type Shot = { loc: "maidan" | "dukaan" | "ghar"; camA: [number, number, number];
 // prop close-ups, deep perspective leading lines (pitch/gali). Eye-level flat framing removed.
 const SHOTS: { a: number; b: number; s: Shot }[] = [
   // hook: low angle dolly-in, pitch leading line, torn shoe foreground
-  { a: 0, b: 3.82, s: { loc: "maidan", camA: [2.4, 0.55, 6.4], camB: [1.1, 0.8, 4.2], look: [0, 1.45, 0], fovA: 54, fovB: 48, board: "DISTRICT TRIAL • 7 DIN!", boardC: "#dc2626" } },
+  { a: 0, b: 3.82, s: { loc: "maidan", camA: [5.2, 2.6, 12.5], camB: [1.1, 0.8, 4.2], look: [0, 1.45, 0], fovA: 54, fovB: 48, board: "DISTRICT TRIAL • 7 DIN!", boardC: "#dc2626" } },
   // letter: WIDE scale shot (chhota character, badi duniya) orbit karke paas
-  { a: 3.82, b: 8.05, s: { loc: "maidan", camA: [-6.5, 1.1, 10.5], camB: [-2.6, 0.85, 5.2], look: [0, 1.3, -1], fovA: 58, fovB: 50, board: "TRIAL KA LETTER AA GAYA!", boardC: "#2563eb" } },
+  { a: 3.82, b: 8.05, s: { loc: "maidan", camA: [-11, 5.0, 17], camB: [-2.6, 0.85, 5.2], look: [0, 1.3, -1], fovA: 64, fovB: 50, board: "TRIAL KA LETTER AA GAYA!", boardC: "#2563eb" } },
   // dukaan: low angle gali perspective, shoe shelves upar tower karein
-  { a: 8.05, b: 12.43, s: { loc: "dukaan", camA: [3.4, 0.6, 5.4], camB: [1.6, 0.85, 3.6], look: [-0.2, 1.6, -2.4], fovA: 56, fovB: 50, board: "NAYE SHOES ₹1,200 • JEB ₹300", boardC: "#b45309" } },
+  { a: 8.05, b: 12.43, s: { loc: "dukaan", camA: [6.5, 3.2, 11.5], camB: [1.6, 0.85, 3.6], look: [-0.2, 1.6, -2.4], fovA: 56, fovB: 50, board: "NAYE SHOES ₹1,200 • JEB ₹300", boardC: "#b45309" } },
   // ghar maa: orbit arc
-  { a: 12.43, b: 16.68, s: { loc: "ghar", camA: [-4.2, 0.9, 4.2], camB: [0.6, 0.75, 5.4], look: [0.1, 1.35, -1.9], fovA: 52, fovB: 48 } },
+  { a: 12.43, b: 16.68, s: { loc: "ghar", camA: [-7.5, 3.4, 9.5], camB: [0.6, 0.75, 5.4], look: [0.1, 1.35, -1.9], fovA: 52, fovB: 48 } },
   // maa plea: low close dolly
   { a: 16.68, b: 21.13, s: { loc: "ghar", camA: [3.6, 0.65, 5.2], camB: [1.8, 0.9, 3.5], look: [0, 1.4, -1.8], fovA: 54, fovB: 47, board: "BAS EK MAUKA!", boardC: "#be185d" } },
   // challenge: wide orbit
-  { a: 21.13, b: 24.7, s: { loc: "maidan", camA: [-5.8, 1.0, 8.6], camB: [-2.8, 0.8, 5.0], look: [0, 1.3, -1], fovA: 57, fovB: 50, board: "PHATE SHOES MEIN YORKER?", boardC: "#dc2626" } },
+  { a: 21.13, b: 24.7, s: { loc: "maidan", camA: [-10, 4.6, 15], camB: [-2.8, 0.8, 5.0], look: [0, 1.3, -1], fovA: 57, fovB: 50, board: "PHATE SHOES MEIN YORKER?", boardC: "#dc2626" } },
   // bowling: low tracking shot pitch ke saath, stumps ki taraf whip
-  { a: 24.7, b: 27.81, s: { loc: "maidan", camA: [3.4, 0.5, 5.0], camB: [3.1, 0.7, -1.2], look: [0, 1.0, -1.5], lookB: [0, 0.8, -6.2], fovA: 56, fovB: 52, board: "SPEED 120!", boardC: "#16a34a" } },
+  { a: 24.7, b: 27.81, s: { loc: "maidan", camA: [5.5, 3.8, 9.5], camB: [3.1, 0.7, -1.2], look: [0, 1.0, -1.5], lookB: [0, 0.8, -6.2], fovA: 56, fovB: 52, board: "SPEED 120!", boardC: "#16a34a" } },
   // warning: low angle, torn shoe foreground close
   { a: 27.81, b: 31.6, s: { loc: "maidan", camA: [3.0, 0.55, 5.0], camB: [1.7, 0.85, 3.7], look: [0, 1.45, -1], fovA: 55, fovB: 48, board: "SHOES PHATE = BAHAR!", boardC: "#dc2626" } },
   // jugaad: dukaan low tracking gali mein
-  { a: 31.6, b: 35.71, s: { loc: "dukaan", camA: [-4.4, 0.7, 4.6], camB: [-0.8, 0.9, 4.9], look: [0.2, 1.5, -2], fovA: 56, fovB: 50, board: "₹900 KA JUGAAD KAHAAN SE?", boardC: "#b45309" } },
+  { a: 31.6, b: 35.71, s: { loc: "dukaan", camA: [-8, 3.6, 11], camB: [-0.8, 0.9, 4.9], look: [0.2, 1.5, -2], fovA: 56, fovB: 50, board: "₹900 KA JUGAAD KAHAAN SE?", boardC: "#b45309" } },
   // golden promise: WIDE pull-back scale shot, sunset
-  { a: 35.71, b: 39.5, s: { loc: "maidan", camA: [0.8, 0.7, 4.6], camB: [-1.8, 1.6, 11.5], look: [0, 1.5, 0], lookB: [0, 1.8, -2], fovA: 50, fovB: 60, board: "7 DIN • EK TRIAL • POORA GHAR", boardC: "#2563eb" } },
+  { a: 35.71, b: 39.5, s: { loc: "maidan", camA: [0.8, 0.7, 4.6], camB: [-4.5, 5.5, 19], look: [0, 1.5, 0], lookB: [0, 1.8, -2], fovA: 50, fovB: 66, board: "7 DIN • EK TRIAL • POORA GHAR", boardC: "#2563eb" } },
   // vote: slow orbit wide
-  { a: 39.5, b: 48.4, s: { loc: "maidan", camA: [-3.4, 1.2, 8.2], camB: [2.6, 1.0, 7.6], look: [0, 1.6, -1.1], fovA: 54, fovB: 52 } },
+  { a: 39.5, b: 48.4, s: { loc: "maidan", camA: [-7, 4.2, 15], camB: [4.5, 1.6, 10.5], look: [0, 1.6, -1.1], fovA: 54, fovB: 52 } },
 ];
 const shotAt = (t: number) => SHOTS.find((x) => t >= x.a && t < x.b) ?? SHOTS[SHOTS.length - 1];
 
@@ -751,11 +836,11 @@ const Inner: React.FC = () => {
   const fallen = seg(t, 26.45, 26.85);
   return (
     <>
-      <color attach="background" args={[t >= 35.71 && t < 39.5 ? "#f7c98b" : "#aee2f5"]} />
+      <color attach="background" args={[t >= 39.5 ? "#f2a56b" : t >= 35.71 ? "#f7c98b" : t >= 27.81 && t < 31.6 ? "#f6d7a8" : "#aee2f5"]} />
       <fog attach="fog" args={["#d8ecf7", 30, 85]} />
       <hemisphereLight args={["#bfe3ff", "#7a9a52", 0.75]} />
       <ambientLight intensity={0.42} />
-      <directionalLight position={[7, 9, 5]} intensity={2.1} color="#ffe3b3" />
+      <directionalLight position={t >= 35.71 ? [-8, 4, 6] : [7, 9, 5]} intensity={t >= 39.5 ? 2.5 : 2.1} color={t >= 35.71 ? "#ff9a4d" : "#ffe3b3"} />
       <directionalLight position={[-7, 3.5, -5]} intensity={0.55} color="#9fc4ff" />
       {s.loc === "maidan" && <Maidan />}
       {s.loc === "dukaan" && <Dukaan />}
@@ -771,7 +856,7 @@ const Inner: React.FC = () => {
       {t < 3.82 && <Shoe p={[1.0, 0.02, 0.75]} s={1.05} torn ry={-0.5} />}
       {t >= 3.82 && t < 8.05 && (
         <group position={[-0.32, 1.45, -0.8]} rotation={[0, 0.5, Math.sin(t * 6) * 0.08]}>
-          <Box p={[0, 0, 0]} s={[0.5, 0.66, 0.03]} c="#ffffff" />
+          <Box p={[0, 0, 0]} s={[0.72, 0.94, 0.03]} c="#ffffff" />
           <Box p={[0, 0.2, 0.03]} s={[0.38, 0.07, 0.02]} c="#dc2626" />
           <Box p={[0, 0.02, 0.03]} s={[0.38, 0.05, 0.02]} c="#334155" />
           <Box p={[0, -0.14, 0.03]} s={[0.3, 0.05, 0.02]} c="#334155" />
@@ -784,7 +869,16 @@ const Inner: React.FC = () => {
       )}
       {t >= 27.81 && t < 31.6 && <Shoe p={[0.15, 0.02, 0.15]} s={1.45} torn ry={-0.35} />}
       {t >= 35.71 && t < 39.5 && <Ball p={[0.62, 2.15 + Math.abs(Math.sin(t * 5)) * 0.1, 0.25]} />}
-      {actorsAt(t).map((ac, i) => <Actor key={i} a={ac} camPos={camPos} />)}
+      {actorsAt(t).map((ac, i) => <Actor key={i} t={t} a={ac} camPos={camPos} />)}
+      {s.loc === "maidan" && <Crowd t={t} camPos={camPos} z={-11.5} n={14} />}
+      {s.loc === "dukaan" && <Crowd t={t} camPos={camPos} z={-8.6} n={8} />}
+      {/* interactive prop close-ups foreground (ref style) */}
+      {t < 3.82 && <><Shoe p={[1.85, 0.02, 2.3]} s={2.3} torn ry={-0.6} /><Ball p={[-1.9, 0.34, 2.2]} /></>}
+      {t >= 8.05 && t < 12.43 && <><CoinStack p={[1.95, 0, 1.35]} /><Shoe p={[-2.0, 0.02, 1.5]} s={2.0} torn ry={0.5} /></>}
+      {t >= 21.13 && t < 24.7 && <group position={[-2.05, 0.42, 1.7]} scale={3.2}><Ball p={[0, 0, 0]} /></group>}
+      {t >= 27.81 && t < 31.6 && <Shoe p={[-1.95, 0.02, 1.9]} s={2.4} torn ry={0.45} />}
+      {t >= 31.6 && t < 35.71 && <><CoinStack p={[-2.1, 0, 1.2]} label="₹300 / ₹900" /><Newspaper p={[2.35, 1.15, 0.7]} ry={-0.35} headline="TRIAL 7 DIN" /></>}
+      {t >= 3.82 && t < 8.05 && <Newspaper p={[2.6, 1.25, 0.9]} ry={-0.3} headline="DISTRICT TRIAL" />}
       {/* background people (bridge-demo crowd layer) */}
       {s.loc === "maidan" && <>
         <Actor a={{ who: "kid1", x: -4.4, z: -7.6, s: 0.72, expr: "grin", mode: "march", phase: (t * 1.4) % 1, look: 1 }} camPos={camPos} />
