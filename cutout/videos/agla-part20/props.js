@@ -282,11 +282,11 @@ export function phoneCall() {
   return g;
 }
 
-export function moneyBundle() {
+export function moneyBundle(label = 'PAISA') {
   const g = new THREE.Group();
   for (let i=0;i<5;i++) g.add(rbox(0.46,0.035,0.24,0.01, i%2?'#7fc97f':'#a8dba8', 0, -0.07+i*0.036, 0));
   g.add(box(0.12,0.2,0.26,'#e3262b',0,0,0));
-  const t=sign(['ADVANCE ₹3,000'],0.4,0.16,{w:384,h:160,bg:'#ffffff',fg:'#1a7a3c',accent:'#1a7a3c'});
+  const t=sign([label],0.4,0.16,{w:384,h:160,bg:'#ffffff',fg:'#1a7a3c',accent:'#1a7a3c'});
   t.position.set(0,0.02,0.14); g.add(t);
   g.userData.grips=[[-0.2,-0.1],[0.2,-0.1]];
   return g;
