@@ -206,7 +206,7 @@ function buildContinuous() {
   // Frame on the group at each beat by temporarily placing cards at their beat positions.
   const keyAt = (t, size, yaw, x) => {
     const saved = actors.map((A) => A.card.group.position.clone());
-    actors.forEach((A) => A.card.group.position.set(A.x(t), 0, A.z(t)));
+    actors.forEach((A) => A.card.group.position.set(A.a.name === 'Kabir' && t >= 8.9 ? A.x(10.15) : A.x(t), 0, A.z(t)));
     // Kabir is off-frame right before his entrance; exclude him so the opening stays wide-but-readable.
     const targets = t < 8.9 ? actors.slice(0, 3).map((A) => A.card) : actors.map((A) => A.card);
     const k = frameShot(targets, { size, yaw, x, angle: 'eye', fov: 72, headAt: 0.50 });
