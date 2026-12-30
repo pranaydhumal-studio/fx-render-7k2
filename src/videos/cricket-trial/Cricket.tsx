@@ -124,7 +124,7 @@ const Sph: React.FC<{ p: [number, number, number]; rad: number; c: string; s?: [
 const signTex = (key: string, text: string, bg: string, fg: string) => ctex("sign" + key, 1024, 256, (g) => {
   g.fillStyle = bg; g.fillRect(0, 0, 1024, 256);
   g.strokeStyle = fg; g.lineWidth = 14; g.strokeRect(18, 18, 988, 220);
-  g.fillStyle = fg; g.font = "900 104px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+  g.fillStyle = fg; const fs = Math.min(104, Math.floor(920 / Math.max(6, text.length * 0.62))); g.font = `900 ${fs}px sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
   g.fillText(text, 512, 134);
 });
 const Sign: React.FC<{ p: [number, number, number]; w: number; text: string; bg: string; fg: string; ry?: number }> = ({ p, w, text, bg, fg, ry = 0 }) => (
@@ -320,7 +320,7 @@ const Scatter: React.FC<{ kind: "grass" | "stone" }> = ({ kind }) => (
       <mesh key={"d" + i} rotation={[-Math.PI / 2, 0, hash(i, 41) * 3.1]} position={[-10 + hash(i, 42) * 20, 0.012 + i * 0.0004, 3 - hash(i, 43) * 14]}
         scale={[1 + hash(i, 44) * 1.6, 0.55 + hash(i, 45) * 0.8, 1]}>
         <circleGeometry args={[0.65 + hash(i, 46) * 1.15, 20]} />
-        <meshBasicMaterial color={kind === "grass" ? ["#5d8a3c", "#86b95e", "#6f9c46"][i % 3] : ["#8a7a62", "#a08b6d", "#77644e"][i % 3]} transparent opacity={0.16 + hash(i, 47) * 0.16} depthWrite={false} />
+        <meshBasicMaterial color={kind === "grass" ? ["#5d8a3c", "#86b95e", "#6f9c46"][i % 3] : ["#8a7a62", "#a08b6d", "#77644e"][i % 3]} transparent opacity={0.22 + hash(i, 47) * 0.2} depthWrite={false} />
       </mesh>
     ))}
   </group>
@@ -389,7 +389,7 @@ const Maidan: React.FC = () => (
 );
 const Dukaan: React.FC = () => (
   <group>
-    <Ground tex={cobble()} rx={8} ry={6} w={60} d={40} z={-5} /><Scatter kind="stone" /><GravelFG />
+    <Ground tex={cobble()} rx={13} ry={9} w={60} d={40} z={-5} /><Scatter kind="stone" /><GravelFG />
     <Hills />
     {/* neighbouring shops + houses behind (depth) */}
     <House x={-10.5} z={-11} c="#a8d8ea" roof="#2f5f6a" w={4.2} h={3.6} />
@@ -761,14 +761,14 @@ type Shot = { loc: "maidan" | "dukaan" | "ghar"; camA: [number, number, number];
 // prop close-ups, deep perspective leading lines (pitch/gali). Eye-level flat framing removed.
 const SHOTS: { a: number; b: number; s: Shot }[] = [
   { a: 0, b: 3.82, s: { loc: "maidan", camA: [2.7, 1.45, 7.2], camB: [1.0, 0.95, 4.6], look: [0, 1.25, 0], fovA: 52, fovB: 48, board: "DISTRICT TRIAL • 7 DIN!", boardC: "#dc2626" } },
-  { a: 3.82, b: 8.05, s: { loc: "maidan", camA: [-4.9, 2.5, 9.8], camB: [-2.2, 1.0, 5.6], look: [0, 1.2, -0.8], fovA: 56, fovB: 50, board: "TRIAL KA LETTER AA GAYA!", boardC: "#2563eb" } },
-  { a: 8.05, b: 12.43, s: { loc: "dukaan", camA: [4.4, 2.3, 9.2], camB: [1.5, 1.15, 5.4], look: [-0.1, 1.75, -2.4], fovA: 54, fovB: 50, board: "NAYE SHOES ₹1,200 • JEB ₹300", boardC: "#b45309" } },
+  { a: 3.82, b: 8.05, s: { loc: "maidan", camA: [-4.2, 2.1, 8.6], camB: [-2.2, 1.0, 5.6], look: [0, 1.2, -0.8], fovA: 56, fovB: 50, board: "TRIAL KA LETTER AA GAYA!", boardC: "#2563eb" } },
+  { a: 8.05, b: 12.43, s: { loc: "dukaan", camA: [3.9, 2.0, 8.4], camB: [1.5, 1.15, 5.4], look: [-0.1, 1.75, -2.4], fovA: 54, fovB: 50, board: "NAYE SHOES ₹1,200 • JEB ₹300", boardC: "#b45309" } },
   { a: 12.43, b: 16.68, s: { loc: "ghar", camA: [-4.8, 2.4, 8.6], camB: [0.5, 0.95, 5.6], look: [0.1, 1.2, -1.9], fovA: 52, fovB: 48 } },
   { a: 16.68, b: 21.13, s: { loc: "ghar", camA: [3.2, 0.85, 5.6], camB: [1.7, 1.0, 4.2], look: [0, 1.25, -1.8], fovA: 52, fovB: 47, board: "BAS EK MAUKA!", boardC: "#be185d" } },
   { a: 21.13, b: 24.7, s: { loc: "maidan", camA: [-5.6, 2.9, 10.8], camB: [-2.4, 1.0, 5.4], look: [0, 1.2, -1], fovA: 55, fovB: 50, board: "PHATE SHOES MEIN YORKER?", boardC: "#dc2626" } },
-  { a: 24.7, b: 27.81, s: { loc: "maidan", camA: [4.6, 1.9, 6.8], camB: [3.4, 1.05, -2.6], look: [0, 1.0, -0.5], lookB: [0, 0.75, -5.6], fovA: 54, fovB: 50, board: "SPEED 120!", boardC: "#16a34a" } },
+  { a: 24.7, b: 27.81, s: { loc: "maidan", camA: [4.8, 1.9, 6.4], camB: [4.6, 1.25, -4.9], look: [0, 1.0, -0.5], lookB: [0, 0.8, -5.4], fovA: 54, fovB: 50, board: "SPEED 120!", boardC: "#16a34a" } },
   { a: 27.81, b: 31.6, s: { loc: "maidan", camA: [2.7, 0.85, 5.4], camB: [1.6, 1.0, 4.4], look: [0, 1.25, -1], fovA: 52, fovB: 48, board: "SHOES PHATE = BAHAR!", boardC: "#dc2626" } },
-  { a: 31.6, b: 35.71, s: { loc: "dukaan", camA: [-4.6, 2.4, 9.0], camB: [-0.7, 1.1, 5.6], look: [0.1, 1.65, -2], fovA: 54, fovB: 50, board: "₹900 KA JUGAAD KAHAAN SE?", boardC: "#b45309" } },
+  { a: 31.6, b: 35.71, s: { loc: "dukaan", camA: [-4.0, 2.1, 8.4], camB: [-0.7, 1.1, 5.6], look: [0.1, 1.65, -2], fovA: 54, fovB: 50, board: "₹900 KA JUGAAD KAHAAN SE?", boardC: "#b45309" } },
   { a: 35.71, b: 39.5, s: { loc: "maidan", camA: [0.8, 0.9, 5.0], camB: [-3.4, 4.2, 15.5], look: [0, 1.3, 0], lookB: [0, 1.5, -2], fovA: 50, fovB: 60, board: "7 DIN • EK TRIAL • POORA GHAR", boardC: "#2563eb" } },
   { a: 39.5, b: 48.4, s: { loc: "maidan", camA: [-4.6, 2.6, 10.5], camB: [3.2, 1.5, 8.2], look: [0, 1.35, -1.1], fovA: 54, fovB: 50 } },
 ];
@@ -886,10 +886,10 @@ const Inner: React.FC = () => {
       {s.loc === "maidan" && <Crowd t={t} camPos={camPos} z={-11.5} n={14} />}
       {s.loc === "dukaan" && <Crowd t={t} camPos={camPos} z={-8.6} n={8} />}
       {/* interactive prop close-ups foreground (ref style) */}
-      {t < 3.82 && <><Shoe p={[1.75, 0.02, 1.9]} s={1.2} torn ry={-0.6} /><Ball p={[-1.8, 0.2, 1.9]} /></>}
+      {t < 3.82 && <Ball p={[-1.8, 0.2, 1.9]} />}
       {t >= 8.05 && t < 12.43 && <><CoinStack p={[2.05, 0, 0.9]} /><Shoe p={[-2.05, 0.02, 1.1]} s={1.15} torn ry={0.5} /></>}
       {t >= 21.13 && t < 24.7 && <group position={[-2.15, 0.24, 1.35]} scale={1.7}><Ball p={[0, 0, 0]} /></group>}
-      {t >= 27.81 && t < 31.6 && <Shoe p={[-1.95, 0.02, 1.45]} s={1.25} torn ry={0.45} />}
+      
       {t >= 31.6 && t < 35.71 && <><CoinStack p={[-2.15, 0, 0.85]} label="₹300 / ₹900" /><Newspaper p={[2.55, 1.0, 0.35]} ry={-0.35} headline="TRIAL 7 DIN" /></>}
       {t >= 3.82 && t < 8.05 && <Newspaper p={[2.75, 1.05, 0.45]} ry={-0.3} headline="DISTRICT TRIAL" />}
       {/* background people (bridge-demo crowd layer) */}
