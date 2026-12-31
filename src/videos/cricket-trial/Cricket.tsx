@@ -1,4 +1,4 @@
-// Agla Episode Series 2 "Cricket Trial" Part 1 — mromidev engine style:
+// Agla Episode Series 2 "Cricket Trial" Part 2 — mromidev engine style:
 // flat 2D ink-outline characters (mromi-bridge/toon.ts, MIT) in a colourful 3D town/maidan.
 // Voice/captions/cover assembled outside (existing s2ep1 assets); this renders the visual track only.
 // Timeline synced to s2ep1/timing.json bounds (visual t = voice t, cover added in assembly).
@@ -11,7 +11,7 @@ import { useThree } from "@react-three/fiber";
 import { Pen, bodyFront, bodySide, Outfit, Expr } from "../mromi-bridge/toon";
 import { grassHD, cobble, brick, facadeHD, roofHD, stoneHD, ctex, rep } from "../mromi-bridge/paint";
 
-export const CRICKET_FRAMES = 1452; // 48.4s @30fps (47.8 voice + 0.6 tail)
+export const CRICKET_FRAMES = 1420; // 47.3s @30fps (46.72 voice + 0.6 tail) Part 2
 const FPS = 30;
 const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
 const lerp = (a: number, b: number, u: number) => a + (b - a) * u;
@@ -760,71 +760,71 @@ type Shot = { loc: "maidan" | "dukaan" | "ghar"; camA: [number, number, number];
 // Cinematic camera (ref style study): low angle hero shots, dolly/orbit moves, wide scale shots,
 // prop close-ups, deep perspective leading lines (pitch/gali). Eye-level flat framing removed.
 const SHOTS: { a: number; b: number; s: Shot }[] = [
-  { a: 0, b: 3.82, s: { loc: "maidan", camA: [2.7, 1.45, 7.2], camB: [1.0, 0.95, 4.6], look: [0, 1.25, 0], fovA: 52, fovB: 48, board: "DISTRICT TRIAL • 7 DIN!", boardC: "#dc2626" } },
-  { a: 3.82, b: 8.05, s: { loc: "maidan", camA: [-4.2, 2.1, 8.6], camB: [-2.2, 1.0, 5.6], look: [0, 1.2, -0.8], fovA: 56, fovB: 50, board: "TRIAL KA LETTER AA GAYA!", boardC: "#2563eb" } },
-  { a: 8.05, b: 12.43, s: { loc: "dukaan", camA: [3.9, 2.0, 8.4], camB: [1.5, 1.15, 5.4], look: [-0.1, 1.75, -2.4], fovA: 54, fovB: 50, board: "NAYE SHOES ₹1,200 • JEB ₹300", boardC: "#b45309" } },
-  { a: 12.43, b: 16.68, s: { loc: "ghar", camA: [-4.8, 2.4, 8.6], camB: [0.5, 0.95, 5.6], look: [0.1, 1.2, -1.9], fovA: 52, fovB: 48 } },
-  { a: 16.68, b: 21.13, s: { loc: "ghar", camA: [3.2, 0.85, 5.6], camB: [1.7, 1.0, 4.2], look: [0, 1.25, -1.8], fovA: 52, fovB: 47, board: "BAS EK MAUKA!", boardC: "#be185d" } },
-  { a: 21.13, b: 24.7, s: { loc: "maidan", camA: [-5.6, 2.9, 10.8], camB: [-2.4, 1.0, 5.4], look: [0, 1.2, -1], fovA: 55, fovB: 50, board: "PHATE SHOES MEIN YORKER?", boardC: "#dc2626" } },
-  { a: 24.7, b: 27.81, s: { loc: "maidan", camA: [4.8, 1.9, 6.4], camB: [4.6, 1.25, -4.9], look: [0, 1.0, -0.5], lookB: [0, 0.8, -5.4], fovA: 54, fovB: 50, board: "SPEED 120!", boardC: "#16a34a" } },
-  { a: 27.81, b: 31.6, s: { loc: "maidan", camA: [2.7, 0.85, 5.4], camB: [1.6, 1.0, 4.4], look: [0, 1.25, -1], fovA: 52, fovB: 48, board: "SHOES PHATE = BAHAR!", boardC: "#dc2626" } },
-  { a: 31.6, b: 35.71, s: { loc: "dukaan", camA: [-4.0, 2.1, 8.4], camB: [-0.7, 1.1, 5.6], look: [0.1, 1.65, -2], fovA: 54, fovB: 50, board: "₹900 KA JUGAAD KAHAAN SE?", boardC: "#b45309" } },
-  { a: 35.71, b: 39.5, s: { loc: "maidan", camA: [0.8, 0.9, 5.0], camB: [-3.4, 4.2, 15.5], look: [0, 1.3, 0], lookB: [0, 1.5, -2], fovA: 50, fovB: 60, board: "7 DIN • EK TRIAL • POORA GHAR", boardC: "#2563eb" } },
-  { a: 39.5, b: 48.4, s: { loc: "maidan", camA: [-4.6, 2.6, 10.5], camB: [3.2, 1.5, 8.2], look: [0, 1.35, -1.1], fovA: 54, fovB: 50 } },
+  { a: 0, b: 3.653, s: { loc: "maidan", camA: [2.7, 1.45, 7.2], camB: [1.0, 0.95, 4.6], look: [0, 1.25, 0], fovA: 52, fovB: 48, board: "COACH SIR NE BAG KHOLA!", boardC: "#dc2626" } },
+  { a: 3.653, b: 7.655, s: { loc: "maidan", camA: [-4.2, 2.1, 8.6], camB: [-2.2, 1.0, 5.6], look: [0, 1.2, -0.8], fovA: 56, fovB: 50, board: "ACADEMY SHOES UDHAAR!", boardC: "#2563eb" } },
+  { a: 7.655, b: 11.364, s: { loc: "dukaan", camA: [3.9, 2.0, 8.4], camB: [1.5, 1.15, 5.4], look: [-0.1, 1.75, -2.4], fovA: 54, fovB: 50, board: "SIZE EK NUMBER CHHOTA!", boardC: "#b45309" } },
+  { a: 11.364, b: 15.537, s: { loc: "ghar", camA: [-4.8, 2.4, 8.6], camB: [0.5, 0.95, 5.6], look: [0.1, 1.2, -1.9], fovA: 52, fovB: 48 } },
+  { a: 15.537, b: 19.062, s: { loc: "ghar", camA: [3.2, 0.85, 5.6], camB: [1.7, 1.0, 4.2], look: [0, 1.25, -1.8], fovA: 52, fovB: 47, board: "SAPNA MERA APNA HAI!", boardC: "#be185d" } },
+  { a: 19.062, b: 23.521, s: { loc: "maidan", camA: [-5.6, 2.9, 10.8], camB: [-2.4, 1.0, 5.4], look: [0, 1.2, -1], fovA: 55, fovB: 50, board: "KAL 5 BAJE • 6 YORKER!", boardC: "#dc2626" } },
+  { a: 23.521, b: 26.665, s: { loc: "maidan", camA: [4.8, 1.9, 6.4], camB: [4.6, 1.25, -4.9], look: [0, 1.0, -0.5], lookB: [0, 0.8, -5.4], fovA: 54, fovB: 50, board: "SPEED 120!", boardC: "#16a34a" } },
+  { a: 26.665, b: 30.489, s: { loc: "maidan", camA: [2.7, 0.85, 5.4], camB: [1.6, 1.0, 4.4], look: [0, 1.25, -1], fovA: 52, fovB: 48, board: "TRIAL MEIN 6 DIN BACHE!", boardC: "#dc2626" } },
+  { a: 30.489, b: 34.809, s: { loc: "dukaan", camA: [-4.0, 2.1, 8.4], camB: [-0.7, 1.1, 5.6], look: [0.1, 1.65, -2], fovA: 54, fovB: 50, board: "PAIR MEIN DARD!", boardC: "#b45309" } },
+  { a: 34.809, b: 38.349, s: { loc: "maidan", camA: [0.8, 0.9, 5.0], camB: [-3.4, 4.2, 15.5], look: [0, 1.3, 0], lookB: [0, 1.5, -2], fovA: 50, fovB: 60, board: "6 DIN • 6 YORKER • EK TRIAL", boardC: "#2563eb" } },
+  { a: 38.349, b: 47.32, s: { loc: "maidan", camA: [-4.6, 2.6, 10.5], camB: [3.2, 1.5, 8.2], look: [0, 1.35, -1.1], fovA: 54, fovB: 50 } },
 ];
 const shotAt = (t: number) => SHOTS.find((x) => t >= x.a && t < x.b) ?? SHOTS[SHOTS.length - 1];
 
 function actorsAt(t: number): ActorDef[] {
   const walk = (speed = 1.6) => (t * speed) % 1;
-  if (t < 3.82) return [{ who: "armaan", x: 0, z: 0, s: 1.12, expr: t < 1.2 ? "shock" : t < 2.6 ? "nervous" : "shock", mode: "stand", bob: Math.abs(Math.sin(t * 9)) * 0.05, tilt: Math.sin(t * 9) * 0.045 }];
-  if (t < 8.05) {
-    const u = seg(t, 3.82, 5.2);
+  if (t < 3.653) return [{ who: "armaan", x: 0, z: 0, s: 1.12, expr: t < 1.148 ? "shock" : t < 2.486 ? "nervous" : "shock", mode: "stand", bob: Math.abs(Math.sin(t * 9)) * 0.05, tilt: Math.sin(t * 9) * 0.045 }];
+  if (t < 7.655) {
+    const u = seg(t, 3.653, 4.959);
     return [
-      { who: "coach", x: lerp(-3.0, -0.95, u), z: -1, expr: t < 5.2 ? "grin" : "laugh", mode: u < 1 ? "march" : "stand", phase: walk(), wave: t > 5.2 ? 1 : 0, look: 1, bob: t > 5.2 ? Math.abs(Math.sin(t * 6)) * 0.07 : 0, tilt: t > 5.2 ? Math.sin(t * 6) * 0.05 : 0 },
-      { who: "armaan", x: 1.1, z: -0.6, expr: t < 5.0 ? "neutral" : t < 6.4 ? "shock" : "laugh", mode: "stand", look: -1, bob: t > 5.0 ? Math.abs(Math.sin(t * 8)) * 0.11 : 0, tilt: t > 5.0 ? Math.sin(t * 8) * 0.06 : 0 },
+      { who: "coach", x: lerp(-3.0, -0.95, u), z: -1, expr: t < 4.959 ? "grin" : "laugh", mode: u < 1 ? "march" : "stand", phase: walk(), wave: t > 4.959 ? 1 : 0, look: 1, bob: t > 4.959 ? Math.abs(Math.sin(t * 6)) * 0.07 : 0, tilt: t > 4.959 ? Math.sin(t * 6) * 0.05 : 0 },
+      { who: "armaan", x: 1.1, z: -0.6, expr: t < 4.769 ? "neutral" : t < 6.094 ? "shock" : "laugh", mode: "stand", look: -1, bob: t > 4.769 ? Math.abs(Math.sin(t * 8)) * 0.11 : 0, tilt: t > 4.769 ? Math.sin(t * 8) * 0.06 : 0 },
     ];
   }
-  if (t < 12.43) return [
-    { who: "armaan", x: -0.95, z: -1.6, expr: t < 10 ? "nervous" : "shock", mode: "stand", look: 1, bob: Math.sin(t * 10) * 0.025, tilt: Math.sin(t * 10) * 0.04 },
-    { who: "coach", x: 1.05, z: -1.9, expr: t < 10.2 ? "neutral" : "stern", mode: "stand", look: -1, tilt: t > 10.2 ? -0.05 : 0 },
+  if (t < 11.364) return [
+    { who: "armaan", x: -0.95, z: -1.6, expr: t < 9.306 ? "nervous" : "shock", mode: "stand", look: 1, bob: Math.sin(t * 10) * 0.025, tilt: Math.sin(t * 10) * 0.04 },
+    { who: "coach", x: 1.05, z: -1.9, expr: t < 9.476 ? "neutral" : "stern", mode: "stand", look: -1, tilt: t > 9.476 ? -0.05 : 0 },
   ];
-  if (t < 16.68) {
-    const u = seg(t, 12.43, 13.8);
+  if (t < 15.537) {
+    const u = seg(t, 11.364, 12.709);
     return [
       { who: "maa", x: lerp(-2.6, -0.85, u), z: -2, expr: "nervous", mode: u < 1 ? "stroll" : "stand", phase: walk(1.1), look: 1, tilt: Math.sin(t * 5) * 0.035 },
-      { who: "armaan", x: 1.0, z: -1.7, expr: t < 14 ? "neutral" : "nervous", mode: "stand", look: -1, tilt: t > 14 ? 0.06 : 0 },
+      { who: "armaan", x: 1.0, z: -1.7, expr: t < 12.906 ? "neutral" : "nervous", mode: "stand", look: -1, tilt: t > 12.906 ? 0.06 : 0 },
     ];
   }
-  if (t < 21.13) return [
-    { who: "armaan", x: -0.8, z: -1.6, expr: t < 18.5 ? "nervous" : "laugh", mode: "stand", wave: 1, look: 1, bob: Math.abs(Math.sin(t * 6)) * 0.08, tilt: Math.sin(t * 6) * 0.05 },
-    { who: "maa", x: 0.9, z: -2, expr: t > 19.4 ? "relief" : t > 18.5 ? "shock" : "nervous", mode: "stand", look: -1, bob: t > 19.4 ? Math.abs(Math.sin(t * 5)) * 0.05 : 0 },
+  if (t < 19.062) return [
+    { who: "armaan", x: -0.8, z: -1.6, expr: t < 16.979 ? "nervous" : "laugh", mode: "stand", wave: 1, look: 1, bob: Math.abs(Math.sin(t * 6)) * 0.08, tilt: Math.sin(t * 6) * 0.05 },
+    { who: "maa", x: 0.9, z: -2, expr: t > 17.692 ? "relief" : t > 16.979 ? "shock" : "nervous", mode: "stand", look: -1, bob: t > 17.692 ? Math.abs(Math.sin(t * 5)) * 0.05 : 0 },
   ];
-  if (t < 24.7) return [
+  if (t < 23.521) return [
     { who: "coach", x: -1.25, z: -1.2, expr: "stern", mode: "stand", wave: 1, look: 1, bob: Math.abs(Math.sin(t * 7)) * 0.05, tilt: Math.sin(t * 7) * 0.06 },
-    { who: "armaan", x: 1.0, z: -0.8, expr: t < 22.6 ? "shock" : "grin", mode: "stand", look: -1, bob: Math.abs(Math.sin(t * 7)) * 0.08, tilt: Math.sin(t * 7) * 0.05 },
+    { who: "armaan", x: 1.0, z: -0.8, expr: t < 20.898 ? "shock" : "grin", mode: "stand", look: -1, bob: Math.abs(Math.sin(t * 7)) * 0.08, tilt: Math.sin(t * 7) * 0.05 },
   ];
-  if (t < 27.81) {
+  if (t < 26.665) {
     // bowling run-up (side view) toward stumps at z=-8.6, ball flies, celebrate
-    const run = seg(t, 24.7, 26.0);
+    const run = seg(t, 23.521, 24.835);
     const z = lerp(2.2, -3.2, run);
-    const celeb = t > 26.55;
+    const celeb = t > 25.391;
     return [
       { who: "armaan", x: 0, z, expr: celeb ? "laugh" : "grin", mode: celeb ? "stand" : "march", phase: walk(2.6), side: !celeb, mirror: true, wave: celeb ? 1 : 0, bob: celeb ? Math.abs(Math.sin(t * 9)) * 0.14 : 0 },
       { who: "coach", x: -2.3, z: -4.6, s: 0.92, expr: celeb ? "shock" : "stern", mode: "stand", look: -1, bob: celeb ? Math.abs(Math.sin(t * 9)) * 0.12 : 0, tilt: celeb ? Math.sin(t * 9) * 0.07 : 0 },
     ];
   }
-  if (t < 31.6) return [
-    { who: "coach", x: -1.1, z: -1.2, expr: t < 29.4 ? "laugh" : "stern", mode: "stand", wave: 1, look: 1, bob: Math.abs(Math.sin(t * 6)) * 0.06, tilt: Math.sin(t * 6) * 0.05 },
-    { who: "armaan", x: 1.0, z: -0.9, expr: t < 29.4 ? "laugh" : "shock", mode: "stand", look: -1, bob: t > 29.4 ? Math.sin(t * 11) * 0.04 : Math.abs(Math.sin(t * 7)) * 0.07, tilt: Math.sin(t * 9) * 0.05 },
+  if (t < 30.489) return [
+    { who: "coach", x: -1.1, z: -1.2, expr: t < 28.269 ? "laugh" : "stern", mode: "stand", wave: 1, look: 1, bob: Math.abs(Math.sin(t * 6)) * 0.06, tilt: Math.sin(t * 6) * 0.05 },
+    { who: "armaan", x: 1.0, z: -0.9, expr: t < 28.269 ? "laugh" : "shock", mode: "stand", look: -1, bob: t > 28.269 ? Math.sin(t * 11) * 0.04 : Math.abs(Math.sin(t * 7)) * 0.07, tilt: Math.sin(t * 9) * 0.05 },
   ];
-  if (t < 35.71) {
-    const u = seg(t, 31.6, 34.6);
-    return [{ who: "armaan", x: lerp(-1.15, 0.35, u), z: -1.8, expr: t < 33.5 ? "nervous" : "shock", mode: "stroll", phase: walk(1.2), look: 1, tilt: Math.sin(t * 8) * 0.04 }];
+  if (t < 34.809) {
+    const u = seg(t, 30.489, 33.642);
+    return [{ who: "armaan", x: lerp(-1.15, 0.35, u), z: -1.8, expr: t < 32.486 ? "nervous" : "shock", mode: "stroll", phase: walk(1.2), look: 1, tilt: Math.sin(t * 8) * 0.04 }];
   }
-  if (t < 39.5) return [{ who: "armaan", x: 0, z: 0, s: 1.1, expr: t < 37.5 ? "grin" : "laugh", mode: "stand", wave: 1, bob: Math.abs(Math.sin(t * 6)) * 0.09, tilt: Math.sin(t * 6) * 0.05 }];
+  if (t < 38.349) return [{ who: "armaan", x: 0, z: 0, s: 1.1, expr: t < 36.481 ? "grin" : "laugh", mode: "stand", wave: 1, bob: Math.abs(Math.sin(t * 6)) * 0.09, tilt: Math.sin(t * 6) * 0.05 }];
   return [
     { who: "coach", x: -1.45, z: -1.4, expr: "laugh", mode: "stand", wave: 1, look: 1, bob: Math.abs(Math.sin(t * 6)) * 0.06, tilt: Math.sin(t * 6) * 0.05 },
-    { who: "armaan", x: 0, z: -0.9, s: 1.08, expr: t < 42 ? "shock" : "grin", mode: "stand", bob: Math.abs(Math.sin(t * 7)) * 0.09, tilt: Math.sin(t * 7) * 0.05 },
+    { who: "armaan", x: 0, z: -0.9, s: 1.08, expr: t < 40.869 ? "shock" : "grin", mode: "stand", bob: Math.abs(Math.sin(t * 7)) * 0.09, tilt: Math.sin(t * 7) * 0.05 },
     { who: "maa", x: 1.45, z: -1.4, expr: "laugh", mode: "stand", wave: 1, look: -1, bob: Math.abs(Math.sin(t * 6 + 1)) * 0.06, tilt: Math.sin(t * 6 + 1) * 0.05 },
   ];
 }
@@ -844,15 +844,15 @@ const Inner: React.FC = () => {
   const lk = s.lookB ?? s.look;
   cam.lookAt(lerp(s.look[0], lk[0], u), lerp(s.look[1], lk[1], u), lerp(s.look[2], lk[2], u));
 
-  const ballFly = seg(t, 26.0, 26.5);
-  const fallen = seg(t, 26.45, 26.85);
+  const ballFly = seg(t, 24.835, 25.341);
+  const fallen = seg(t, 25.29, 25.695);
   return (
     <>
-      <color attach="background" args={[t >= 39.5 ? "#f2a56b" : t >= 35.71 ? "#f7c98b" : t >= 27.81 && t < 31.6 ? "#f6d7a8" : "#aee2f5"]} />
+      <color attach="background" args={[t >= 38.349 ? "#f2a56b" : t >= 34.809 ? "#f7c98b" : t >= 26.665 && t < 30.489 ? "#f6d7a8" : "#aee2f5"]} />
       <fog attach="fog" args={["#d8ecf7", 30, 85]} />
       <hemisphereLight args={["#bfe3ff", "#7a9a52", 0.75]} />
       <ambientLight intensity={0.42} />
-      <directionalLight position={t >= 35.71 ? [-8, 4, 6] : [7, 9, 5]} intensity={t >= 39.5 ? 2.5 : 2.1} color={t >= 35.71 ? "#ff9a4d" : "#ffe3b3"} />
+      <directionalLight position={t >= 34.809 ? [-8, 4, 6] : [7, 9, 5]} intensity={t >= 38.349 ? 2.5 : 2.1} color={t >= 34.809 ? "#ff9a4d" : "#ffe3b3"} />
       <directionalLight position={[-7, 3.5, -5]} intensity={0.55} color="#9fc4ff" />
       {s.loc === "maidan" && <Maidan />}
       {s.loc === "dukaan" && <Dukaan />}
@@ -862,36 +862,32 @@ const Inner: React.FC = () => {
       <Actor a={{ who: "kid1", x: -9 + ((t * 0.85) % 18), z: -8.8, s: 0.78, expr: "grin", mode: "march", phase: (t * 1.7) % 1, look: 1 }} camPos={camPos} />
       <Actor a={{ who: "kid5", x: 9 - ((t * 0.65 + 7) % 18), z: -7.4, s: 0.72, expr: "neutral", mode: "stroll", phase: (t * 1.3) % 1, look: -1 }} camPos={camPos} />
       <Actor a={{ who: "kid8", x: -8 + ((t * 0.5 + 11) % 16), z: -10.6, s: 0.68, expr: "laugh", mode: "march", phase: (t * 1.5) % 1, wave: 1, look: 1 }} camPos={camPos} />
-      {s.loc === "maidan" && <Stumps x={0} z={-7.2} fallen={t >= 24.7 && t < 27.81 ? fallen : 0} />}
-      {s.loc === "maidan" && t < 24.7 && <Stumps x={0} z={2.6} fallen={0} />}
+      {s.loc === "maidan" && <Stumps x={0} z={-7.2} fallen={t >= 23.521 && t < 26.665 ? fallen : 0} />}
+      {s.loc === "maidan" && t < 23.521 && <Stumps x={0} z={2.6} fallen={0} />}
       {/* script props */}
-      {t < 3.82 && <Shoe p={[1.0, 0.02, 0.75]} s={1.05} torn ry={-0.5} />}
-      {t >= 3.82 && t < 8.05 && (
-        <group position={[lerp(-2.25, -0.2, seg(t, 3.82, 5.2)), 1.28, -0.72]} rotation={[0, 0.5, Math.sin(t * 6) * 0.08]} scale={0.82}>
-          <Box p={[0, 0, 0]} s={[0.72, 0.94, 0.03]} c="#ffffff" />
-          <Box p={[0, 0.2, 0.03]} s={[0.38, 0.07, 0.02]} c="#dc2626" />
-          <Box p={[0, 0.02, 0.03]} s={[0.38, 0.05, 0.02]} c="#334155" />
-          <Box p={[0, -0.14, 0.03]} s={[0.3, 0.05, 0.02]} c="#334155" />
-        </group>
-      )}
-      {t >= 8.05 && t < 12.43 && <Shoe p={[0, 0.02, -0.7]} s={0.95} torn ry={0.4} />}
-      {t >= 21.13 && t < 24.7 && <Ball p={[1.45, 1.25 + Math.abs(Math.sin(t * 5)) * 0.18, -0.55]} />}
-      {t >= 24.7 && t < 26.0 && <Ball p={[0.42, 1.25 + Math.abs(Math.sin(t * 10)) * 0.12, lerp(2.2, -3.2, seg(t, 24.7, 26.0)) - 0.25]} />}
-      {t >= 24.7 && t < 27.81 && ballFly > 0 && (
+      {t < 3.653 && <Shoe p={[1.0, 0.02, 0.75]} s={1.05} ry={-0.5} />}
+      {t >= 3.653 && t < 7.655 && (<>
+        <Shoe p={[lerp(-2.45, -0.45, seg(t, 3.653, 4.959)), 0.55, -0.55]} s={1.15} ry={0.5} c="#dc2626" />
+        <Shoe p={[lerp(-1.85, 0.15, seg(t, 3.653, 4.959)), 0.55, -0.85]} s={1.15} ry={0.5} c="#dc2626" />
+      </>)}
+      {t >= 7.655 && t < 11.364 && <Shoe p={[0, 0.02, -0.7]} s={0.95} ry={0.4} />}
+      {t >= 19.062 && t < 23.521 && <Ball p={[1.45, 1.25 + Math.abs(Math.sin(t * 5)) * 0.18, -0.55]} />}
+      {t >= 23.521 && t < 24.835 && <Ball p={[0.42, 1.25 + Math.abs(Math.sin(t * 10)) * 0.12, lerp(2.2, -3.2, seg(t, 23.521, 24.835)) - 0.25]} />}
+      {t >= 23.521 && t < 26.665 && ballFly > 0 && (
         <Ball p={[0, lerp(1.5, 0.35, ballFly) + Math.sin(ballFly * Math.PI) * 0.25, lerp(-3.4, -7.15, ballFly)]} />
       )}
       
-      {t >= 35.71 && t < 39.5 && <Ball p={[0.62, 2.15 + Math.abs(Math.sin(t * 5)) * 0.1, 0.25]} />}
+      {t >= 34.809 && t < 38.349 && <Ball p={[0.62, 2.15 + Math.abs(Math.sin(t * 5)) * 0.1, 0.25]} />}
       {actorsAt(t).map((ac, i) => <Actor key={i} t={t} a={ac} camPos={camPos} />)}
       {s.loc === "maidan" && <Crowd t={t} camPos={camPos} z={-11.5} n={14} />}
       {s.loc === "dukaan" && <Crowd t={t} camPos={camPos} z={-8.6} n={8} />}
       {/* interactive prop close-ups foreground (ref style) */}
-      {t < 3.82 && <Ball p={[-1.8, 0.2, 1.9]} />}
-      {t >= 8.05 && t < 12.43 && <><CoinStack p={[2.05, 0, 0.9]} /><Shoe p={[-2.05, 0.02, 1.1]} s={1.15} torn ry={0.5} /></>}
-      {t >= 21.13 && t < 24.7 && <group position={[-2.15, 0.24, 1.35]} scale={1.7}><Ball p={[0, 0, 0]} /></group>}
+      {t < 3.653 && <Ball p={[-1.8, 0.2, 1.9]} />}
+      {t >= 7.655 && t < 11.364 && <><CoinStack p={[2.05, 0, 0.9]} /><Shoe p={[-2.05, 0.02, 1.1]} s={1.15} ry={0.5} /></>}
+      {t >= 19.062 && t < 23.521 && <group position={[-2.15, 0.24, 1.35]} scale={1.7}><Ball p={[0, 0, 0]} /></group>}
       
-      {t >= 31.6 && t < 35.71 && <><CoinStack p={[-2.15, 0, 0.85]} label="₹300 / ₹900" /><Newspaper p={[2.55, 1.0, 0.35]} ry={-0.35} headline="TRIAL 7 DIN" /></>}
-      {t >= 3.82 && t < 8.05 && <Newspaper p={[2.75, 1.05, 0.45]} ry={-0.3} headline="DISTRICT TRIAL" />}
+      {t >= 30.489 && t < 34.809 && <><CoinStack p={[-2.15, 0, 0.85]} label="JEB ₹300" /><Newspaper p={[2.55, 1.0, 0.35]} ry={-0.35} headline="NETS KAL 5 BAJE" /></>}
+      {t >= 3.653 && t < 7.655 && <Newspaper p={[2.75, 1.05, 0.45]} ry={-0.3} headline="TRIAL 6 DIN" />}
       {/* background people (bridge-demo crowd layer) */}
       {s.loc === "maidan" && <>
         <Actor a={{ who: "kid1", x: -4.4, z: -7.6, s: 0.72, expr: "grin", mode: "march", phase: (t * 1.4) % 1, look: 1 }} camPos={camPos} />
@@ -927,14 +923,14 @@ export const CricketTrial: React.FC = () => {
   const t = f / FPS;
   const { s, a } = shotAt(t);
   const pop = seg(t, a, a + 0.35);
-  const vote = t >= 39.5;
+  const vote = t >= 38.349;
   const cards: [string, string, string, number][] = [
-    ["A", "Coach sir se madad", "#2563eb", 40.55],
-    ["B", "Mohalle mein kaam", "#16a34a", 42.2],
-    ["C", "Phate shoes mein trial", "#dc2626", 43.8],
+    ["A", "Dard chhupa kar nets", "#2563eb", 39.4],
+    ["B", "Coach sir ko sach", "#16a34a", 41.05],
+    ["C", "Naye shoes ke liye kaam", "#dc2626", 42.65],
   ];
   // whip/zoom transition shot boundaries par (ref style): 0.22s scale+pan+blur
-  const bounds = [3.82, 8.05, 12.43, 16.68, 21.13, 24.7, 27.81, 31.6, 35.71, 39.5];
+  const bounds = [3.653, 7.655, 11.364, 15.537, 19.062, 23.521, 26.665, 30.489, 34.809, 38.349];
   const sinceCut = Math.min(...bounds.map((x) => t - x).filter((x) => x >= 0), 9);
   const whip = sinceCut < 0.13 ? Math.pow(1 - sinceCut / 0.13, 2) : 0;
   const dir = 1;
@@ -949,12 +945,12 @@ export const CricketTrial: React.FC = () => {
       <div style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse at 50% 42%, rgba(255,190,90,0.10) 0%, rgba(255,160,60,0.04) 45%, rgba(24,10,4,0.34) 100%), linear-gradient(to bottom, rgba(70,130,220,0.10), transparent 30%, transparent 72%, rgba(60,30,5,0.16))" }} />
       {/* PART badge + money HUD */}
       <div style={{ position: "absolute", top: 44, left: 40, background: "#f59e0b", color: "#241726", fontFamily: "'Archivo Black', sans-serif", fontSize: 34, padding: "9px 20px", borderRadius: 18, border: "5px solid #241726" }}>
-        PART 1
+        PART 2
       </div>
       <div style={{ position: "absolute", top: 44, right: 40, background: "rgba(36,23,38,.88)", color: "#ffd93b", fontFamily: "'Archivo Black', sans-serif", fontSize: 32, padding: "10px 18px", borderRadius: 18, border: "4px solid #ffd93b" }}>
         JEB ₹300
       </div>
-      {s.board && !vote && !(t >= 24.7 && t < 26.5) && <Board text={s.board} c={s.boardC ?? "#dc2626"} pop={t >= 26.5 && t < 27.81 ? seg(t, 26.5, 26.8) : pop} />}
+      {s.board && !vote && !(t >= 23.521 && t < 25.341) && <Board text={s.board} c={s.boardC ?? "#dc2626"} pop={t >= 25.341 && t < 26.665 ? seg(t, 25.341, 25.644) : pop} />}
       {vote && (
         <div style={{ position: "absolute", top: 138, left: 0, right: 0, display: "flex", flexDirection: "column", alignItems: "center", gap: 22 }}>
           <div style={{ background: "#241726", color: "#ffd93b", fontFamily: "'Archivo Black', sans-serif", fontSize: 58, padding: "16px 40px", borderRadius: 22, border: "5px solid #ffd93b" }}>
