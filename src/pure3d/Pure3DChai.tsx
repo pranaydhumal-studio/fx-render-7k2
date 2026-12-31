@@ -88,7 +88,7 @@ const packetTex = () => canvasTex(512, 384, (g) => {
   g.fillStyle = '#e8262f'; g.fillRect(0, 0, 512, 100);
   g.fillStyle = '#8f130b'; g.fillRect(0, 100, 512, 8);
   g.fillStyle = '#fff'; g.font = '900 62px Arial'; g.textAlign = 'center'; g.fillText('CHAI PATTI', 256, 72);
-  g.fillStyle = '#e8b45a'; g.beginPath(); g.arc(226, 238, 104, 0, 7); g.fill();
+  g.fillStyle = '#5a3410'; g.beginPath(); g.arc(226, 238, 104, 0, 7); g.fill();
   g.strokeStyle = '#a86a14'; g.lineWidth = 9; g.beginPath(); g.arc(226, 238, 104, 0, 7); g.stroke();
   g.fillStyle = '#8a5510';
   for (let ry = -2; ry <= 2; ry++) for (let rx = -2; rx <= 2; rx++) {
@@ -157,7 +157,7 @@ function mats() {
     sheet: std({map: doughT, bumpMap: doughT, bumpScale: 0.03, color: '#f2d894', roughness: 0.82, side: THREE.DoubleSide}),
     strand: new THREE.MeshPhysicalMaterial({color: '#c97e14', roughness: 0.52, clearcoat: 0.25, clearcoatRoughness: 0.4, envMapIntensity: 1.1}),
     strandPale: new THREE.MeshPhysicalMaterial({color: '#dda63e', roughness: 0.55, clearcoat: 0.2, envMapIntensity: 1.0}),
-    flour: std({color: '#fdf8ec', roughness: 1}),
+    flour: std({color: '#3f9e4d', roughness: 1}),
     oil: new THREE.MeshPhysicalMaterial({map: oilT, color: '#d97c10', bumpMap: oilT, bumpScale: 0.04, roughness: 0.16, metalness: 0,
       clearcoat: 0.6, clearcoatRoughness: 0.2, emissive: '#7a3c00', emissiveIntensity: 1.25, envMapIntensity: 0.9}),
     bubble: std({color: '#ffb84d', roughness: 0.1, transparent: true, opacity: 0.85, emissive: '#a85c00', emissiveIntensity: 0.9, envMapIntensity: 1.6}),
@@ -170,7 +170,7 @@ function mats() {
     glass: std({color: '#bfe0ee', roughness: 0.08, metalness: 0.1, transparent: true, opacity: 0.3, envMapIntensity: 1.6}),
     water: std({color: '#8fd4f2', roughness: 0.05, transparent: true, opacity: 0.6, envMapIntensity: 1.8}),
     silver: std({color: '#cfd6dd', metalness: 0.85, roughness: 0.28, envMapIntensity: 1.4}),
-    ceramic: std({color: '#f4f1e8', roughness: 0.22, envMapIntensity: 1.0}),
+    ceramic: std({color: '#5a3410', roughness: 0.55, envMapIntensity: 0.7}),
     ceramicBlue: std({color: '#1d4e89', roughness: 0.25, envMapIntensity: 1.0}),
     soup: std({color: '#d97c10', roughness: 0.15, emissive: '#6e3400', emissiveIntensity: 0.5, envMapIntensity: 1.2}),
     biscuit: std({map: doughT, color: '#c98d3e', bumpMap: doughT, bumpScale: 0.04, roughness: 0.9}),
